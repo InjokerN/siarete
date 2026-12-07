@@ -1,0 +1,38 @@
+---
+/** 产品展示区，其他页面（如产品页）可直接复用。 */
+import { products } from '../data/site';
+---
+
+<section class="products section" id="products">
+  <div class="wrap">
+    <div class="section-heading" data-reveal>
+      <div>
+        <p class="eyebrow"><span></span>EXPLORE OUR PRODUCTS</p>
+        <h2>OBJECTS WITH<br/><em>MEANING.</em></h2>
+      </div>
+      <p class="heading-note">A considered range of custom metal products. Each piece starts with your idea and is shaped around its purpose.</p>
+    </div>
+    <div class="product-grid">
+      {products.map((p, i) => (
+        <a class="product-card" href="#contact" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+          <div class="product-photo">
+            <div class="photo-media" style={`background-image:url('${p.image}')`}></div>
+            <span class="photo-cta">VIEW DETAILS</span>
+          </div>
+          <div class="product-info">
+            <div>
+              <span class="product-detail">{p.detail}</span>
+              <h3>{p.name}</h3>
+              <p>{p.desc}</p>
+              <span class="product-spec">{p.spec}</span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+    <div class="section-end" data-reveal>
+      <span>HAVE A SPECIFIC DESIGN IN MIND?</span>
+      <a class="under-link gold-link" href="#contact">LET'S DISCUSS YOUR PROJECT</a>
+    </div>
+  </div>
+</section>

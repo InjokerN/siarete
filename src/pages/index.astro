@@ -1,0 +1,381 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteChrome from '../components/SiteChrome.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { slides, steps, projects, trustSignals, processOutcomes, faqs } from '../data/site';
+import { VIDEO, homeImg } from '../data/media';
+import homeHero1 from '../assets/Home/home-hero-1.jpg';
+import homeHero2 from '../assets/Home/home-hero-2.jpg';
+
+// 两张素材交由 astro:assets 优化为 WebP，生成构建后的 URL。
+const [heroImg1, heroImg2] = await Promise.all([
+  getImage({ src: homeHero1, format: 'webp', quality: 80 }),
+  getImage({ src: homeHero2, format: 'webp', quality: 80 }),
+]);
+
+// 首屏数据：视频屏沿用原图占位，两个图片屏替换为优化后的真实素材。
+const heroSlides = slides.map((slide, i) => ({
+  ...slide,
+  image: i === 0 ? slide.image : (i === 1 ? heroImg1.src : heroImg2.src),
+}));
+
+const heroSlide = heroSlides[0];
+const heroVideoId = 'hero-video';
+---
+
+<BaseLayout>
+  <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}');--process-bg:url('${homeImg('processManufacturing')}')`}>
+    <SiteChrome>
+      <!-- 首屏：两层媒体交替，实现水平滑动切换 -->
+      <section class="hero" aria-label="Featured products" data-hero-slides={JSON.stringify(heroSlides)}>
+        <div class="hero-media" style={`background-image: linear-gradient(90deg, rgba(8,10,14,.84) 0%, rgba(8,10,14,.48) 44%, rgba(8,10,14,.08) 100%), linear-gradient(0deg, rgba(8,10,14,.52), transparent 34%), url('${heroSlide.image}')`}></div>
+        <div class="hero-media"></div>
+        <video id={heroVideoId} class="hero-video" autoplay muted playsinline preload="metadata" poster={homeImg('heroPoster')}><source src={VIDEO.heroWebm} type="video/webm"/><source src={VIDEO.heroMp4} type="video/mp4"/></video>
+        <div class="hero-video-overlay"></div>
+        <div class="hero-content">
+          <p class="eyebrow"><span></span><span class="hero-eyebrow">{heroSlide.eyebrow}</span></p>
+          <div class="hero-headline">
+            <h1><span class="hero-title-top">{heroSlide.titleTop}</span><span class="hero-title-bottom">{heroSlide.titleBottom}</span></h1>
+            <a class="gold-button hero-cta" href="#contact">START YOUR PROJECT</a>
+          </div>
+        </div>
+        <div class="hero-controls"><div class="hero-dots">{heroSlides.map((_, i) => <button type="button" class:list={['dot', i === 0 && 'active']} data-slide={i} aria-label={`Show slide ${i + 1}`}></button>)}</div></div>
+      </section>
+
+      <!-- 信任数据条（占位） -->
+      <section class="trust" aria-label="Company at a glance">
+        <div class="wrap trust-grid">
+          {trustSignals.map((s, i) => (
+            <div class="trust-item" data-reveal style={`--reveal-delay:${i * 60}ms`}>
+              <b>{s.value}</b><span>{s.label}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 关于我们 -->
+      <section class="about section" id="about">
+        <div class="wrap">
+          <div class="about-layout">
+            <div class="about-image image-frame" data-reveal>
+              <div class="image-caption">WORKSHOP &amp; CRAFT</div>
+            </div>
+            <div class="about-text" data-reveal style="--reveal-delay:90ms">
+              <p class="eyebrow"><span></span>A PARTNER IN CUSTOM METALWORK</p>
+              <h2>BUILT ON<br/><em>CRAFTSMANSHIP.</em></h2>
+              <p class="lead">From concept to finished metal products.</p>
+              <p>We specialize in custom metal products, helping businesses, organizations and creators transform ideas into distinctive coins, medals and badges. From design development to production details, we work to make each project feel considered, precise and personal.</p>
+              <p>Tell us what you want to create. We’ll help you explore the materials, finishes and manufacturing options that bring it to life.</p>
+              <a class="under-link gold-link" href="#contact">DISCOVER OUR APPROACH</a>
+            </div>
+          </div>
+          <div class="capabilities">
+            <div data-reveal style="--reveal-delay:0ms"><strong>DESIGN DEVELOPMENT</strong><span>Artwork &amp; specification support</span></div>
+            <div data-reveal style="--reveal-delay:60ms"><strong>MATERIAL &amp; FINISH</strong><span>Options for your intended look</span></div>
+            <div data-reveal style="--reveal-delay:120ms"><strong>PRODUCTION QUALITY</strong><span>Attention through each stage</span></div>
+            <div data-reveal style="--reveal-delay:180ms"><strong>PROJECT DELIVERY</strong><span>Coordination through dispatch</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 产品展示（可复用组件） -->
+      <ProductGrid />
+
+      <!-- 定制流程 -->
+      <section class="process section" id="process">
+        <div class="wrap">
+          <div class="section-heading" data-reveal>
+            <div>
+              <p class="eyebrow"><span></span>THE CUSTOM PROCESS</p>
+              <h2>FROM FIRST THOUGHT<br/>TO <em>FINISHED FORM.</em></h2>
+            </div>
+            <p class="heading-note">A straightforward process keeps your project moving and gives you clarity at every stage.</p>
+          </div>
+          <div class="process-layout">
+            <div class="process-list">
+              {steps.map(([n, title, desc], i) => (
+                <div class="process-step" data-reveal style={`--reveal-delay:${i * 55}ms`}>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{desc}</p>
+                    <small class="step-outcome">{processOutcomes[i]}</small>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="process-photo" data-reveal style="--reveal-delay:100ms">
+              <div class="process-caption">DESIGN · TOOLING · FINISH · QUALITY</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 精选案例 -->
+      <section class="work section" id="work">
+        <div class="wrap">
+          <div class="section-heading" data-reveal>
+            <div>
+              <p class="eyebrow"><span></span>A FEW THINGS WE MAKE</p>
+              <h2>MADE FOR<br/><em>A REASON.</em></h2>
+            </div>
+            <p class="heading-note">Every project has its own story, audience and details. Explore examples of what custom metalwork can become.</p>
+          </div>
+          <div class="work-grid">
+            {projects.map((p, i) => (
+              <a href="#contact" class={`work-card work-${i + 1}`} data-reveal style={`--reveal-delay:${i * 75}ms`}>
+                <div class="work-photo">
+                  <div class="photo-media" style={`background-image:url('${p.image}')`}></div>
+                  <b>VIEW PROJECT</b>
+                </div>
+                <div class="work-caption">
+                  <small>{p.tag}</small>
+                  <h3>{p.title}</h3>
+                  <p>{p.detail}</p>
+                  <span class="work-result">{p.result}</span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 材质与工艺实验室：首页特色模块，纯 CSS 渲染，不依赖图片 -->
+      <section class="atelier section" id="atelier" aria-labelledby="atelier-title">
+        <div class="wrap atelier-layout">
+          <div class="atelier-copy" data-reveal>
+            <p class="eyebrow"><span></span>THE MATERIAL LAB</p>
+            <h2 id="atelier-title">ONE FORM.<br/><em>MANY FINISHES.</em></h2>
+            <p class="atelier-intro">Explore how metal and surface treatment change the character of a custom piece.</p>
+            <div class="finish-options" role="group" aria-label="Choose a metal finish">
+              <button type="button" class="finish-option is-active" data-finish="gold" aria-pressed="true"><span class="finish-swatch swatch-gold" aria-hidden="true"></span><span>Gold<small>Warm · polished</small></span></button>
+              <button type="button" class="finish-option" data-finish="silver" aria-pressed="false"><span class="finish-swatch swatch-silver" aria-hidden="true"></span><span>Silver<small>Cool · bright</small></span></button>
+              <button type="button" class="finish-option" data-finish="copper" aria-pressed="false"><span class="finish-swatch swatch-copper" aria-hidden="true"></span><span>Copper<small>Rich · antique</small></span></button>
+            </div>
+            <div class="finish-readout" aria-live="polite">
+              <span class="finish-code" data-finish-code>POLISHED</span>
+              <strong data-finish-name>Polished gold</strong>
+              <p data-finish-desc>A bright gold tone with a smooth reflective surface.</p>
+            </div>
+          </div>
+          <div class="material-stage" data-finish="gold" data-reveal style="--reveal-delay:100ms">
+            <div class="stage-grid" aria-hidden="true"></div>
+            <span class="stage-label label-top" aria-hidden="true">DIE STRUCK / RELIEF</span>
+            <span class="stage-label label-side" aria-hidden="true">SURFACE DETAIL</span>
+            <div class="coin-orbit" aria-hidden="true">
+              <div class="coin">
+                <div class="coin-rim">
+                  <div class="coin-face">
+                    <span class="coin-mark">S</span>
+                    <span class="coin-legend">SIARETE · METALWORKS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-foot" aria-hidden="true"><span>CUSTOM MATERIAL STUDY</span><span>Ø 45 MM</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 常见问题（商业决策信息，占位） -->
+      <section class="faq section" id="faq">
+        <div class="wrap faq-layout">
+          <div class="section-heading" data-reveal>
+            <div>
+              <p class="eyebrow"><span></span>GOOD TO KNOW</p>
+              <h2>QUESTIONS,<br/><em>ANSWERED.</em></h2>
+            </div>
+            <p class="heading-note">The practical details before you start a project. Answers below are placeholders to be replaced with confirmed information.</p>
+          </div>
+          <div class="faq-list">
+            {faqs.map((f, i) => (
+              <details class="faq-item" data-reveal style={`--reveal-delay:${i * 50}ms`}>
+                <summary><span>{f.q}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 联系区（可复用组件） -->
+      <ContactSection />
+    </SiteChrome>
+  </main>
+</BaseLayout>
+
+<script>
+  type HeroSlide = { eyebrow: string; titleTop: string; titleBottom: string; image: string };
+
+  const SLIDE_DURATION = 5200;
+  const ANIM_DURATION = 1200;
+  const VIDEO_SLIDE = 0;
+  let active = 0;
+  let frontLayerIndex = 0; // 当前可见的媒体层（0 或 1），与 slide 索引解耦
+  let timer: number | undefined;
+  let animToken = 0;
+
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const eyebrow = document.querySelector('.hero-eyebrow');
+  const titleTop = document.querySelector('.hero-title-top');
+  const titleBottom = document.querySelector('.hero-title-bottom');
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.hero-dots .dot')];
+  const video = document.querySelector<HTMLVideoElement>('.hero-video');
+  const layers = [...document.querySelectorAll<HTMLElement>('.hero-media')];
+  const heroContent = document.querySelector<HTMLElement>('.hero-content');
+
+  let slides: HeroSlide[] = [];
+  try {
+    slides = hero ? JSON.parse(hero.dataset.heroSlides ?? '[]') : [];
+  } catch {
+    slides = [];
+  }
+
+  const gradient = (image: string) => `linear-gradient(90deg, rgba(8,10,14,.84) 0%, rgba(8,10,14,.48) 44%, rgba(8,10,14,.08) 100%), linear-gradient(0deg, rgba(8,10,14,.52), transparent 34%), url('${image}')`;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyContent(slide: HeroSlide) {
+    if (eyebrow) eyebrow.textContent = slide.eyebrow;
+    if (titleTop) titleTop.textContent = slide.titleTop;
+    if (titleBottom) titleBottom.textContent = slide.titleBottom;
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === active));
+  }
+
+  // 每次切换重新播放标题入场动画（移除类 → 强制回流 → 重新添加）。
+  function replayTextAnimation() {
+    if (!heroContent || reducedMotion) return;
+    heroContent.classList.remove('is-text-in');
+    void heroContent.offsetWidth;
+    heroContent.classList.add('is-text-in');
+  }
+
+  function applyVideo() {
+    if (!video) return;
+    if (active === VIDEO_SLIDE) {
+      video.classList.remove('is-hidden');
+      if (video.paused) void video.play().catch(() => {});
+    } else {
+      video.classList.add('is-hidden');
+      video.pause();
+    }
+  }
+
+  // 旧层向左淡出，新层从右淡入；动画结束后交换层的角色。
+  // 每次切换都会立即重置上一层动画并重放，避免中途切换时标题跳过动画。
+  function showSlide(next: number, animate = true) {
+    const target = (next + slides.length) % slides.length;
+    const slide = slides[target];
+    if (!slide || layers.length < 2) return;
+
+    const token = ++animToken;
+    const outgoing = layers[frontLayerIndex];
+    const incoming = layers[1 - frontLayerIndex];
+
+    // 强制清理上一层可能残留的动画类，保证新动画从头开始。
+    layers.forEach((layer) => layer.classList.remove('is-entering', 'is-leaving'));
+    // 层角色立即翻转：incoming 成为新的前台层，动画中途再切换也能选对。
+    frontLayerIndex = 1 - frontLayerIndex;
+
+    if (!animate || reducedMotion) {
+      outgoing.style.backgroundImage = gradient(slide.image);
+      incoming.style.backgroundImage = '';
+      active = target;
+      applyContent(slide);
+      applyVideo();
+      return;
+    }
+
+    incoming.style.backgroundImage = gradient(slide.image);
+    incoming.classList.add('is-entering');
+    outgoing.classList.add('is-leaving');
+    // 切到图片屏时先隐藏视频；切回视频屏时立即显示，无需等动画结束。
+    if (video && target !== VIDEO_SLIDE) video.classList.add('is-hidden');
+
+    active = target;
+    applyContent(slide);
+    replayTextAnimation();
+    if (target === VIDEO_SLIDE) applyVideo();
+
+    window.setTimeout(() => {
+      if (token !== animToken) return; // 已有更新的切换，放弃本次收尾
+      incoming.classList.remove('is-entering');
+      outgoing.classList.remove('is-leaving');
+      outgoing.style.backgroundImage = '';
+      applyVideo();
+    }, ANIM_DURATION);
+  }
+
+  // 计时：视频由其 ended 事件推进；图片屏每 5 秒一次。手动操作会重置。
+  function scheduleNext() {
+    if (timer !== undefined) window.clearTimeout(timer);
+    if (active !== VIDEO_SLIDE) {
+      timer = window.setTimeout(() => goTo(active + 1), SLIDE_DURATION);
+    }
+  }
+
+  function goTo(next: number) {
+    showSlide(next, true);
+    scheduleNext();
+  }
+
+  video?.addEventListener('ended', () => {
+    if (active === VIDEO_SLIDE) goTo(1);
+  });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+
+  // 初始化：首帧为视频屏（HTML 已渲染层 0 的背景），视频就绪后播放。
+  void video?.play().catch(() => {});
+  video?.addEventListener('error', () => {
+    if (active === VIDEO_SLIDE) goTo(1);
+  }, true);
+
+  // 材质实验室：切换镀色时同步更新币面、说明与按钮状态。
+  const finishButtons = [...document.querySelectorAll<HTMLButtonElement>('.finish-option')];
+  const materialStage = document.querySelector<HTMLElement>('.material-stage');
+  const finishContent: Record<string, { code: string; name: string; description: string }> = {
+    gold: { code: 'POLISHED', name: 'Polished gold', description: 'A bright gold tone with a smooth reflective surface.' },
+    silver: { code: 'BRIGHT', name: 'Bright silver', description: 'A cool silver tone with crisp highlights and a clean finish.' },
+    copper: { code: 'ANTIQUE', name: 'Antique copper', description: 'A rich copper tone with depth, warmth and a softened sheen.' },
+  };
+
+  finishButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const finish = button.dataset.finish ?? 'gold';
+      const content = finishContent[finish];
+      if (!content) return;
+
+      materialStage?.setAttribute('data-finish', finish);
+      finishButtons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle('is-active', selected);
+        item.setAttribute('aria-pressed', String(selected));
+      });
+
+      const code = document.querySelector('[data-finish-code]');
+      const name = document.querySelector('[data-finish-name]');
+      const description = document.querySelector('[data-finish-desc]');
+      if (code) code.textContent = content.code;
+      if (name) name.textContent = content.name;
+      if (description) description.textContent = content.description;
+    });
+  });
+
+  // 滚动渐显：仅对标记元素启用轻量位移与透明度过渡，并尊重系统降动效设置。
+  const revealTargets = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
+  if (reducedMotion || !('IntersectionObserver' in window)) {
+    revealTargets.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    );
+    revealTargets.forEach((el) => observer.observe(el));
+  }
+</script>

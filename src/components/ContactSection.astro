@@ -1,0 +1,51 @@
+---
+/** 询价联系区，其他页面（如独立联系页）可直接复用。表单提交逻辑随组件自带。 */
+---
+
+<section class="contact section" id="contact">
+  <div class="wrap contact-layout">
+    <div class="contact-intro" data-reveal>
+      <p class="eyebrow"><span></span>GET A QUOTE</p>
+      <h2>LET'S TALK<br/><em>DETAILS.</em></h2>
+      <p class="contact-copy">Have a product in mind? Tell us a little about your project and our team can help you explore the next step.</p>
+      <div class="contact-foot">NO OBLIGATION. JUST A CONVERSATION ABOUT YOUR PROJECT.</div>
+      <ul class="contact-points">
+        <li>RESPONSE TIME <b>[WITHIN XX HOURS]</b></li>
+        <li>DIRECT EMAIL <b>[YOUR@EMAIL.COM]</b></li>
+        <li>SAMPLES <b>[AVAILABLE / NOT AVAILABLE]</b></li>
+      </ul>
+    </div>
+    <form class="quote-form" data-reveal style="--reveal-delay:80ms">
+      <div class="form-row">
+        <label>YOUR NAME<input required placeholder="Full name"/></label>
+        <label>BUSINESS EMAIL<input required type="email" placeholder="name@company.com"/></label>
+      </div>
+      <div class="form-row">
+        <label>PRODUCT TYPE
+          <select required>
+            <option value="" disabled selected>Select a product</option>
+            <option>Challenge coins</option>
+            <option>Custom medals</option>
+            <option>Metal badges</option>
+            <option>Enamel pins</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>ESTIMATED QUANTITY<input placeholder="e.g. 500 pieces"/></label>
+      </div>
+      <label>PROJECT DETAILS<textarea rows="4" placeholder="Share your design, size, finish or timeline..."></textarea></label>
+      <button class="gold-button submit-button" type="submit">SUBMIT INQUIRY <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+      <p class="success" hidden>Thanks — this demo form needs to be connected to your email or CRM before launch.</p>
+      <small class="privacy">Your information will only be used to respond to your inquiry.</small>
+    </form>
+  </div>
+</section>
+
+<script>
+  const quoteForm = document.querySelector<HTMLFormElement>('.quote-form');
+  quoteForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const success = quoteForm.querySelector<HTMLElement>('.success');
+    if (success) success.hidden = false;
+  });
+</script>

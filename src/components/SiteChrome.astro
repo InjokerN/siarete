@@ -1,0 +1,56 @@
+---
+/**
+ * 全站共用外壳：导航栏 + 页脚。
+ * 其他页面可直接 <SiteChrome>…主体…</SiteChrome> 复用。
+ */
+---
+
+<header class="header">
+  <div class="header-inner">
+    <a class="brand" href="/" aria-label="SIARETE home">
+      <span class="brand-mark">CM</span>
+      <span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/products/">Products</a>
+      <a href="/about/">About</a>
+      <a href="/news/">News</a>
+      <a href="/resources/">Resources</a>
+      <a href="/contact/">Contact</a>
+      <a class="mobile-quote" href="/contact/">Get a quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    </nav>
+    <a class="header-cta" href="/contact/">GET A QUOTE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+  </div>
+</header>
+
+<slot />
+
+<footer class="footer"><div class="wrap"><div class="footer-main"><div class="footer-brand"><a class="brand" href="/" aria-label="SIARETE home"><span class="brand-mark">CM</span><span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span></a><p>Custom metal products, thoughtfully designed and precisely made to represent what matters.</p><a href="/#contact">START A PROJECT <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><div class="footer-col"><b>COMPANY</b><a href="/about/">About Us</a><a href="/#process">Custom Process</a><a href="/#work">Our Work</a></div><div class="footer-col"><b>PRODUCTS</b><a href="/products/">Challenge Coins</a><a href="/products/">Custom Medals</a><a href="/products/">Metal Badges</a><a href="/products/">Enamel Pins</a></div><div class="footer-col"><b>CONTACT</b><a href="/contact/">Get a Quote</a><a href="mailto:hello@example.com">Email Us</a><span>Replace with your business address</span></div></div><div class="footer-bottom"><span>© 2026 SIARETE CRAFTS&amp;GIFTS. ALL RIGHTS RESERVED.</span><div><a href="/#home">PRIVACY</a><a href="/#home">TERMS</a><a href="/#home">BACK TO TOP ↑</a></div></div></div></footer>
+
+<script>
+  const menuButton = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.nav');
+  menuButton?.addEventListener('click', () => {
+    const open = nav?.classList.toggle('nav-open') ?? false;
+    menuButton.setAttribute('aria-expanded', String(open));
+  });
+  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+    nav.classList.remove('nav-open');
+    menuButton?.setAttribute('aria-expanded', 'false');
+  }));
+
+  // 顶栏透明度：顶端全透明，下滑至首屏 2/3 处达到 0.9，保证浅色区块上的对比度与可读性。
+  const header = document.querySelector<HTMLElement>('.header');
+  const hero = document.querySelector<HTMLElement>('.hero');
+  function updateHeaderOpacity() {
+    if (!header) return;
+    const range = (hero?.offsetHeight ?? window.innerHeight) * (2 / 3);
+    const progress = range > 0 ? Math.min(window.scrollY / range, 1) : 0;
+    header.style.setProperty('--header-alpha', (progress * 0.9).toFixed(3));
+  }
+  window.addEventListener('scroll', updateHeaderOpacity, { passive: true });
+  window.addEventListener('resize', updateHeaderOpacity);
+  updateHeaderOpacity();
+</script>
