@@ -138,8 +138,8 @@ echo ============================================
 echo  成功：源码已推送到 GitHub v3 分支。
 echo ============================================
 echo.
-echo 提示：本脚本只推送源码；网站内容在 gh-pages 分支，
-echo       改了源码后需另行重新部署才会更新线上页面。
+echo 提示：本脚本只推送源码；GitHub Actions 会自动构建并部署到 Pages。
+echo       推送后可在 https://github.com/InjokerN/siarete/actions 查看部署状态。
 goto :end
 
 :fail_nogit
