@@ -786,9 +786,9 @@ import SiteChrome from '../components/SiteChrome.astro';
 const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    const filterButtons=[...document.querySelectorAll('.filter')];
-    const articles=[...document.querySelectorAll('.article')];
-    const empty=document.getElementById('empty-state');
+    const filterButtons=[...document.querySelectorAll<HTMLElement>('.filter')];
+    const articles=[...document.querySelectorAll<HTMLElement>('.article')];
+    const empty=document.getElementById('empty-state') as HTMLElement;
     filterButtons.forEach(button=>button.addEventListener('click',()=>{
       filterButtons.forEach(item=>item.classList.toggle('active',item===button));
       const category=button.dataset.filter;
@@ -801,11 +801,11 @@ const yearEl = document.getElementById('year');
       empty.style.display=visible?'none':'block';
     }));
 
-    document.getElementById('newsletter-form').addEventListener('submit',event=>{
+    document.getElementById('newsletter-form')!.addEventListener('submit',event=>{
       event.preventDefault();
-      const email=document.getElementById('newsletter-email');
+      const email=document.getElementById('newsletter-email') as HTMLInputElement;
       if(!email.reportValidity())return;
-      document.getElementById('newsletter-note').textContent='Thanks for your interest. Newsletter sign-up is a visual demo and is not connected to a mailing list yet.';
+      document.getElementById('newsletter-note')!.textContent='Thanks for your interest. Newsletter sign-up is a visual demo and is not connected to a mailing list yet.';
       email.value='';
     });
 

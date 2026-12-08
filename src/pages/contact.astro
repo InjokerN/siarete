@@ -838,27 +838,27 @@ import SiteChrome from '../components/SiteChrome.astro';
 const yearEl = document.getElementById('year');
     if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-    const fileInput = document.getElementById('artwork');
-    const fileName = document.getElementById('file-name');
+    const fileInput = document.getElementById('artwork') as HTMLInputElement;
+    const fileName = document.getElementById('file-name') as HTMLElement;
     fileInput.addEventListener('change', () => {
-      fileName.textContent = fileInput.files.length ? fileInput.files[0].name : '';
+      fileName.textContent = fileInput.files?.[0]?.name ?? '';
     });
 
-    const deadline = document.getElementById('deadline');
+    const deadline = document.getElementById('deadline') as HTMLInputElement;
     const today = new Date();
     const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
     deadline.min = localToday;
 
-    const toast = document.getElementById('toast');
-    function showToast(message) {
+    const toast = document.getElementById('toast') as HTMLElement;
+    function showToast(message: string) {
       toast.textContent = message;
       toast.classList.add('show');
       window.setTimeout(() => toast.classList.remove('show'), 6500);
     }
 
-    document.getElementById('enquiry-form').addEventListener('submit', event => {
+    document.getElementById('enquiry-form')!.addEventListener('submit', event => {
       event.preventDefault();
-      const form = event.currentTarget;
+      const form = event.currentTarget as HTMLFormElement;
       if (!form.reportValidity()) return;
       showToast('Your enquiry has been checked in this demo. The form is not connected to email or a server yet — connect a form endpoint before publishing.');
     });

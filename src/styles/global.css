@@ -494,6 +494,13 @@ button,input,select,textarea {
   opacity: 0
 }
 
+/* 视频屏底衬（硬币原图）：只在已 reveal 后降低不透明度，
+   让它在半透明视频下方隐约透出，而不是喧宾夺主。
+   :not(.is-underlay-pending) 保证首屏视频未播放时底衬仍为 0，不会提前闪出。 */
+.hero-media.is-video-slide:not(.is-underlay-pending) {
+  opacity: .5
+}
+
 .hero-media.is-zoom-start {
   scale: 1.06;
   transition: none
