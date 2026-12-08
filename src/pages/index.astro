@@ -3,8 +3,9 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 import ProductGrid from '../components/ProductGrid.astro';
+import TestimonialConsole from '../components/TestimonialConsole.astro';
 import ContactSection from '../components/ContactSection.astro';
-import { slides, steps, projects, trustSignals, processOutcomes, faqs } from '../data/site';
+import { slides, steps, projects, processOutcomes } from '../data/site';
 import { VIDEO, homeImg } from '../data/media';
 import homeHero1 from '../assets/Home/home-hero-1.jpg';
 import homeHero2 from '../assets/Home/home-hero-2.jpg';
@@ -23,6 +24,12 @@ const heroSlides = slides.map((slide, i) => ({
 
 const heroSlide = heroSlides[0];
 const heroVideoId = 'hero-video';
+
+// 滚动横幅：内容按「份」重复。一份必须至少一屏宽，否则 translateX(-50%) 会在右端留白
+// （原来一份只有 1097px，1440 视口下每次循环末尾会空出约 340px）。4 份可覆盖到 5000px 视口。
+const tickerItems = ['CHALLENGE COINS', 'CUSTOM MEDALS', 'METAL BADGES', 'ENAMEL PINS', 'OEM / ODM', 'WORLDWIDE DELIVERY'];
+const tickerRepeat = 4;
+const tickerRuns = [0, 1];
 ---
 
 <BaseLayout>
@@ -38,28 +45,34 @@ const heroVideoId = 'hero-video';
           <p class="eyebrow"><span></span><span class="hero-eyebrow">{heroSlide.eyebrow}</span></p>
           <div class="hero-headline">
             <h1><span class="hero-title-top">{heroSlide.titleTop}</span><span class="hero-title-bottom">{heroSlide.titleBottom}</span></h1>
-            <a class="gold-button hero-cta" href="#contact">START YOUR PROJECT</a>
           </div>
         </div>
         <div class="hero-controls"><div class="hero-dots">{heroSlides.map((_, i) => <button type="button" class:list={['dot', i === 0 && 'active']} data-slide={i} aria-label={`Show slide ${i + 1}`}></button>)}</div></div>
       </section>
 
-      <!-- 信任数据条（占位） -->
-      <section class="trust" aria-label="Company at a glance">
-        <div class="wrap trust-grid">
-          {trustSignals.map((s, i) => (
-            <div class="trust-item" data-reveal style={`--reveal-delay:${i * 60}ms`}>
-              <b>{s.value}</b><span>{s.label}</span>
-            </div>
+      <!-- 滚动内容条：两段完全相同的内容并排，整体位移 -50% 实现无缝循环。
+           间距全部交给 flex gap，段尾用等宽 padding-right 补齐，所以接缝处的节奏和段内一致。 -->
+      <div class="ticker" aria-label="Challenge coins, custom medals, metal badges, enamel pins, OEM/ODM, worldwide delivery">
+        <div class="ticker-track" aria-hidden="true">
+          {tickerRuns.map(() => (
+            <span class="ticker-run">
+              {Array.from({ length: tickerRepeat }).map(() =>
+                tickerItems.map((item) => (<><i>{item}</i><b>&#10037;</b></>))
+              )}
+            </span>
           ))}
         </div>
-      </section>
+      </div>
 
-      <!-- 关于我们 -->
+      <!-- 产品展示（可复用组件）：紧跟滚动条，先把"能做什么"摆出来 -->
+      <ProductGrid />
+
+      <!-- 关于我们：先给能力，再给可信度 -->
       <section class="about section" id="about">
         <div class="wrap">
           <div class="about-layout">
             <div class="about-image image-frame" data-reveal>
+              <div class="image-parallax" aria-hidden="true"></div>
               <div class="image-caption">WORKSHOP &amp; CRAFT</div>
             </div>
             <div class="about-text" data-reveal style="--reveal-delay:90ms">
@@ -80,23 +93,26 @@ const heroVideoId = 'hero-video';
         </div>
       </section>
 
-      <!-- 产品展示（可复用组件） -->
-      <ProductGrid />
+      <!-- 滚动叙事舞台：把 sticky 流程区与接住它的案例区包在一起。
+           这样 sticky 的包含块止于案例区末尾，后面的评价/联系/页脚才能透明地摆在画布上。 -->
+      <div class="story-wrap">
 
-      <!-- 定制流程 -->
+      <!-- 定制流程：滚动叙事舞台（图片铺底 + 文字浮层，随滚动淡入上浮 / 停留 / 淡出） -->
       <section class="process section" id="process">
-        <div class="wrap">
-          <div class="section-heading" data-reveal>
-            <div>
-              <p class="eyebrow"><span></span>THE CUSTOM PROCESS</p>
-              <h2>FROM FIRST THOUGHT<br/>TO <em>FINISHED FORM.</em></h2>
+        <div class="process-stage">
+          <div class="process-backdrop" aria-hidden="true"></div>
+          <div class="process-veil" aria-hidden="true"></div>
+          <div class="wrap process-foreground">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow"><span></span>THE CUSTOM PROCESS</p>
+                <h2>FROM FIRST THOUGHT<br/>TO <em>FINISHED FORM.</em></h2>
+              </div>
+              <p class="heading-note">A straightforward process keeps your project moving and gives you clarity at every stage.</p>
             </div>
-            <p class="heading-note">A straightforward process keeps your project moving and gives you clarity at every stage.</p>
-          </div>
-          <div class="process-layout">
             <div class="process-list">
               {steps.map(([n, title, desc], i) => (
-                <div class="process-step" data-reveal style={`--reveal-delay:${i * 55}ms`}>
+                <div class="process-step">
                   <div>
                     <h3>{title}</h3>
                     <p>{desc}</p>
@@ -105,9 +121,7 @@ const heroVideoId = 'hero-video';
                 </div>
               ))}
             </div>
-            <div class="process-photo" data-reveal style="--reveal-delay:100ms">
-              <div class="process-caption">DESIGN · TOOLING · FINISH · QUALITY</div>
-            </div>
+            <div class="process-caption">DESIGN · TOOLING · FINISH · QUALITY</div>
           </div>
         </div>
       </section>
@@ -141,63 +155,10 @@ const heroVideoId = 'hero-video';
         </div>
       </section>
 
-      <!-- 材质与工艺实验室：首页特色模块，纯 CSS 渲染，不依赖图片 -->
-      <section class="atelier section" id="atelier" aria-labelledby="atelier-title">
-        <div class="wrap atelier-layout">
-          <div class="atelier-copy" data-reveal>
-            <p class="eyebrow"><span></span>THE MATERIAL LAB</p>
-            <h2 id="atelier-title">ONE FORM.<br/><em>MANY FINISHES.</em></h2>
-            <p class="atelier-intro">Explore how metal and surface treatment change the character of a custom piece.</p>
-            <div class="finish-options" role="group" aria-label="Choose a metal finish">
-              <button type="button" class="finish-option is-active" data-finish="gold" aria-pressed="true"><span class="finish-swatch swatch-gold" aria-hidden="true"></span><span>Gold<small>Warm · polished</small></span></button>
-              <button type="button" class="finish-option" data-finish="silver" aria-pressed="false"><span class="finish-swatch swatch-silver" aria-hidden="true"></span><span>Silver<small>Cool · bright</small></span></button>
-              <button type="button" class="finish-option" data-finish="copper" aria-pressed="false"><span class="finish-swatch swatch-copper" aria-hidden="true"></span><span>Copper<small>Rich · antique</small></span></button>
-            </div>
-            <div class="finish-readout" aria-live="polite">
-              <span class="finish-code" data-finish-code>POLISHED</span>
-              <strong data-finish-name>Polished gold</strong>
-              <p data-finish-desc>A bright gold tone with a smooth reflective surface.</p>
-            </div>
-          </div>
-          <div class="material-stage" data-finish="gold" data-reveal style="--reveal-delay:100ms">
-            <div class="stage-grid" aria-hidden="true"></div>
-            <span class="stage-label label-top" aria-hidden="true">DIE STRUCK / RELIEF</span>
-            <span class="stage-label label-side" aria-hidden="true">SURFACE DETAIL</span>
-            <div class="coin-orbit" aria-hidden="true">
-              <div class="coin">
-                <div class="coin-rim">
-                  <div class="coin-face">
-                    <span class="coin-mark">S</span>
-                    <span class="coin-legend">SIARETE · METALWORKS</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="stage-foot" aria-hidden="true"><span>CUSTOM MATERIAL STUDY</span><span>Ø 45 MM</span></div>
-          </div>
-        </div>
-      </section>
+      </div>
 
-      <!-- 常见问题（商业决策信息，占位） -->
-      <section class="faq section" id="faq">
-        <div class="wrap faq-layout">
-          <div class="section-heading" data-reveal>
-            <div>
-              <p class="eyebrow"><span></span>GOOD TO KNOW</p>
-              <h2>QUESTIONS,<br/><em>ANSWERED.</em></h2>
-            </div>
-            <p class="heading-note">The practical details before you start a project. Answers below are placeholders to be replaced with confirmed information.</p>
-          </div>
-          <div class="faq-list">
-            {faqs.map((f, i) => (
-              <details class="faq-item" data-reveal style={`--reveal-delay:${i * 50}ms`}>
-                <summary><span>{f.q}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
+      <!-- 客户证言：先给证据，再进联系区 -->
+      <TestimonialConsole />
 
       <!-- 联系区（可复用组件） -->
       <ContactSection />
@@ -289,6 +250,14 @@ const heroVideoId = 'hero-video';
     incoming.style.backgroundImage = gradient(slide.image);
     incoming.classList.add('is-entering');
     outgoing.classList.add('is-leaving');
+
+    // 图片屏：从 1.06 缓慢缩到 1（7s）。用独立的 scale 属性，避开 transform 滑动动画。
+    // 视频屏不缩放；强制回流让起点立即生效，再移除类触发过渡。
+    if (target !== VIDEO_SLIDE) {
+      incoming.classList.add('is-zoom-start');
+      void incoming.offsetWidth;
+      incoming.classList.remove('is-zoom-start');
+    }
     // 切到图片屏时先隐藏视频；切回视频屏时立即显示，无需等动画结束。
     if (video && target !== VIDEO_SLIDE) video.classList.add('is-hidden');
 
@@ -330,37 +299,6 @@ const heroVideoId = 'hero-video';
     if (active === VIDEO_SLIDE) goTo(1);
   }, true);
 
-  // 材质实验室：切换镀色时同步更新币面、说明与按钮状态。
-  const finishButtons = [...document.querySelectorAll<HTMLButtonElement>('.finish-option')];
-  const materialStage = document.querySelector<HTMLElement>('.material-stage');
-  const finishContent: Record<string, { code: string; name: string; description: string }> = {
-    gold: { code: 'POLISHED', name: 'Polished gold', description: 'A bright gold tone with a smooth reflective surface.' },
-    silver: { code: 'BRIGHT', name: 'Bright silver', description: 'A cool silver tone with crisp highlights and a clean finish.' },
-    copper: { code: 'ANTIQUE', name: 'Antique copper', description: 'A rich copper tone with depth, warmth and a softened sheen.' },
-  };
-
-  finishButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const finish = button.dataset.finish ?? 'gold';
-      const content = finishContent[finish];
-      if (!content) return;
-
-      materialStage?.setAttribute('data-finish', finish);
-      finishButtons.forEach((item) => {
-        const selected = item === button;
-        item.classList.toggle('is-active', selected);
-        item.setAttribute('aria-pressed', String(selected));
-      });
-
-      const code = document.querySelector('[data-finish-code]');
-      const name = document.querySelector('[data-finish-name]');
-      const description = document.querySelector('[data-finish-desc]');
-      if (code) code.textContent = content.code;
-      if (name) name.textContent = content.name;
-      if (description) description.textContent = content.description;
-    });
-  });
-
   // 滚动渐显：仅对标记元素启用轻量位移与透明度过渡，并尊重系统降动效设置。
   const revealTargets = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
   if (reducedMotion || !('IntersectionObserver' in window)) {
@@ -377,5 +315,137 @@ const heroVideoId = 'hero-video';
       { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
     );
     revealTargets.forEach((el) => observer.observe(el));
+  }
+
+  // ===== 首页视差引擎：上半部分图片层与下方 sticky 舞台共用同一滚动节拍 =====
+  // 一个 scroll 事件 → 一个 rAF → 依次更新两层。上下共用 clamp01/smooth 与同一个调度器，
+  // 才不会出现「下半部分在动、上半部分像一块板子跟着页速走」的割裂感。
+  const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const narrow = window.matchMedia('(max-width: 980px)');
+
+  const aboutFrame = document.querySelector<HTMLElement>('#home .about-image.image-frame');
+  const aboutLayer = document.querySelector<HTMLElement>('#home .about-image .image-parallax');
+
+  // 流程区层叠视差：进场(背景钉住视口 / 文字快速上升) → 吸顶(背景慢移 / 文字快移) → 离场(work 覆盖)。
+  // 关键 1：用「文档绝对滚动量 travel」驱动，sticky 吸顶后 rect.top 恒为 0 会锁死进度，不能再用它。
+  // 关键 2：入场阶段本区块仍在文档流里，整块以 1:1 页速上移。只要背景跟着一起走，就永远是「一块板子滑上来」，
+  //         淡入和缩放都救不回来。视差的本体是「背景几乎不动、框子在它上面滑过去」——所以背景必须相对舞台
+  //         反向补偿掉大部分页速（净 0.28×），文字再略微超速（净 1.06×），三层速度差才立得住。
+  //         补偿量由 CSS 里 inset:-6% 0 预留的 12% 高度吸收，任何进度都不会露底。
+  const storySection = document.querySelector<HTMLElement>('#process');
+  const storyStage = document.querySelector<HTMLElement>('#home .process-stage');
+  const storyBackdrop = document.querySelector<HTMLElement>('#home .process-backdrop');
+  const storyForeground = document.querySelector<HTMLElement>('#home .process-foreground');
+  const hasStory = Boolean(storySection && storyStage && storyBackdrop && storyForeground);
+
+  if (!reducedMotion && ((aboutFrame && aboutLayer) || hasStory)) {
+    const storyItems = storyForeground
+      ? [...storyForeground.querySelectorAll<HTMLElement>('.section-heading, .process-step, .process-caption')]
+      : [];
+    // 进度尺必须取流程区的「文档绝对位置」，不能用 sticky 元素自身的 rect.top + scrollY：
+    // sticky 脱粘后会跟着 .story-wrap 一起上移，此时 rect.top+scrollY 得到的是脱粘起点
+    // （约 4102）而非真实文档位置（约 2984）。刷新若恢复到底部，初始化就会用错值 → 进度错位。
+    // .story-wrap 不 sticky，它的 rect.top + scrollY 恒等于流程区的文档位置。
+    const storyWrap = storySection?.parentElement;
+    let sectionTop = storyWrap
+      ? storyWrap.getBoundingClientRect().top + window.scrollY
+      : (storySection ? storySection.getBoundingClientRect().top + window.scrollY : 0);
+    // 入场动画只播放一次：文字完整浮现后锁定为可见。
+    // 否则向上滑离场时 enter 倒放，文字淡出到 0 而 veil 始终不透明 → 只剩暗照片，像被遮罩盖住。
+    let storyRevealed = false;
+    let ticking = false;
+
+    const resetStory = () => {
+      if (!storyBackdrop || !storyForeground) return;
+      storyBackdrop.style.opacity = '';
+      storyBackdrop.style.transform = '';
+      storyForeground.style.opacity = '';
+      storyForeground.style.transform = '';
+      storyItems.forEach((el) => { el.style.opacity = ''; el.style.transform = ''; });
+      storyRevealed = false;
+    };
+
+    // 上半部分：about 图片层相对框子慢移。
+    // 框子随页面 1× 上移；图片滞后于框子，净速度明显低于 1×，与下方背景慢移同向。
+    // 进度尺用「框子中心相对视口中心的偏移」归一化：从视口下方进入时 p≈0.6，离开时 p≈0.1，
+    // p 随滚动减小，所以位移取 (0.5 - smooth(p))——图片相对框子向下滞后，而不是反向超速。
+    const updateAbout = () => {
+      if (!aboutFrame || !aboutLayer) return;
+      if (narrow.matches) { aboutLayer.style.transform = ''; return; }
+      const rect = aboutFrame.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const frameH = aboutFrame.clientHeight || 1;
+      const pad = (aboutLayer.clientHeight - frameH) / 2;
+      if (pad <= 0) return;
+      // 留 8% 安全余量：任何滚动位置都不会露出框子底色。
+      const maxShift = pad * 0.92;
+      const centerOffset = rect.top + rect.height / 2 - vh / 2;
+      const p = clamp01((centerOffset + vh) / (vh * 2));
+      const shift = (0.5 - smooth(p)) * 2 * maxShift;
+      aboutLayer.style.transform = `translate3d(0,${shift.toFixed(1)}px,0)`;
+    };
+
+    const updateStory = () => {
+      if (!hasStory || !storySection || !storyStage || !storyBackdrop || !storyForeground) return;
+      if (narrow.matches) { resetStory(); return; }
+
+      // 用 story-wrap 更新进度尺：它不 sticky，top+scrollY 恒为流程区文档位置。
+      if (storyWrap) sectionTop = storyWrap.getBoundingClientRect().top + window.scrollY;
+      const rect = storySection.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const travel = window.scrollY - sectionTop;       // -vh(进场) → 0(吸顶) → +vh(离场)
+      const enter = clamp01((travel + vh) / vh);        // 进场 0→1，吸顶后恒为 1
+      const hold = clamp01(travel / vh);                // 吸顶期间 0→1
+      const holdEase = smooth(hold);
+
+      // 背景淡入同样只走一次：一旦到位就锁定，避免反向滚动时照片跟着文字一起淡出。
+      if (enter >= 1) storyRevealed = true;
+
+      // 安全位移预算：背景层比舞台高出 12%（inset:-6% 0），滞后量始终落在预留范围内。
+      const stageH = storyStage.clientHeight || vh;
+      // T = 舞台顶边在视口中的偏移：入场时 100vh → 0，吸顶后恒为 0。它才是入场进度尺。
+      const T = Math.min(Math.max(rect.top, 0), stageH);
+
+      // 背景「钉住视口」：舞台每上移 1px，背景只上移 0.28px（净速度 ≈ 0.28× 页速）。
+      // 这就是视差的本体——画面几乎不动，框子在它上面滑过去。滞后量 0.72T 由 CSS 里
+      // inset:-6% 0 预留的 12% 高度吸收（0.72T ≤ 0.72H 时底部仍被覆盖，顶边恒在舞台之上），
+      // 所以任何进度都不会露出区块底色。
+      const bgShift = -0.72 * T - 0.045 * stageH * holdEase;
+      const bgOpacity = storyRevealed ? 1 : smooth(clamp01(enter / 0.34));
+      storyBackdrop.style.opacity = bgOpacity.toFixed(3);
+      storyBackdrop.style.transform = `translate3d(0,${bgShift.toFixed(1)}px,0)`;
+
+      // 前景：净速度 1.06× 页速——起始位置比终位更低，所以比舞台走得更多、更快，
+      // 与 0.28× 的背景形成约 0.78× 舞台高的位移差，三层纵深才成立。
+      // 吸顶后继续上浮 9%，仍快于背景。离场交给 work 覆盖，不主动淡出。
+      const fgShift = 0.06 * T - 0.09 * stageH * holdEase;
+      const fgOpacity = storyRevealed ? 1 : smooth(clamp01((enter - 0.04) / 0.52));
+      storyForeground.style.opacity = fgOpacity.toFixed(3);
+      storyForeground.style.transform = `translate3d(0,${fgShift.toFixed(1)}px,0)`;
+
+      // 逐条错峰浮现：标题 → 5 个步骤 → 标注，自顶部往下依次出现，吸顶前全部到位。
+      // storyRevealed 后锁定，向上滑离场时不再倒放淡出。
+      storyItems.forEach((el, i) => {
+        const local = storyRevealed ? 1 : smooth(clamp01((enter - 0.14 - i * 0.07) / 0.42));
+        el.style.opacity = local.toFixed(3);
+        el.style.transform = `translate3d(0,${((1 - local) * 40).toFixed(1)}px,0)`;
+      });
+    };
+
+    const update = () => {
+      ticking = false;
+      updateAbout();
+      updateStory();
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    narrow.addEventListener('change', onScroll);
+    update();
   }
 </script>

@@ -1,8 +1,24 @@
 ---
 /**
- * 全站共用外壳：导航栏 + 页脚。
+ * 全站共用外壳：导航栏 + 页脚 + 右下角浮动按钮。
  * 其他页面可直接 <SiteChrome>…主体…</SiteChrome> 复用。
  */
+import { siteMeta } from '../data/site';
+
+const whatsappHref = `https://wa.me/${siteMeta.whatsapp}?text=${encodeURIComponent(siteMeta.whatsappText)}`;
+
+// 当前页面高亮：首页精确匹配，内页按路径前缀匹配（如 /products/xxx 仍属于 Products）
+const currentPath = Astro.url.pathname;
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Products', href: '/products/' },
+  { label: 'About', href: '/about/' },
+  { label: 'News', href: '/news/' },
+  { label: 'Resources', href: '/resources/' },
+  { label: 'Contact', href: '/contact/' },
+];
+const isCurrent = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 ---
 
 <header class="header">
@@ -12,12 +28,9 @@
       <span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
-      <a href="/">Home</a>
-      <a href="/products/">Products</a>
-      <a href="/about/">About</a>
-      <a href="/news/">News</a>
-      <a href="/resources/">Resources</a>
-      <a href="/contact/">Contact</a>
+      {navItems.map((item) => (
+        <a href={item.href} class:list={{ 'is-active': isCurrent(item.href) }} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
       <a class="mobile-quote" href="/contact/">Get a quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
     </nav>
     <a class="header-cta" href="/contact/">GET A QUOTE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
@@ -27,9 +40,80 @@
 
 <slot />
 
-<footer class="footer"><div class="wrap"><div class="footer-main"><div class="footer-brand"><a class="brand" href="/" aria-label="SIARETE home"><span class="brand-mark">CM</span><span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span></a><p>Custom metal products, thoughtfully designed and precisely made to represent what matters.</p><a href="/#contact">START A PROJECT <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div><div class="footer-col"><b>COMPANY</b><a href="/about/">About Us</a><a href="/#process">Custom Process</a><a href="/#work">Our Work</a></div><div class="footer-col"><b>PRODUCTS</b><a href="/products/">Challenge Coins</a><a href="/products/">Custom Medals</a><a href="/products/">Metal Badges</a><a href="/products/">Enamel Pins</a></div><div class="footer-col"><b>CONTACT</b><a href="/contact/">Get a Quote</a><a href="mailto:hello@example.com">Email Us</a><span>Replace with your business address</span></div></div><div class="footer-bottom"><span>© 2026 SIARETE CRAFTS&amp;GIFTS. ALL RIGHTS RESERVED.</span><div><a href="/#home">PRIVACY</a><a href="/#home">TERMS</a><a href="/#home">BACK TO TOP ↑</a></div></div></div></footer>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="SIARETE home"><span class="brand-mark">CM</span><span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span></a>
+        <p>Custom metal products, thoughtfully designed and precisely made to represent what matters.</p>
+      </div>
+      <div class="footer-col"><b>COMPANY</b><a href="/products/">Products</a><a href="/about/">About</a><a href="/news/">News</a><a href="/resources/">Resources</a></div>
+      <div class="footer-col footer-col-products">
+        <b>PRODUCTS</b>
+        <div class="footer-products">
+          <a href="/products/">Challenge Coins</a>
+          <a href="/products/">Medals</a>
+          <a href="/products/">Lapel Pins</a>
+          <a href="/products/">Keychains</a>
+          <a href="/products/">Bottle Openers</a>
+          <a href="/products/">Fridge Magnets</a>
+          <a href="/products/">Cufflinks &amp; Tie Clips</a>
+          <a href="/products/">PVC Series</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <b>CONTACT</b>
+        <a href="/contact/" data-open-quote>Get a Quote</a>
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+        <a href="mailto:hello@example.com">Email Us</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 CM Crafts &amp; Gifts. All Rights Reserved. All symbols, logos and slogans depicted are registered trademarks of their respective owners. By submitting designs to CM Crafts &amp; Gifts, the purchasing party warrants that it holds the legal right to reproduce any logos or other images associated with the order. Samples shown on this site are for illustrative purposes only and are not for sale.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- 询盘弹窗：当前只有骨架，表单将由后续独立 Astro 组件接入。
+     无 JS 时「Get a Quote」仍回落到 /contact/ 页面。 -->
+<dialog class="quote-dialog" id="quote-dialog" aria-labelledby="quote-dialog-title">
+  <div class="quote-dialog-head">
+    <h2 id="quote-dialog-title">Request a quote</h2>
+    <button type="button" class="quote-dialog-close" aria-label="Close quote form">×</button>
+  </div>
+  <div class="quote-dialog-body">
+    <p>The inquiry form will be added here as a dedicated Astro component.</p>
+  </div>
+</dialog>
+
+<!-- 右下角浮动按钮：全站通用。WhatsApp 在上、回到顶部在下；
+     首页 hero 是全屏图像，按钮压在上面很脏，所以 hero 滚出视口后 WhatsApp 才出现 -->
+<div class="fab-stack">
+  <a class="fab fab-wa" href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.42"/></svg>
+  </a>
+  <button class="fab fab-top" type="button" aria-label="Back to top" aria-hidden="true" tabindex="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+</div>
+<!-- 两个按钮默认隐藏、由脚本显示；禁用脚本时至少保证 WhatsApp 可用 -->
+<noscript><style>.fab-wa{opacity:1;transform:none;visibility:visible}</style></noscript>
 
 <script>
+  // 询盘弹窗：表单本体稍后由独立 Astro 组件接入，这里只负责开合。
+  const quoteDialog = document.querySelector<HTMLDialogElement>('#quote-dialog');
+  document.querySelectorAll<HTMLAnchorElement>('[data-open-quote]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      if (!quoteDialog || typeof quoteDialog.showModal !== 'function') return;
+      event.preventDefault();
+      quoteDialog.showModal();
+    });
+  });
+  quoteDialog?.querySelector('.quote-dialog-close')?.addEventListener('click', () => quoteDialog.close());
+  quoteDialog?.addEventListener('click', (event) => {
+    if (event.target === quoteDialog) quoteDialog.close();
+  });
+
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.nav');
   menuButton?.addEventListener('click', () => {
@@ -53,4 +137,33 @@
   window.addEventListener('scroll', updateHeaderOpacity, { passive: true });
   window.addEventListener('resize', updateHeaderOpacity);
   updateHeaderOpacity();
+
+  // 浮动按钮：滚过 FAB_SHOW_AT 像素后两个一起出现。
+  // 原来分别用「0.6 屏」和「hero 滚出视口」两个阈值，在屏幕较高的机器上会拖到产品区才出现，
+  // 且两个按钮的出现时机不一致，所以统一成同一个固定像素。
+  // 隐藏时用 visibility 保留布局占位，所以另一枚的位置不会被顶动。
+  // 回到顶部用 window.scrollTo 而不写死 behavior，交给 CSS 的 scroll-behavior，
+  // 这样 prefers-reduced-motion 下自动退回瞬时跳转。
+  const FAB_SHOW_AT = 500;
+  const fabTop = document.querySelector<HTMLButtonElement>('.fab-top');
+  const fabWa = document.querySelector<HTMLAnchorElement>('.fab-wa');
+  if (fabTop || fabWa) {
+    const updateFab = () => {
+      const shown = window.scrollY > FAB_SHOW_AT;
+      if (fabTop) {
+        fabTop.classList.toggle('is-shown', shown);
+        fabTop.setAttribute('aria-hidden', String(!shown));
+        fabTop.tabIndex = shown ? 0 : -1;
+      }
+      if (fabWa) {
+        fabWa.classList.toggle('is-shown', shown);
+        fabWa.setAttribute('aria-hidden', String(!shown));
+        fabWa.tabIndex = shown ? 0 : -1;
+      }
+    };
+    window.addEventListener('scroll', updateFab, { passive: true });
+    window.addEventListener('resize', updateFab);
+    updateFab();
+    fabTop?.addEventListener('click', () => window.scrollTo({ top: 0 }));
+  }
 </script>
