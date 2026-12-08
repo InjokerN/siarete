@@ -457,10 +457,11 @@ button,input,select,textarea {
 }
 
 .hero {
+  /* 始终填满视窗：dvh 随窗口缩放与移动端地址栏收起实时变化；
+     前两行是旧浏览器回退。去掉 min/max-height，避免矮屏溢出或高屏留白。 */
   height: 100vh;
   height: 100svh;
-  min-height: 680px;
-  max-height: 920px;
+  height: 100dvh;
   position: relative;
   overflow: hidden;
   background: var(--palette-101113);
@@ -2021,8 +2022,8 @@ button,input,select,textarea {
   .hero {
     height: 100vh;
     height: 100svh;
-    min-height: 580px;
-    max-height: none
+    height: 100dvh;
+    min-height: 0
   }
   .hero-media {
     background-position: 60% center

@@ -10,9 +10,27 @@ rem  cmd.exe 解析 UTF-8 批处理时中文行会被截断成乱码命令，
 rem  因此这里统一用 GBK，勿另存为 UTF-8。
 rem ============================================================
 rem  经代理访问 GitHub 时 HTTP/2 会握手失败，统一降为 HTTP/1.1。
-rem  代理端口 7897 需与本机实际代理一致。
+rem  代理端口自动探测：优先环境变量 GIT_PROXY_PORT，否则依次尝试
+rem  常见端口 7897 / 10809 / 54777，均未监听则直连。
 rem ============================================================
-set "GITOPT=-c http.version=HTTP/1.1 -c http.sslBackend=openssl -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897"
+set "PROXY_PORT="
+if defined GIT_PROXY_PORT set "PROXY_PORT=%GIT_PROXY_PORT%"
+if not defined PROXY_PORT (
+  for %%P in (7897 10809 54777) do (
+    if not defined PROXY_PORT (
+      netstat -ano | findstr /r /c:"LISTENING" | findstr /c:":%%P " >nul 2>&1 && set "PROXY_PORT=%%P"
+    )
+  )
+)
+
+set "PROXY_OPT="
+if defined PROXY_PORT (
+  set "PROXY_OPT=-c http.proxy=http://127.0.0.1:!PROXY_PORT! -c https.proxy=http://127.0.0.1:!PROXY_PORT!"
+  echo 使用代理端口 !PROXY_PORT!
+) else (
+  echo 未检测到代理端口，尝试直连。
+)
+set "GITOPT=-c http.version=HTTP/1.1 -c http.sslBackend=openssl !PROXY_OPT!"
 
 title SIARETE - 推送
 
@@ -149,7 +167,7 @@ echo 失败：git pull --rebase 未完成。
 echo 本地提交已保存在本机，不会丢失。
 echo.
 echo 若是冲突：先解决冲突，再运行一次本脚本。
-echo 若是 SSL 握手失败：确认代理端口 7897 正在运行。
+echo 若是 SSL 握手失败：可设置环境变量 GIT_PROXY_PORT 指定代理端口。
 goto :end
 
 :fail_push
@@ -158,6 +176,7 @@ echo 失败：git push 未成功。
 echo 本地提交已保存在本机，稍后重新运行本脚本即可。
 echo.
 echo 常见原因：代理掉线、远端有新提交未同步、账号凭据失效。
+echo 可用 set GIT_PROXY_PORT=端口 指定代理端口。
 goto :end
 
 :end
