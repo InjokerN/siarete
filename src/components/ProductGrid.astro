@@ -71,7 +71,7 @@ const [flagship, ...others] = products;
   .flagship {
     display: grid;
     grid-template-columns: 1.05fr .95fr;
-    border: 1px solid rgba(255, 255, 255, .09);
+    border: 1px solid var(--palette-a-ffffff-09);
     background: var(--hm-card);
     min-height: 540px;
     overflow: hidden;
@@ -81,7 +81,7 @@ const [flagship, ...others] = products;
     position: relative;
     min-height: 540px;
     overflow: hidden;
-    background: #101418;
+    background: var(--palette-101113);
   }
 
   .flagship-photo {
@@ -99,7 +99,7 @@ const [flagship, ...others] = products;
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, rgba(7, 8, 10, .86), transparent 52%);
+    background: linear-gradient(0deg, var(--palette-a-07080a-86), transparent 52%);
     pointer-events: none;
   }
 
@@ -108,9 +108,9 @@ const [flagship, ...others] = products;
     z-index: 1;
     left: 22px;
     bottom: 20px;
-    font: 500 var(--fs-micro)/1 var(--font-mono);
+    font: 500 var(--type-meta)/1 var(--font-mono);
     letter-spacing: .14em;
-    color: #e6eaee;
+    color: var(--palette-f4f6f8);
   }
 
   .flagship-copy {
@@ -123,27 +123,27 @@ const [flagship, ...others] = products;
 
   .flagship-eyebrow {
     margin: 0 0 14px;
-    font: 500 var(--fs-micro)/1 var(--font-mono);
+    font: 500 var(--type-meta)/1 var(--font-mono);
     letter-spacing: .14em;
     color: var(--hm-decor);
   }
 
   .flagship-copy h3 {
     margin: 0 0 12px;
-    font: 500 var(--fs-sub)/1.06 var(--font-display);
+    font: 500 var(--type-subtitle-sm)/1.06 var(--font-display);
     letter-spacing: -.03em;
     color: var(--hm-ink);
   }
 
   .flagship-desc {
     margin: 0;
-    font: var(--fs-lead)/1.65 var(--font-body);
+    font: var(--type-lead)/1.65 var(--font-body);
     color: var(--hm-muted);
   }
 
   .spec-table {
     margin: 24px 0 0;
-    border-top: 1px solid rgba(255, 255, 255, .09);
+    border-top: 1px solid var(--palette-a-ffffff-09);
   }
 
   .spec-row {
@@ -151,18 +151,18 @@ const [flagship, ...others] = products;
     grid-template-columns: 104px 1fr;
     gap: 12px;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, .09);
+    border-bottom: 1px solid var(--palette-a-ffffff-09);
   }
 
   .spec-row dt {
-    font: 500 var(--fs-micro)/1.4 var(--font-mono);
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
     letter-spacing: .08em;
     color: var(--hm-decor);
   }
 
   .spec-row dd {
     margin: 0;
-    font: var(--fs-body)/1.4 var(--font-body);
+    font: var(--type-body)/1.4 var(--font-body);
     color: var(--hm-ink);
   }
 
@@ -178,20 +178,20 @@ const [flagship, ...others] = products;
     display: grid;
     grid-template-columns: 46% minmax(0, 1fr);
     background: var(--hm-card);
-    border: 1px solid rgba(255, 255, 255, .09);
+    border: 1px solid var(--palette-a-ffffff-09);
     overflow: hidden;
     transition: background-color .25s, border-color .25s;
   }
 
   .side-card:hover {
     background: var(--hm-card-hover);
-    border-color: rgba(255, 255, 255, .2);
+    border-color: var(--palette-a-ffffff-22);
   }
 
   .side-photo {
     background-position: center;
     background-size: cover;
-    background-color: #101418;
+    background-color: var(--palette-101113);
     transition: transform .6s cubic-bezier(.22, 1, .36, 1);
   }
 
@@ -207,14 +207,14 @@ const [flagship, ...others] = products;
 
   .side-info h4 {
     margin: 0;
-    font: 500 var(--fs-card)/1.2 var(--font-display);
+    font: 500 var(--type-subtitle)/1.2 var(--font-display);
     letter-spacing: -.02em;
     color: var(--hm-ink);
   }
 
   .side-info p {
     margin: 0;
-    font: 500 var(--fs-micro)/1.5 var(--font-mono);
+    font: 500 var(--type-meta)/1.5 var(--font-mono);
     letter-spacing: .04em;
     color: var(--hm-muted);
   }
@@ -235,11 +235,11 @@ const [flagship, ...others] = products;
   @media(max-width: 640px) {
     .flagship-copy { padding: 28px 20px; }
     .spec-row { grid-template-columns: 92px 1fr; gap: 10px; }
-    .spec-row dd { font-size: var(--fs-note); }
+    .spec-row dd { font-size: var(--type-caption); }
     .side-cards { grid-template-columns: 1fr; }
     .side-card { grid-template-columns: 120px 1fr; min-height: 150px; }
     .side-photo { min-height: 0; }
     .side-info { padding: 14px 16px; }
-    .side-info h4 { font-size: var(--fs-card); }
+    .side-info h4 { font-size: var(--type-subtitle); }
   }
 </style>

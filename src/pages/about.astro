@@ -180,7 +180,7 @@ import SiteChrome from '../components/SiteChrome.astro';
     align-items: center;
     gap: 12px;
     color: var(--color-gold-warm);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .17em;
     text-transform: uppercase;
   }
@@ -196,14 +196,14 @@ import SiteChrome from '../components/SiteChrome.astro';
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    background: #17191c;
+    background: var(--palette-17191c);
   }
   .hero-image {
     position: absolute;
     inset: 0;
     background:
-    linear-gradient(90deg, rgba(12,13,14,.92) 0%, rgba(12,13,14,.72) 39%, rgba(12,13,14,.2) 100%),
-    linear-gradient(0deg, rgba(12,13,14,.82), transparent 58%),
+    linear-gradient(90deg, var(--palette-a-0c0d0e-92) 0%, var(--palette-a-0c0d0e-72) 39%, var(--palette-a-0c0d0e-20) 100%),
+    linear-gradient(0deg, var(--palette-a-0c0d0e-82), transparent 58%),
     url("https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=2200&q=85") center 48%/cover;
     transform: scale(1.035);
     animation: heroSettle 1.8s cubic-bezier(.2,.7,.2,1) both;
@@ -227,7 +227,7 @@ import SiteChrome from '../components/SiteChrome.astro';
   }
   .hero-kicker {
     color: var(--color-gold-warm-light);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .2em;
     text-transform: uppercase;
     margin-bottom: 30px;
@@ -235,14 +235,14 @@ import SiteChrome from '../components/SiteChrome.astro';
   .hero h1 {
     max-width: 1000px;
     margin: 0;
-    font: 600 var(--fs-hero)/.91 var(--font-display);
+    font: 600 var(--type-display)/.91 var(--font-display);
     letter-spacing: -.075em;
     text-transform: uppercase;
   }
   .hero h1 span {
     display: block;
     color: transparent;
-    -webkit-text-stroke: 1px rgba(238,234,226,.72);
+    -webkit-text-stroke: 1px var(--palette-a-eeeae2-72);
   }
   .hero-bottom {
     display: flex;
@@ -254,13 +254,13 @@ import SiteChrome from '../components/SiteChrome.astro';
   .hero-bottom p {
     max-width: 410px;
     margin: 0;
-    color: #c3c0b9;
-    font-size: var(--fs-lead);
+    color: var(--palette-c3c0b9);
+    font-size: var(--type-lead);
     line-height: 1.8;
   }
   .hero-index {
-    color: rgba(238,234,226,.65);
-    font: var(--fs-micro) var(--font-mono);
+    color: var(--palette-a-eeeae2-65);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .16em;
   }
   .scroll-cue {
@@ -270,8 +270,8 @@ import SiteChrome from '../components/SiteChrome.astro';
     display: flex;
     align-items: center;
     gap: 14px;
-    color: #b8b3aa;
-    font: var(--fs-micro) var(--font-mono);
+    color: var(--palette-aaa69e);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .16em;
     writing-mode: vertical-rl;
   }
@@ -301,14 +301,14 @@ import SiteChrome from '../components/SiteChrome.astro';
   .side-note {
     max-width: 170px;
     color: var(--color-dim-warm);
-    font: var(--fs-micro)/1.8 var(--font-mono);
+    font: var(--type-meta)/1.8 var(--font-mono);
     letter-spacing: .06em;
     text-transform: uppercase;
   }
   .manifesto-main h2 {
     margin: 0;
     max-width: 1050px;
-    font: 500 var(--fs-section)/1.08 var(--font-display);
+    font: 500 var(--type-section-title)/1.08 var(--font-display);
     letter-spacing: -.06em;
   }
   .manifesto-main h2 em {
@@ -327,7 +327,7 @@ import SiteChrome from '../components/SiteChrome.astro';
     max-width: 420px;
     margin: 0;
     color: var(--color-muted-warm);
-    font-size: var(--fs-lead);
+    font-size: var(--type-lead);
     line-height: 1.95;
   }
   .story {
@@ -343,7 +343,7 @@ import SiteChrome from '../components/SiteChrome.astro';
   }
   .story-top h2 {
     margin: 20px 0 0;
-    font: 600 var(--fs-section)/.98 var(--font-display);
+    font: 600 var(--type-section-title)/.98 var(--font-display);
     letter-spacing: -.07em;
     text-transform: uppercase;
   }
@@ -351,14 +351,14 @@ import SiteChrome from '../components/SiteChrome.astro';
     max-width: 430px;
     margin: 0 0 6px;
     color: var(--color-muted-warm);
-    font-size: var(--fs-lead);
+    font-size: var(--type-lead);
     line-height: 1.9;
   }
   .story-image {
     position: relative;
     height: clamp(340px,54vw,760px);
     overflow: hidden;
-    background: #292a29;
+    background: var(--palette-242629);
   }
   .story-image img {
     width: 100%;
@@ -375,8 +375,8 @@ import SiteChrome from '../components/SiteChrome.astro';
     position: absolute;
     left: 28px;
     bottom: 25px;
-    color: #e5dfd4;
-    font: var(--fs-micro) var(--font-mono);
+    color: var(--palette-d7dce1);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .14em;
     text-transform: uppercase;
   }
@@ -384,8 +384,8 @@ import SiteChrome from '../components/SiteChrome.astro';
     position: absolute;
     right: 28px;
     top: 25px;
-    color: #e5dfd4;
-    font: var(--fs-micro) var(--font-mono);
+    color: var(--palette-d7dce1);
+    font: var(--type-meta) var(--font-mono);
   }
   .story-foot {
     display: grid;
@@ -395,18 +395,18 @@ import SiteChrome from '../components/SiteChrome.astro';
   }
   .story-foot span {
     color: var(--color-gold-warm);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .15em;
   }
   .story-foot p {
     max-width: 700px;
     margin: 0;
-    color: #b4b0a8;
-    font-size: var(--fs-lead);
+    color: var(--palette-aaa69e);
+    font-size: var(--type-lead);
     line-height: 1.9;
   }
   .capabilities {
-    background: #111315;
+    background: var(--palette-101113);
   }
   .cap-head {
     display: flex;
@@ -418,7 +418,7 @@ import SiteChrome from '../components/SiteChrome.astro';
   .cap-head h2 {
     max-width: 760px;
     margin: 18px 0 0;
-    font: 600 var(--fs-section)/.98 var(--font-display);
+    font: 600 var(--type-section-title)/.98 var(--font-display);
     letter-spacing: -.07em;
     text-transform: uppercase;
   }
@@ -426,7 +426,7 @@ import SiteChrome from '../components/SiteChrome.astro';
     max-width: 270px;
     margin: 0 0 6px;
     color: var(--color-muted-warm);
-    font-size: var(--fs-body);
+    font-size: var(--type-body);
     line-height: 1.8;
   }
   .cap-list {
@@ -443,27 +443,27 @@ import SiteChrome from '../components/SiteChrome.astro';
   }
   .cap-row:hover {
     padding: 0 22px;
-    background: rgba(255,255,255,.025);
+    background: var(--palette-a-ffffff-03);
   }
   .cap-no {
     color: var(--color-gold-warm);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
   }
   .cap-row h3 {
     margin: 0;
-    font: 600 var(--fs-sub) var(--font-display);
+    font: 600 var(--type-subtitle-sm) var(--font-display);
     letter-spacing: -.04em;
   }
   .cap-row p {
     max-width: 410px;
     margin: 0;
     color: var(--color-muted-warm);
-    font-size: var(--fs-note);
+    font-size: var(--type-caption);
     line-height: 1.75;
   }
   .cap-arrow {
     color: var(--color-gold-warm);
-    font-size: var(--fs-card);
+    font-size: var(--type-subtitle);
     text-align: right;
     transition: transform .3s;
   }
@@ -490,14 +490,14 @@ import SiteChrome from '../components/SiteChrome.astro';
   .number-item strong {
     display: block;
     color: var(--color-text-warm);
-    font: 500 var(--fs-section)/1 var(--font-display);
+    font: 500 var(--type-stat)/1 var(--font-display);
     letter-spacing: -.07em;
   }
   .number-item span {
     display: block;
     margin-top: 16px;
     color: var(--color-muted-warm);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .12em;
     text-transform: uppercase;
   }
@@ -505,7 +505,7 @@ import SiteChrome from '../components/SiteChrome.astro';
     display: block;
     margin-top: 8px;
     color: var(--color-dim-warm);
-    font-size: var(--fs-micro);
+    font-size: var(--type-meta);
   }
   .standards {
     background: var(--color-bg-warm);
@@ -520,7 +520,7 @@ import SiteChrome from '../components/SiteChrome.astro';
   }
   .standards-title h2 {
     margin: 20px 0 0;
-    font: 600 var(--fs-section)/.96 var(--font-display);
+    font: 600 var(--type-section-title)/.96 var(--font-display);
     letter-spacing: -.075em;
     text-transform: uppercase;
   }
@@ -529,7 +529,7 @@ import SiteChrome from '../components/SiteChrome.astro';
     left: 0;
     bottom: 0;
     color: var(--color-dim-warm);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .15em;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
@@ -549,19 +549,19 @@ import SiteChrome from '../components/SiteChrome.astro';
   }
   .standard-no {
     color: var(--color-gold-warm);
-    font: var(--fs-micro) var(--font-mono);
+    font: var(--type-meta) var(--font-mono);
     padding-top: 4px;
   }
   .standard h3 {
     margin: 0 0 10px;
-    font: 600 var(--fs-card) var(--font-display);
+    font: 600 var(--type-subtitle) var(--font-display);
     letter-spacing: -.03em;
   }
   .standard p {
     max-width: 480px;
     margin: 0;
     color: var(--color-muted-warm);
-    font-size: var(--fs-body);
+    font-size: var(--type-body);
     line-height: 1.85;
   }
   .quote-band {
@@ -570,12 +570,12 @@ import SiteChrome from '../components/SiteChrome.astro';
     display: flex;
     align-items: center;
     overflow: hidden;
-    background: #17191a;
+    background: var(--palette-17191c);
   }
   .quote-bg {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg,rgba(12,13,14,.93),rgba(12,13,14,.55)),url("https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=85") center/cover;
+    background: linear-gradient(90deg,var(--palette-a-0c0d0e-92),var(--palette-a-0c0d0e-55)),url("https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=85") center/cover;
     filter: grayscale(.45);
   }
   .quote-content {
@@ -587,21 +587,21 @@ import SiteChrome from '../components/SiteChrome.astro';
   .quote-content blockquote {
     max-width: 1000px;
     margin: 35px 0 32px;
-    font: 500 var(--fs-section)/1.08 var(--font-display);
+    font: 500 var(--type-quote-lg)/1.08 var(--font-display);
     letter-spacing: -.06em;
   }
   .quote-content blockquote span {
     color: var(--color-gold-warm-light);
   }
   .quote-credit {
-    color: #aaa69d;
-    font: var(--fs-micro) var(--font-mono);
+    color: var(--palette-aaa69e);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .16em;
     text-transform: uppercase;
   }
   .cta {
     background: var(--color-gold-warm);
-    color: #171717;
+    color: var(--palette-17191c);
     padding: clamp(80px,10vw,145px) var(--layout-gutter);
   }
   .cta-inner {
@@ -611,15 +611,15 @@ import SiteChrome from '../components/SiteChrome.astro';
     gap: 35px;
   }
   .cta .eyebrow {
-    color: #433b2d;
+    color: var(--palette-433b2d);
   }
   .cta .eyebrow::before {
-    background: #433b2d;
+    background: var(--palette-433b2d);
   }
   .cta h2 {
     max-width: 900px;
     margin: 25px 0 0;
-    font: 700 var(--fs-hero)/.91 var(--font-display);
+    font: 700 var(--type-display)/.91 var(--font-display);
     letter-spacing: -.08em;
     text-transform: uppercase;
   }
@@ -627,10 +627,10 @@ import SiteChrome from '../components/SiteChrome.astro';
     display: inline-flex;
     align-items: center;
     gap: 25px;
-    border-bottom: 1px solid rgba(20,20,20,.55);
+    border-bottom: 1px solid var(--palette-a-141414-55);
     padding: 0 0 14px;
-    color: #171717;
-    font: var(--fs-micro) var(--font-mono);
+    color: var(--palette-17191c);
+    font: var(--type-meta) var(--font-mono);
     letter-spacing: .14em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -640,7 +640,7 @@ import SiteChrome from '../components/SiteChrome.astro';
     gap: 38px;
   }
   .cta-link b {
-    font-size: var(--fs-card);
+    font-size: var(--type-subtitle);
     font-weight: 400;
   }
   .reveal {
@@ -715,14 +715,14 @@ import SiteChrome from '../components/SiteChrome.astro';
       padding-bottom: 90px;
     }
     .hero h1 {
-      font-size: var(--fs-section);
+      font-size: var(--type-hero);
     }
     .hero-bottom {
       display: block;
       margin-top: 35px;
     }
     .hero-bottom p {
-      font-size: var(--fs-body);
+      font-size: var(--type-body);
     }
     .hero-index {
       display: block;
@@ -759,10 +759,10 @@ import SiteChrome from '../components/SiteChrome.astro';
       padding: 0 15px;
     }
     .number-item strong {
-      font-size: var(--fs-section);
+      font-size: var(--type-stat);
     }
     .number-item span {
-      font-size: var(--fs-micro);
+      font-size: var(--type-meta);
       line-height: 1.6;
     }
     .standard {

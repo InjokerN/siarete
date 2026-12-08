@@ -56,13 +56,11 @@ export const VIDEO = {
  * 用途：真实素材投放前，先用网络图片让各图片位有内容、便于查看整体效果。
  * 图源：Pexels 免费图库（可商用），链接已校验有效。
  * 切回本地素材：把 USE_PREVIEW 改为 false，并在下方填入 public 路径即可。
- * 注意：仅首页引用，不影响其它页面；首屏两个图片屏用本地 WebP，不在此列。
+ * 注意：仅首页引用，不影响其它页面；首屏三屏均用本地 JPG，不在此列。
  */
 export const USE_PREVIEW = true;
 
 export const PREVIEW_IMG = {
-  heroCoins: 'https://images.pexels.com/photos/7708806/pexels-photo-7708806.jpeg?auto=compress&cs=tinysrgb&w=1920',
-  heroPoster: 'https://images.pexels.com/photos/7708806/pexels-photo-7708806.jpeg?auto=compress&cs=tinysrgb&w=1920',
   productChallengeCoins: 'https://images.pexels.com/photos/34901880/pexels-photo-34901880.jpeg?auto=compress&cs=tinysrgb&w=1000',
   productMedals: 'https://images.pexels.com/photos/7267538/pexels-photo-7267538.jpeg?auto=compress&cs=tinysrgb&w=1000',
   productBadges: 'https://images.pexels.com/photos/8442358/pexels-photo-8442358.jpeg?auto=compress&cs=tinysrgb&w=1000',
@@ -84,15 +82,15 @@ export function homeImg(key: keyof typeof PREVIEW_IMG): string {
  * 在 index.astro 中 import + getImage() 生成构建 URL，不走 public 路径。
  */
 export const heroAssets = [
-  { importPath: 'src/assets/Home/home-hero-1.jpg', usage: '首屏轮播 02 · 图片屏（WebP 优化）', status: 'ready' },
-  { importPath: 'src/assets/Home/home-hero-2.jpg', usage: '首屏轮播 03 · 图片屏（WebP 优化）', status: 'ready' },
+  { importPath: 'src/assets/Home/pexels-photo-7708806.avif', usage: '首屏轮播 01 · 视频屏底衬图（视频浮在其上）', status: 'ready' },
+  { importPath: 'src/assets/Home/home-hero-1.jpg', usage: '首屏轮播 02 · 图片屏（转 JPG）', status: 'ready' },
+  { importPath: 'src/assets/Home/home-hero-2.jpg', usage: '首屏轮播 03 · 图片屏（转 JPG）', status: 'ready' },
 ] as const;
 
 /** 完整清单：查看每个路径的用途与当前状态 */
 export const assetManifest: readonly (ImageAsset | VideoAsset)[] = [
-  // 首屏轮播：视频屏背景仍用占位；两个图片屏已由 heroAssets 取代
-  { path: IMG.heroCoins, file: 'public/images/hero-coins.jpg', usage: '首屏轮播 01（视频屏）背景占位 · 建议 1920×1080', status: 'pending' },
-  { path: IMG.heroPoster, file: 'public/images/hero-poster.jpg', usage: '首屏视频封面图 · 建议 1920×1080', status: 'pending' },
+  // 首屏轮播：三屏素材均已内嵌到 src/assets/Home，由 getImage() 输出 JPG
+  { path: IMG.heroCoins, file: 'src/assets/Home/pexels-photo-7708806.avif', usage: '首屏轮播 01（视频屏）底衬图 · 视频 .86 透明度压在其上', status: 'ready' },
   // 产品卡片
   { path: IMG.productChallengeCoins, file: 'public/images/product-challenge-coins.jpg', usage: '产品卡 · 挑战币 · 建议 4:3', status: 'pending' },
   { path: IMG.productMedals, file: 'public/images/product-medals.jpg', usage: '产品卡 · 纪念奖牌 · 建议 4:3', status: 'pending' },

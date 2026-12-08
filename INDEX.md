@@ -1,7 +1,7 @@
 # SIARETE 项目索引
 
-> 商业独立站首页（AUREL METAL WORKS · 定制金属制品）。Astro 5 静态站。
-> 本文件是后续所有任务的入口索引：先读这里，再按需打开对应源码。
+> 商业独立站（AUREL METAL WORKS · 定制金属制品），Astro 5 静态站，共 6 个页面。
+> 本文件是后续所有任务的入口索引：先读这里，再按需打开对应源码与变量清单。
 
 ---
 
@@ -11,9 +11,9 @@
 - **工作区边界**：禁止在工作区（`D:/SIARETE`）外读写或操作；如需在工作区外工作，必须先向用户申请审批。
 - **构建目录**：无权访问，不要读写 `.astro/`、`node_modules/`、`dist/`（包括其中的 `.md` 等文件）。
 - **图片 / 视频**：只能读取路径和文件名；未经明确许可，不得读取素材实际内容。
-- **角色**：网页设计师专家（当前会话由「鹏城信息AI专家 / 网站开发与部署专家」承载）。遵循两遍法——先给设计计划与自检，再写码；视觉克制，尊重无障碍与响应式。
-- **项目阶段**：独立站项目，一级页面设计已完成；后续开发以此为基础。
-- **视觉基线**：首页的 HTML 结构、类名、CSS 数值、交互逻辑保持原样，目录整理时不擅自改动视觉。
+- **协作方式**：遵循两遍法——先给设计计划与自检，再写码；视觉克制，尊重无障碍与响应式。当前会话 Expert 以系统提示为准（曾出现「鹏城信息AI专家」「吴八哥」等不同承载，不在此固定）。
+- **项目阶段**：独立站 6 页面已完成一级设计与多轮视觉统一改造；后续以此为基础迭代。
+- **改动基线**：视觉改动以用户当次明确指令为准，不擅自改动既有视觉；字号 / 颜色的统一规则见第 2 节。
 
 ## 1.1 GitHub 推送规则（必须遵守，所有 AI / 协作者适用）
 
@@ -26,21 +26,149 @@
 | 版本 | 分支 | 提交 | 说明 |
 | --- | --- | --- | --- |
 | 第一版 | `master` | `c3f7484` | 6 页面 + 深色视觉修缮，基线，不可覆盖 |
-| 第二版 | `v2` | `abc3159` | 字体/字号/变量全站标准化（自托管字体 + token 体系），首页细节调整 |
+| 第二版 | `v2` | `abc3159`、`f240c3f` | 字体/字号/变量全站标准化（自托管字体 + 两层 token）、首页细节调整、版本规则文档 |
+
+> 当前工作区在 `v2` 分支上有未提交改动（字号语义层重构等）。下次推送按规则新建 `v3`，不覆盖 v2。
+
+## 1.2 变量体系总则（两层结构，必须遵守）
+
+字号分两层，**组件与页面 CSS 只允许引用语义层 `--type-*`，禁止直接使用尺度层 `--fs-*`**。定义集中在 `src/styles/global.css :root`。
+
+- **尺度层 `--fs-*`**（描述"多大"，仅内部实现）：micro 11 / note 12 / body 13 / lead 15 / card 22 / sub 28 / section `clamp(20px,calc(5vw - 18px),50px)` / hero-title `clamp(26px,calc(5vw - 12px),56px)` / hero `clamp(58px,9vw,142px)`。移动端 640px 断点覆盖 card/sub/section/hero-title/hero。
+- **语义层 `--type-*`**（描述"是什么角色"，组件只认这一层）：hero / display / section-title / stat / brand / brand-sub / subtitle-lg / subtitle / subtitle-sm / body / lead / caption / meta / quote / quote-lg / table / nav。每条指向一个尺度档。
+
+**维护规则**：
+
+- 改某一类内容 → 改对应的 `--type-*` 指向，不碰组件，也不误伤共享同一字号的其他类型（例：缩小板块标题只改 `--type-section-title`，统计数字 `--type-stat`、CM 品牌 `--type-brand` 不受影响）。
+- 全局压缩/放大一档 → 改尺度层 `--fs-*` 的数值。
+- 新增字号需求 → 先在语义层建角色，再让组件引用；不要写裸 `font-size`，也不要让组件直接引用 `--fs-*`。
+- 颜色同样是两层结构（`--palette-*` 调色板 → `--color-*` 语义层），见 **2.2**；组件禁止写裸色值。
 
 ---
 
-## 2. 目录结构与职责
+## 2. 变量索引（文字 / 颜色）
+
+> 唯一来源：`src/styles/global.css` 的 `:root`。本表是速查索引，改值以源码为准。
+
+### 2.1 文字变量
+
+**字体族**
+
+| 变量 | 字体 | 角色 | 加载方式 |
+| --- | --- | --- | --- |
+| `--font-mono` | DM Mono | 导航 / kicker / 序号 / meta | 自托管 `public/fonts/dm-mono-400.woff2`、`dm-mono-500.woff2` |
+| `--font-body` | Inter | 正文 / 导语 / 说明 | 自托管 `public/fonts/inter-var.woff2` |
+| `--font-display` | Space Grotesk | Hero / 标题 / 品牌 | 自托管 `public/fonts/space-grotesk-var.woff2` |
+
+三者均为 OFL 1.1 可商用；无外部字体请求。DM Sans / Manrope 已退出体系。
+
+防跳动（FOUT）：`BaseLayout.astro` 在 `<head>` 预加载以上 4 个 woff2；每个字体族在 CSS 里另配一个度量匹配的本地替身（`Inter Fallback` / `Space Grotesk Fallback` / `DM Mono Fallback`，用 `size-adjust` / `*-override` 对齐占位），已写进 `--font-*` 的回退栈。字体落地前后文字形状会变，但占位不变，不会把整页顶跳动。
+
+**尺度层 `--fs-*`（桌面 9 档；移动端 640px 断点收敛为 5 档）**
+
+| 变量 | 桌面值 | ≤640px | 用途 |
+| --- | --- | --- | --- |
+| `--fs-micro` | 11px | 11px | 最小标签 |
+| `--fs-note` | 12px | 12px | 说明文字 / 表格 |
+| `--fs-body` | 13px | 13px | 正文 |
+| `--fs-lead` | 15px | 15px | 导语 / 导航 |
+| `--fs-card` | 22px | 16px | 卡片小标题 |
+| `--fs-sub` | 28px | 20px | 次级标题 |
+| `--fs-section` | `clamp(20px, calc(5vw - 18px), 50px)` | 18px | 板块大标题 |
+| `--fs-hero-title` | `clamp(26px, calc(5vw - 12px), 56px)` | 24px | Hero 主标题（独立于板块标题，待艺术化设计） |
+| `--fs-hero` | `clamp(58px, 9vw, 142px)` | `clamp(40px, 11vw, 64px)` | 巨型展示字 |
+
+**语义层 `--type-*`（组件唯一引用层）**
+
+| 变量 | 指向 | 角色 |
+| --- | --- | --- |
+| `--type-hero` | `--fs-hero-title` | Hero 主标题 |
+| `--type-display` | `--fs-hero` | 巨型展示字 |
+| `--type-section-title` | `--fs-section` | 板块大标题 |
+| `--type-stat` | `--fs-section` | 统计数字 |
+| `--type-brand` | `--fs-section` | CM 品牌标识 |
+| `--type-brand-sub` | `--fs-card` | 品牌副标 |
+| `--type-subtitle-lg` | `--fs-section` | 大号小标题 |
+| `--type-subtitle` | `--fs-card` | 小标题 |
+| `--type-subtitle-sm` | `--fs-sub` | 次级小标题 |
+| `--type-body` | `--fs-body` | 正文 |
+| `--type-lead` | `--fs-lead` | 导语 |
+| `--type-caption` | `--fs-note` | 说明小字 |
+| `--type-meta` | `--fs-micro` | kicker / 序号 / 标签 |
+| `--type-quote` | `--fs-card` | 评价正文 |
+| `--type-quote-lg` | `--fs-section` | 大号引言 |
+| `--type-table` | `--fs-note` | 表格 / 规格（预留） |
+| `--type-nav` | `--fs-lead` | 导航 |
+
+### 2.2 颜色变量（已统一：调色板 → 语义层，全站零裸色值）
+
+颜色分两层，与文字同构。定义集中在 `src/styles/global.css :root`。
+
+**第一层 · 调色板 `--palette-*`（128 个 = 实色 20 + 透明 rgba 108，唯一色值来源）**
+
+- 命名：`--palette-<hex>`（实色，如 `--palette-0b0d11`）、`--palette-a-<hex>-<alpha两位>`（透明度，如 `--palette-a-ffffff-09` = `rgba(255,255,255,.09)`）。
+- **实色 20 个**（2026-12-08 二次收缩，覆盖全部色域）：
+
+  | 色域 | 实色 token |
+  | --- | --- |
+  | 深背景 6 | `--palette-0b0d11` `--palette-101113` `--palette-17191c` `--palette-242629` `--palette-1b222b` `--palette-2a3036` |
+  | 中灰/钢蓝 4 | `--palette-5a636d` `--palette-848e98` `--palette-aaa69e` `--palette-8b95a5` |
+  | 浅色 3 | `--palette-c3c0b9` `--palette-d7dce1` `--palette-f4f6f8` |
+  | 暖金棕 3 | `--palette-b99a68` `--palette-d1b789` `--palette-433b2d` |
+  | 功能色 4 | `--palette-b0d3e6` `--palette-25d366` `--palette-7fcfa3` `--palette-b86f4c` |
+
+- **透明 rgba 108 个**：来自 31 种基础色 × 多档透明度（白色/近黑各 10 档），二次收缩时**未改动**——它们是边框、遮罩、渐变的透明档位，不是颜色种类。
+- 收缩过程：原 86 个实色按语义色域选 20 核心，其余 66 个按感知最近邻合并（117 处引用重定向）；61 个合并色差 ≤45，4 个 >45 均为引用 1 次的低频暖色装饰。全站 412 处裸色值此前已全部收敛到此层。
+- **维护规则**：组件与页面 CSS 禁止写裸色值，一律引用 `--palette-*` 或第二层 `--color-*`。新增颜色优先复用 20 实色；确需新增先在调色板登记并说明理由。
+
+**第二层 · 语义层 `--color-*`（16 条定义，指向调色板）**
+
+| 变量 | 指向 | 主题 / 用途 |
+| --- | --- | --- |
+| `--color-bg` | `--palette-0b0d11` | 冷白系 · 页面底色 |
+| `--color-text` | `--palette-f4f6f8` | 冷白系 · 主文字 |
+| `--color-muted` | `--palette-aaa69e` | 冷白系 · 次级文字 |
+| `--color-gold` | `--palette-f4f6f8` | 冷白系 · 强调（实为冷白） |
+| `--color-decor` | `--palette-848e98` | 冷白系 · 装饰 / 弱文字 |
+| `--color-eyebrow` | `--palette-8b95a5` | 板块小标题 · 钢蓝（独立于 decor，不被首页覆盖） |
+| `--color-bg-warm` | `--palette-101113` | 暖金系 · 页面底色 |
+| `--color-panel-warm` | `--palette-17191c` | 暖金系 · 面板 |
+| `--color-panel-2-warm` | `--palette-242629` | 暖金系 · 次级面板 |
+| `--color-text-warm` | `--palette-f4f6f8` | 暖金系 · 主文字 |
+| `--color-muted-warm` | `--palette-aaa69e` | 暖金系 · 次级文字 |
+| `--color-dim-warm` | `--palette-5a636d` | 暖金系 · 弱化文字 |
+| `--color-gold-warm` | `--palette-b99a68` | 暖金系 · 主强调 |
+| `--color-gold-warm-light` | `--palette-d1b789` | 暖金系 · 浅强调 |
+| `--color-line-warm` | `--palette-a-eeeae2-14` | 暖金系 · 描边 |
+| `--color-gold`（`#home` 覆盖） | `--palette-d7dce1` | 首页石墨钛银主强调 |
+| `--color-decor`（`#home` 覆盖） | `--palette-848e98` | 首页石墨钛银装饰 |
+
+**模块局部色板**（带前缀，作用域隔离）
+
+- `--hm-*`：首页各块的值现均引用 `--palette-*`（如 `--hm-white: var(--palette-14181e)`），同名在不同块仍取不同值（有意的模块差异化）。
+- `--coin-*`：硬币配色（亮/中/暗/边），`data-finish="silver"` / `"copper"` 下另有覆盖，均已指向调色板。
+
+**已知遗留（不影响使用，改动需谨慎）**
+
+1. `--color-gold` / `--color-decor` 在 `#home` 二次覆盖（石墨钛银精修层），同名不同值。这是有意的视觉差异化，删除会改变首页外观；如需全局统一，须先确认视觉取舍。
+2. 冷白 / 暖金双轨保留：首页走无后缀，子页走 `-warm`。
+3. 调色板尚未建语义角色层（如 `--tone-text`）；目前组件直接引用 `--color-*` 语义层或 `--palette-*`。若要进一步按"标题色/正文色"角色管理，可后续叠加。
+
+---
+
+## 3. 目录结构与职责
 
 ```
 SIARETE/
-│   
+│
 ├── public/                   原样复制到站点根目录，不经过 Astro 处理
+│   ├── fonts/                自托管字体 4 个 woff2（DM Mono 400/500、Inter、Space Grotesk）
 │   ├── images/               待投放图片（按 media.ts 清单文件名放入）
 │   └── videos/               视频（mp4 已就位，webm 待投放）
 ├── src/
 │   ├── assets/               预留：将来需 Astro 处理的图片放这里
-│   ├── components/           跨页面复用组件（见第 3 节）
+│   │   └── Home/             首屏 3 张图片已投放（getImage() 转 JPG）
+│   ├── components/           跨页面复用组件（见第 4 节）
 │   ├── content/              预留：内容集合
 │   ├── data/
 │   │   ├── site.ts           页面文案数据（轮播/产品/流程/案例/站点 meta）
@@ -50,7 +178,7 @@ SIARETE/
 │   ├── pages/
 │   │   ├── index.astro       首页入口：主体区块内联 + 轮播脚本
 │   │   ├── products.astro    产品页：BaseLayout + SiteChrome，页面级作用域样式与交互
-│   │   ├── about.astro       关于页：同上，作用域 token + 滚动显现
+│   │   ├── about.astro       关于页：同上，页面级样式 + 滚动显现
 │   │   ├── contact.astro     联系页：同上，含询盘表单/文件上传/toast（前端演示）
 │   │   ├── news.astro        日志页：同上，含文章分类筛选/订阅表单/toast
 │   │   └── resources.astro   资源页：同上，含文档筛选/计数；PDF 与技术指南为待投放占位
@@ -62,7 +190,7 @@ SIARETE/
 
 ---
 
-## 3. 组件组织原则（用户明确偏好）
+## 4. 组件组织原则（用户明确偏好）
 
 **少拆、按复用拆分**——不要按视觉区块机械地一拆十几个。
 
@@ -76,7 +204,7 @@ SIARETE/
 
 ---
 
-## 4. 素材投放清单
+## 5. 素材投放清单
 
 素材路径的**唯一来源**是 `src/data/media.ts`：
 
@@ -91,14 +219,15 @@ SIARETE/
 | videos | `metal-craft-hero.mp4` | 已存在（在用） |
 | videos | `13646294_1920_1080_24fps.mp4` | 已存在（未引用，保留原样） |
 | videos | `metal-craft-hero.webm` | 待投放 |
-| assets/Home | `home-hero-1.jpg`、`home-hero-2.jpg` | 已投放，首屏两个图片屏（`getImage()` 转 WebP） |
+| fonts | `dm-mono-400/500.woff2`、`inter-var.woff2`、`space-grotesk-var.woff2` | 已就位（自托管） |
+| assets/Home | `pexels-photo-7708806.avif`、`home-hero-1.jpg`、`home-hero-2.jpg` | 已投放，首屏三屏；视频屏为「原图垫底 + 视频浮上」，不用 poster |
 | images | 其余 12 张（见清单） | 待投放 |
 
-投放方式：按 `media.ts` 里的文件名把素材放进 `public/` 对应目录即可生效，通常无需改代码。首屏图片例外——它们放 `src/assets/Home/`，由 `index.astro` 的 `getImage()` 优化。CSS 中 3 处背景图（about-workshop / process-manufacturing / statement-coins）为硬编码路径，也已登记在清单中。
+投放方式：按 `media.ts` 里的文件名把素材放进 `public/` 对应目录即可生效，通常无需改代码。首屏图片例外——它们放 `src/assets/Home/`，由 `index.astro` 的 `getImage()` 统一输出 JPG；视频屏背景与 video poster 已改为内嵌本地图，不再使用 Pexels 外链。CSS 中 3 处背景图（about-workshop / process-manufacturing / statement-coins）为硬编码路径，也已登记在清单中。
 
 ---
 
-## 5. 图片与视频的优化策略（Astro 5）
+## 6. 图片与视频的优化策略（Astro 5）
 
 ### 图片：放 `src/assets/`，用 `astro:assets` 优化
 
@@ -138,7 +267,7 @@ Astro 官方文档明确说明：**没有原生视频支持**（no native video 
 
 ---
 
-## 6. 常用命令
+## 7. 常用命令
 
 ```bash
 npm run dev      # 本地开发

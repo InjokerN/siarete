@@ -24,7 +24,7 @@ export const slides = [
     eyebrow: 'CUSTOM METAL MANUFACTURING',
     titleTop: 'YOUR DESIGN.',
     titleBottom: 'OUR CRAFT.',
-    image: homeImg('heroCoins'),
+    image: IMG.heroCoins,
   },
   {
     eyebrow: 'DETAIL IN EVERY DIMENSION',

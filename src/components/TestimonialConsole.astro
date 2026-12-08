@@ -61,14 +61,14 @@ const [first] = testimonials;
   .console {
     display: grid;
     grid-template-columns: 1.3fr .7fr;
-    border: 1px solid rgba(255, 255, 255, .09);
+    border: 1px solid var(--palette-a-ffffff-09);
     background: var(--hm-card);
     min-height: 440px;
   }
 
   .quote-pane {
     padding: 48px 52px;
-    border-right: 1px solid rgba(255, 255, 255, .09);
+    border-right: 1px solid var(--palette-a-ffffff-09);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -77,14 +77,14 @@ const [first] = testimonials;
 
   .verified-tag {
     margin: 0 0 24px;
-    font: 500 var(--fs-micro)/1.4 var(--font-mono);
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
     letter-spacing: .12em;
     color: var(--hm-decor);
   }
 
   .quote-text {
     margin: 0;
-    font: 500 var(--fs-sub)/1.42 var(--font-mono);
+    font: 400 var(--type-quote)/1.55 var(--font-mono);
     letter-spacing: -.015em;
     color: var(--hm-ink);
   }
@@ -94,19 +94,19 @@ const [first] = testimonials;
     justify-content: space-between;
     align-items: flex-end;
     gap: 24px;
-    border-top: 1px solid rgba(255, 255, 255, .09);
+    border-top: 1px solid var(--palette-a-ffffff-09);
     padding-top: 20px;
   }
 
   .author-name {
     margin: 0 0 5px;
-    font: 600 var(--fs-card)/1.3 var(--font-body);
+    font: 600 var(--type-subtitle)/1.3 var(--font-body);
     color: var(--hm-ink);
   }
 
   .author-role {
     margin: 0;
-    font: 400 var(--fs-micro)/1.5 var(--font-mono);
+    font: 400 var(--type-meta)/1.5 var(--font-mono);
     color: var(--hm-muted);
   }
 
@@ -114,7 +114,7 @@ const [first] = testimonials;
     margin: 0;
     white-space: pre-line;
     text-align: right;
-    font: 400 var(--fs-micro)/1.6 var(--font-mono);
+    font: 400 var(--type-meta)/1.6 var(--font-mono);
     letter-spacing: .04em;
     color: var(--hm-decor);
   }
@@ -128,7 +128,7 @@ const [first] = testimonials;
     flex: 1;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid rgba(255, 255, 255, .09);
+    border-bottom: 1px solid var(--palette-a-ffffff-09);
     padding: 22px 26px;
     text-align: left;
     cursor: pointer;
@@ -150,11 +150,11 @@ const [first] = testimonials;
   }
 
   .org {
-    font: 600 var(--fs-lead)/1.3 var(--font-body);
+    font: 600 var(--type-lead)/1.3 var(--font-body);
   }
 
   .meta {
-    font: 400 var(--fs-micro)/1.5 var(--font-mono);
+    font: 400 var(--type-meta)/1.5 var(--font-mono);
     letter-spacing: .04em;
     color: var(--hm-decor);
   }
@@ -163,14 +163,14 @@ const [first] = testimonials;
     .console { grid-template-columns: 1fr; }
     .quote-pane {
       border-right: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      border-bottom: 1px solid var(--palette-a-ffffff-09);
       padding: 36px 32px;
     }
     .select-list { flex-direction: row; flex-wrap: wrap; }
     .select-btn {
       flex: 1 1 50%;
-      border-bottom: 1px solid rgba(255, 255, 255, .09);
-      border-right: 1px solid rgba(255, 255, 255, .09);
+      border-bottom: 1px solid var(--palette-a-ffffff-09);
+      border-right: 1px solid var(--palette-a-ffffff-09);
     }
     .select-btn:nth-child(2n) { border-right: 0; }
     .select-btn:nth-last-child(-n+2) { border-bottom: 0; }
@@ -184,7 +184,7 @@ const [first] = testimonials;
     .select-btn {
       flex: none;
       border-right: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      border-bottom: 1px solid var(--palette-a-ffffff-09);
       padding: 16px 20px;
     }
     .select-btn:last-child { border-bottom: 0; }

@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products & Custom Engineering — Precision Metal & PVC Craft Foundry</title>
+  <!-- 100% 免费商用字体：Plus Jakarta Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #07080A;
+      --bg-carbon: #0C0E12;
+      --bg-panel: #12151B;
+      --bg-elevated: #181C24;
+      --border-hairline: #222731;
+      --border-active: #5A6577;
+      --text-titanium: #F3F5F8;
+      --text-silver: #9AA3B2;
+      --text-muted: #5C6473;
+      --accent-amber: #D97724;
+      --accent-emerald: #2E9E6B;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0px !important; /* 全局锐利直角 */
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-titanium);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       顶部导航栏 (Sticky Industrial Header)
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7, 8, 10, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 6vw;
+      height: 68px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--text-titanium);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--text-titanium);
+      display: inline-block;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-silver);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-titanium);
+    }
+
+    .nav-cta {
+      padding: 9px 18px;
+      border: 1px solid var(--border-active);
+      color: var(--text-titanium) !important;
+      transition: all 0.25s ease !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--text-titanium);
+      color: var(--bg-void) !important;
+      border-color: var(--text-titanium);
+    }
+
+    /* 通用排版与按钮 */
+    .section-shell {
+      padding: 112px 6vw;
+      border-bottom: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .section-eyebrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: 14px;
+      margin-bottom: 56px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .section-eyebrow strong {
+      color: var(--text-titanium);
+      font-weight: 500;
+    }
+
+    .btn-industrial {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 26px;
+      background: transparent;
+      border: 1px solid var(--border-active);
+      color: var(--text-titanium);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-industrial:hover {
+      background: var(--text-titanium);
+      color: var(--bg-void);
+      border-color: var(--text-titanium);
+    }
+
+    .btn-industrial .arrow {
+      transition: transform 0.25s ease;
+    }
+
+    .btn-industrial:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* 外链图片槽位通用容器 */
+    .media-slot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #0B0D11;
+      overflow: hidden;
+    }
+
+    .media-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.06) saturate(0.92);
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.45s ease;
+    }
+
+    .slot-tag {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-silver);
+      background: rgba(7, 8, 10, 0.84);
+      border: 1px solid var(--border-hairline);
+      padding: 4px 8px;
+      letter-spacing: 0.06em;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       01. HERO 板块 (Asymmetric Architectural Engineering Hero)
+       ========================================================================== */
+    .hero-section {
+      padding: 88px 6vw 104px;
+      border-bottom: 1px solid var(--border-hairline);
+      background:
+        radial-gradient(circle at 82% 24%, rgba(216, 224, 235, 0.04) 0%, transparent 45%),
+        var(--bg-void);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--accent-amber);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-kicker::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--accent-amber);
+    }
+
+    .hero-title {
+      font-size: clamp(36px, 4.4vw, 58px);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 24px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--text-silver);
+      max-width: 500px;
+      margin-bottom: 40px;
+    }
+
+    .hero-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      margin-top: 56px;
+    }
+
+    .telemetry-cell {
+      padding: 20px 0;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .telemetry-cell:not(:first-child) {
+      padding-left: 24px;
+    }
+
+    .telemetry-cell:last-child {
+      border-right: none;
+    }
+
+    .telemetry-cell span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .telemetry-cell strong {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-titanium);
+    }
+
+    .hero-visual-stack {
+      position: relative;
+      height: 540px;
+    }
+
+    .hero-main-frame {
+      width: 88%;
+      height: 460px;
+      margin-left: auto;
+      border: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .hero-main-frame:hover img {
+      transform: scale(1.03);
+    }
+
+    .hero-inset-card {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 290px;
+      background: rgba(12, 14, 18, 0.96);
+      border: 1px solid var(--border-active);
+      padding: 22px 24px;
+      z-index: 4;
+    }
+
+    .hero-inset-card .code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-amber);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .hero-inset-card p {
+      font-size: 13px;
+      color: var(--text-silver);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       02. 产品列表板块 (8 Products: 2 Flagships + 6 Asymmetric Catalog)
+       ========================================================================== */
+    /* 2 个重点旗舰重器展台 */
+    .flagship-duo {
+      display: flex;
+      flex-direction: column;
+      gap: 72px;
+      margin-bottom: 96px;
+    }
+
+    .flagship-item {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flagship-item.reverse {
+      grid-template-columns: 0.65fr 1.35fr;
+    }
+
+    .flagship-item.reverse .flagship-visual {
+      order: 2;
+      border-right: none;
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    .flagship-item.reverse .flagship-info {
+      order: 1;
+    }
+
+    .flagship-visual {
+      min-height: 490px;
+      border-right: 1px solid var(--border-hairline);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .flagship-visual:hover img {
+      transform: scale(1.04);
+    }
+
+    /* 悬停金属高光掠过动画 */
+    .specular-sweep {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.07) 48%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.07) 52%,
+        transparent 70%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .flagship-item:hover .specular-sweep {
+      transform: translateX(120%);
+    }
+
+    .flagship-badge {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(7, 8, 10, 0.9);
+      border: 1px solid var(--accent-amber);
+      color: var(--accent-amber);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      padding: 5px 10px;
+      z-index: 4;
+    }
+
+    .flagship-info {
+      padding: 44px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flagship-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .flagship-info h3 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 14px;
+    }
+
+    .flagship-info p {
+      font-size: 14px;
+      color: var(--text-silver);
+      margin-bottom: 28px;
+    }
+
+    .spec-list {
+      border-top: 1px solid var(--border-hairline);
+      margin-bottom: 32px;
+    }
+
+    .spec-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .spec-line span:first-child { color: var(--text-muted); }
+    .spec-line span:last-child { color: var(--text-titanium); }
+
+    /* 其余 6 款产品非对称建筑矩阵 (12列错落跨度，绝不平庸) */
+    .catalog-subhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 32px;
+    }
+
+    .catalog-subhead h3 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+
+    /* 第3、4款：7列 + 5列 */
+    .cat-card-3 { grid-column: span 7; }
+    .cat-card-4 { grid-column: span 5; }
+    /* 第5、6款：5列 + 7列 (反向错落) */
+    .cat-card-5 { grid-column: span 5; }
+    .cat-card-6 { grid-column: span 7; }
+    /* 第7、8款：6列 + 6列 */
+    .cat-card-7 { grid-column: span 6; }
+    .cat-card-8 { grid-column: span 6; }
+
+    .cat-card {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.3s ease;
+    }
+
+    .cat-card:hover {
+      border-color: var(--text-titanium);
+    }
+
+    .cat-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .cat-visual {
+      height: 300px;
+      border-bottom: 1px solid var(--border-hairline);
+      position: relative;
+    }
+
+    .cat-body {
+      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .cat-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cat-body h4 {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .cat-body p {
+      font-size: 13px;
+      color: var(--text-silver);
+      max-width: 420px;
+    }
+
+    .cat-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-titanium);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 8px 12px;
+      border: 1px solid var(--border-hairline);
+      transition: all 0.2s ease;
+    }
+
+    .cat-card:hover .cat-link {
+      background: var(--text-titanium);
+      color: var(--bg-void);
+      border-color: var(--text-titanium);
+    }
+
+    /* ==========================================================================
+       03. 定制生产流程板块 (Interactive 5-Stage Engineering Pipeline)
+       ========================================================================== */
+    .process-console {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+    }
+
+    .process-steps {
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .process-step-btn {
+      padding: 26px 32px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-silver);
+      transition: all 0.25s ease;
+    }
+
+    .process-step-btn:last-child { border-bottom: none; }
+
+    .process-step-btn:hover, .process-step-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-titanium);
+      box-shadow: inset 3px 0 0 var(--accent-amber);
+    }
+
+    .step-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .process-step-btn.active .step-idx {
+      color: var(--accent-amber);
+    }
+
+    .step-name {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .step-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .process-viewport {
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .process-img-box {
+      height: 290px;
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .process-detail h3 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .process-detail p {
+      font-size: 14px;
+      color: var(--text-silver);
+      margin-bottom: 22px;
+    }
+
+    .process-deliverable {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-emerald);
+      border: 1px solid rgba(46, 158, 107, 0.35);
+      background: rgba(46, 158, 107, 0.08);
+      padding: 6px 12px;
+    }
+
+    /* ==========================================================================
+       04. 工艺实验室板块 (4-Tab Engineering Workbench:
+           Techniques / Add-on / Package / Plating & Color)
+       ========================================================================== */
+    .craft-nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+      margin-bottom: 40px;
+    }
+
+    .craft-tab-btn {
+      padding: 20px 24px;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      color: var(--text-silver);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .craft-tab-btn:last-child { border-right: none; }
+
+    .craft-tab-btn span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .craft-tab-btn strong {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .craft-tab-btn:hover {
+      background: var(--bg-panel);
+      color: var(--text-titanium);
+    }
+
+    .craft-tab-btn.active {
+      background: var(--text-titanium);
+      color: var(--bg-void);
+    }
+
+    .craft-tab-btn.active span {
+      color: var(--bg-void);
+      opacity: 0.7;
+    }
+
+    .craft-pane {
+      display: none;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .craft-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tab 1: Techniques 横向手风琴百叶窗 */
+    .tech-accordion {
+      display: flex;
+      height: 460px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+    }
+
+    .tech-strip {
+      flex: 1;
+      border-right: 1px solid var(--border-hairline);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: flex 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .tech-strip:last-child { border-right: none; }
+
+    .tech-strip.active {
+      flex: 3.3;
+      cursor: default;
+    }
+
+    .tech-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.32;
+      transition: opacity 0.5s ease;
+    }
+
+    .tech-strip.active .tech-bg {
+      opacity: 0.88;
+    }
+
+    .tech-v-label {
+      position: absolute;
+      top: 24px;
+      left: 22px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      writing-mode: vertical-rl;
+      color: var(--text-silver);
+      transition: opacity 0.25s ease;
+    }
+
+    .tech-strip.active .tech-v-label { opacity: 0; }
+
+    .tech-body {
+      position: relative;
+      z-index: 3;
+      padding: 36px;
+      background: linear-gradient(to top, rgba(7,8,10,0.96) 0%, rgba(7,8,10,0.65) 65%, transparent 100%);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.35s ease 0.15s, transform 0.35s ease 0.15s;
+    }
+
+    .tech-strip.active .tech-body {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tech-body h4 { font-size: 24px; margin-bottom: 8px; }
+    .tech-body p { font-size: 14px; color: var(--text-silver); max-width: 460px; }
+
+    /* Tab 2: Add-on 附件交互清单 + 微距视口 */
+    .addon-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+      min-height: 440px;
+    }
+
+    .addon-list {
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .addon-row {
+      flex: 1;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border-hairline);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s ease;
+    }
+
+    .addon-row:last-child { border-bottom: none; }
+
+    .addon-row:hover, .addon-row.active {
+      background: var(--bg-elevated);
+      box-shadow: inset 3px 0 0 var(--text-titanium);
+    }
+
+    .addon-row h5 { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+    .addon-row span { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+
+    .addon-preview {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .addon-img-wrap {
+      height: 280px;
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 20px;
+    }
+
+    /* Tab 3: Package 三联建筑包装展台 */
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border-hairline);
+      border-left: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+    }
+
+    .pkg-cell {
+      border-right: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 28px;
+    }
+
+    .pkg-img {
+      height: 240px;
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 20px;
+    }
+
+    .pkg-cell:hover img { transform: scale(1.05); }
+    .pkg-cell h4 { font-size: 18px; margin-bottom: 8px; }
+    .pkg-cell p { font-size: 13px; color: var(--text-silver); }
+
+    /* Tab 4: Plating & Color 金属电镀实时切换实验室 */
+    .plating-lab {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-carbon);
+      min-height: 460px;
+    }
+
+    .plating-controls {
+      border-right: 1px solid var(--border-hairline);
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .swatch-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-silver);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .swatch-item.active {
+      border-color: var(--text-titanium);
+      color: var(--text-titanium);
+      background: var(--bg-elevated);
+    }
+
+    .swatch-metal {
+      width: 20px;
+      height: 20px;
+      border: 1px solid rgba(255,255,255,0.28);
+      flex-shrink: 0;
+    }
+
+    .plating-stage {
+      padding: 36px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plating-frame {
+      width: 100%;
+      height: 380px;
+      border: 1px solid var(--border-hairline);
+      position: relative;
+      transition: filter 0.45s ease;
+    }
+
+    .plating-readout {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(7, 8, 10, 0.92);
+      border: 1px solid var(--border-active);
+      padding: 16px 20px;
+      max-width: 400px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* ==========================================================================
+       05. 页脚与定制委托收口 (Commission CTA & Architectural Footer)
+       ========================================================================== */
+    .commission-banner {
+      padding: 96px 6vw;
+      background:
+        linear-gradient(90deg, rgba(18, 21, 27, 0.95) 0%, rgba(7, 8, 10, 0.98) 100%);
+      border-bottom: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .commission-banner h2 {
+      font-size: clamp(28px, 3.2vw, 42px);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .commission-banner p {
+      font-size: 15px;
+      color: var(--text-silver);
+      max-width: 520px;
+    }
+
+    .commission-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .site-footer {
+      padding: 64px 6vw 48px;
+      background: var(--bg-void);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 56px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .footer-col h6 {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      font-size: 14px;
+      color: var(--text-silver);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-col a:hover {
+      color: var(--text-titanium);
+    }
+
+    .footer-bottom {
+      padding-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .flagship-item, .flagship-item.reverse, .process-console, .addon-layout, .plating-lab, .commission-banner {
+        grid-template-columns: 1fr;
+      }
+      .flagship-item.reverse .flagship-visual { order: 1; border-left: none; border-bottom: 1px solid var(--border-hairline); }
+      .flagship-item.reverse .flagship-info { order: 2; }
+      .flagship-visual { min-height: 340px; border-right: none; border-bottom: 1px solid var(--border-hairline); }
+      .cat-card-3, .cat-card-4, .cat-card-5, .cat-card-6, .cat-card-7, .cat-card-8 { grid-column: span 12; }
+      .craft-nav-bar { grid-template-columns: repeat(2, 1fr); }
+      .tech-accordion { flex-direction: column; height: auto; }
+      .tech-strip { min-height: 110px; border-right: none; border-bottom: 1px solid var(--border-hairline); }
+      .tech-v-label { writing-mode: horizontal-tb; top: 16px; left: 20px; }
+      .pkg-grid, .footer-grid { grid-template-columns: 1fr; }
+      .commission-actions { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header class="site-header">
+    <a href="index.html" class="brand-mark">AETHER MINT // FOUNDRY</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="#catalog" class="active">Products</a>
+      <a href="#pipeline">Workflow</a>
+      <a href="#craft-lab">Craftsmanship</a>
+      <a href="#commission" class="nav-cta">Start Custom Order</a>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       01. HERO 板块 (Asymmetric Engineering Product Hero)
+       ===================================================================== -->
+  <section class="hero-section">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-kicker">OEM / ODM PRECISION MANUFACTURING</div>
+        <h1 class="hero-title">Architectural Metal &amp; Soft PVC Craftsmanship</h1>
+        <p class="hero-subtitle">From cloisonné hard enamel lapel pins and high-relief marathon medals to mint-grade challenge coins and custom PVC keychains. Engineered in-house from raw steel dies to final plating.</p>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <a href="#catalog" class="btn-industrial">Explore 08 Product Series <span class="arrow">↓</span></a>
+          <a href="#commission" class="btn-industrial" style="border-color: var(--border-hairline); color: var(--text-silver);">Submit Vector Artwork <span class="arrow">→</span></a>
+        </div>
+
+        <div class="hero-telemetry">
+          <div class="telemetry-cell">
+            <span>TOOLING TOLERANCE</span>
+            <strong>±0.05 MM</strong>
+          </div>
+          <div class="telemetry-cell">
+            <span>3D MOLD PROOF</span>
+            <strong>&lt; 24 HOURS</strong>
+          </div>
+          <div class="telemetry-cell">
+            <span>SAMPLE LEAD TIME</span>
+            <strong>7–10 DAYS</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual-stack">
+        <div class="hero-main-frame">
+          <div class="media-slot">
+            <!-- 替换为你自己的主打金属纪念币/徽章微距实拍图 -->
+            <img src="https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=1200&q=85" alt="Precision Die-Struck Metal Coins">
+            <span class="slot-badge">HERO_SLOT_01 // DIE-STRUCK SOLID BRASS SERIES</span>
+          </div>
+        </div>
+
+        <div class="hero-inset-card">
+          <div class="code">DIRECT FOUNDRY SPECIFICATION</div>
+          <p>Zero automated price calculators. Every custom commission is quoted directly by senior mold engineers based on relief depth, alloy, and plating.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       02. 产品列表板块 (8 Products: 2 Flagships + 6 Asymmetric Catalog)
+       ===================================================================== -->
+  <section id="catalog" class="section-shell">
+    <div class="section-eyebrow">
+      <span><strong>01 / PRODUCT ARCHITECTURE</strong> — 02 FLAGSHIP SERIES &amp; 06 CORE LINES</span>
+      <span>ALL ITEMS 100% BESPOKE TO CLIENT CAD / VECTOR</span>
+    </div>
+
+    <!-- 2 款重点旗舰产品 (Flagship Focus) -->
+    <div class="flagship-duo">
+      <!-- 重点 01: 硬珐琅徽章 -->
+      <article class="flagship-item">
+        <div class="specular-sweep"></div>
+        <div class="flagship-visual">
+          <span class="flagship-badge">FLAGSHIP 01 // JEWELRY-GRADE</span>
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1589128777073-263566ae5e4d?auto=format&fit=crop&w=1300&q=85" alt="Cloisonne Hard Enamel Lapel Pins">
+            <span class="slot-badge">IMG_SLOT_PROD_01 // HARD ENAMEL PINS</span>
+          </div>
+        </div>
+
+        <div class="flagship-info">
+          <div>
+            <div class="flagship-num">SERIES 01 // FLAGSHIP COMMISSION</div>
+            <h3>Cloisonné Hard Enamel Lapel Pins</h3>
+            <p>Kiln-cured at 800°C and hand-ground with diamond abrasives until the enamel sits completely flush with the raised metal borders. Scratch-resistant mirror finish built for luxury retail and corporate emblems.</p>
+
+            <div class="spec-list">
+              <div class="spec-line"><span>BASE ALLOY</span><span>Stamped Brass / Iron / Copper</span></div>
+              <div class="spec-line"><span>MIN. LINE WIDTH</span><span>0.20mm Raised Metal Wall</span></div>
+              <div class="spec-line"><span>SURFACE PROFILE</span><span>100% Flat Stone-Polished</span></div>
+              <div class="spec-line"><span>COLOR SYSTEM</span><span>Solid Pantone C Matching</span></div>
+            </div>
+          </div>
+
+          <a href="#commission" class="btn-industrial">Request Pin Sample &amp; Spec <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 重点 02: 双色电镀浮雕纪念币 -->
+      <article class="flagship-item reverse">
+        <div class="specular-sweep"></div>
+        <div class="flagship-visual">
+          <span class="flagship-badge">FLAGSHIP 02 // MINT-PROOF</span>
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1624365169364-0640dd10e180?auto=format&fit=crop&w=1300&q=85" alt="High-Relief Challenge Coins">
+            <span class="slot-badge">IMG_SLOT_PROD_02 // CHALLENGE COINS</span>
+          </div>
+        </div>
+
+        <div class="flagship-info">
+          <div>
+            <div class="flagship-num">SERIES 02 // FLAGSHIP COMMISSION</div>
+            <h3>3D High-Relief Challenge Coins</h3>
+            <p>Struck under 800-ton hydraulic presses from heavy-gauge C26000 brass or zinc blanks. Combines frosted sandblasted recesses with mirror-proof raised relief and precision diamond-cut edges.</p>
+
+            <div class="spec-list">
+              <div class="spec-line"><span>DIAMETER / GAUGE</span><span>38mm–70mm × 3.0mm–4.5mm</span></div>
+              <div class="spec-line"><span>EDGE MILLING</span><span>Reeded / Oblique / Rope / Smooth</span></div>
+              <div class="spec-line"><span>PLATING OPTION</span><span>Dual-Tone 24K Gold &amp; Antique Silver</span></div>
+              <div class="spec-line"><span>SERIALIZATION</span><span>Sequential Rim Laser Engraving</span></div>
+            </div>
+          </div>
+
+          <a href="#commission" class="btn-industrial">Request Coin Sample &amp; Spec <span class="arrow">→</span></a>
+        </div>
+      </article>
+    </div>
+
+    <!-- 其余 6 款全系非对称陈列矩阵 -->
+    <div class="catalog-subhead">
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">EXTENDED PRODUCTION LINES</div>
+        <h3>06 Core Custom Product Series</h3>
+      </div>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-silver);">ITEMS 03 — 08 // FULL OEM CAPABILITY</span>
+    </div>
+
+    <div class="catalog-grid">
+      <!-- 产品 03 -->
+      <article class="cat-card cat-card-3">
+        <div class="cat-visual">
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=1000&q=85" alt="3D Die-Cast Marathon Medals">
+            <span class="slot-badge">IMG_SLOT_PROD_03 // EVENT MEDALS</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div>
+            <div class="cat-meta">03 // ZINC ALLOY &amp; BRASS</div>
+            <h4>3D Sculpted Marathon &amp; Event Medals</h4>
+            <p>Multi-level 3D relief with cut-out windows, translucent stained-glass enamel, and custom sublimated woven lanyards.</p>
+          </div>
+          <a href="#commission" class="cat-link">SPECIFY →</a>
+        </div>
+      </article>
+
+      <!-- 产品 04 -->
+      <article class="cat-card cat-card-4">
+        <div class="cat-visual">
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85" alt="Soft Enamel Textured Pins">
+            <span class="slot-badge">IMG_SLOT_PROD_04 // SOFT ENAMEL</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div>
+            <div class="cat-meta">04 // RECESSED TEXTURE</div>
+            <h4>Die-Struck Soft Enamel Badges</h4>
+            <p>Tactile raised metal ridges framing vibrant recessed enamel cells; optional clear epoxy dome protection.</p>
+          </div>
+          <a href="#commission" class="cat-link">SPECIFY →</a>
+        </div>
+      </article>
+
+      <!-- 产品 05 -->
+      <article class="cat-card cat-card-5">
+        <div class="cat-visual">
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=85" alt="360 Spinner Metal Keychains">
+            <span class="slot-badge">IMG_SLOT_PROD_05 // SPINNER KEYRING</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div>
+            <div class="cat-meta">05 // KINETIC HARDWARE</div>
+            <h4>360° Dual-Axis Spinner Keychains</h4>
+            <p>Precision-balanced inner medallion rotating smoothly inside a heavy-gauge brushed zinc outer frame.</p>
+          </div>
+          <a href="#commission" class="cat-link">SPECIFY →</a>
+        </div>
+      </article>
+
+      <!-- 产品 06 -->
+      <article class="cat-card cat-card-6">
+        <div class="cat-visual">
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=85" alt="Multi-Layer Soft PVC Keychains">
+            <span class="slot-badge">IMG_SLOT_PROD_06 // 3D SOFT PVC</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div>
+            <div class="cat-meta">06 // EN71 / REACH CERTIFIED</div>
+            <h4>Multi-Layer 3D Soft PVC Keychains</h4>
+            <p>Automated micro-injection molding for crisp multi-tiered rubber reliefs, glow-in-the-dark pigments, and zero color bleed.</p>
+          </div>
+          <a href="#commission" class="cat-link">SPECIFY →</a>
+        </div>
+      </article>
+
+      <!-- 产品 07 -->
+      <article class="cat-card cat-card-7">
+        <div class="cat-visual">
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=950&q=85" alt="Trolley Token Keychains">
+            <span class="slot-badge">IMG_SLOT_PROD_07 // TROLLEY TOKEN</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div>
+            <div class="cat-meta">07 // PROMOTIONAL UTILITY</div>
+            <h4>Detachable Trolley Coin Keyrings</h4>
+            <p>Calibrated to €1 / £1 / custom slot dimensions with quick-release lobster clasps and magnetic holders.</p>
+          </div>
+          <a href="#commission" class="cat-link">SPECIFY →</a>
+        </div>
+      </article>
+
+      <!-- 产品 08 -->
+      <article class="cat-card cat-card-8">
+        <div class="cat-visual">
+          <div class="media-slot">
+            <img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=950&q=85" alt="Custom Metal Bottle Opener Keyrings">
+            <span class="slot-badge">IMG_SLOT_PROD_08 // FUNCTIONAL ALLOY</span>
+          </div>
+        </div>
+        <div class="cat-body">
+          <div>
+            <div class="cat-meta">08 // HEAVY-GAUGE ZINC</div>
+            <h4>Custom Die-Cast Opener Keyrings</h4>
+            <p>Reinforced structural leverage zones paired with custom 3D logo relief and antique brushed electroplating.</p>
+          </div>
+          <a href="#commission" class="cat-link">SPECIFY →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       03. 定制生产流程板块 (Interactive 5-Stage Engineering Pipeline)
+       ===================================================================== -->
+  <section id="pipeline" class="section-shell">
+    <div class="section-eyebrow">
+      <span><strong>02 / MANUFACTURING WORKFLOW</strong> — 5-STAGE FOUNDRY EXECUTION</span>
+      <span>CLICK STAGE TO INSPECT ENGINEERING DELIVERABLES</span>
+    </div>
+
+    <div class="process-console">
+      <div class="process-steps" id="processSteps">
+        <button class="process-step-btn active"
+          data-img="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1100&q=85"
+          data-slot="STEP_01 // CAD & 3D MOLD RENDERING"
+          data-title="01. Vector Audit & 3D Mold Blueprint"
+          data-desc="Our tooling engineers convert your AI, PDF, or STEP artwork into a production-ready 2D/3D relief blueprint, verifying minimum wall thickness (≥0.20mm), Pantone separations, and attachment balance."
+          data-out="DELIVERABLE: 2D/3D DIGITAL PROOF WITHIN 24 HOURS">
+          <span class="step-idx">01</span>
+          <span class="step-name">Vector Audit &amp; 3D Blueprint</span>
+          <span class="step-time">24 HRS</span>
+        </button>
+
+        <button class="process-step-btn"
+          data-img="https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?auto=format&fit=crop&w=1100&q=85"
+          data-slot="STEP_02 // CNC HARDENED STEEL MILLING"
+          data-title="02. Precision CNC Steel Tooling"
+          data-desc="High-speed CNC micro-milling carves your design into hardened tool steel blocks using 0.02mm tungsten bits, followed by vacuum heat-treatment for 100,000+ strike durability."
+          data-out="TOLERANCE: ±0.05MM MICRO-ENGRAVING">
+          <span class="step-idx">02</span>
+          <span class="step-name">CNC Steel Mold Engraving</span>
+          <span class="step-time">DAYS 2–4</span>
+        </button>
+
+        <button class="process-step-btn"
+          data-img="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1100&q=85"
+          data-slot="STEP_03 // 800T HYDRAULIC STAMPING"
+          data-title="03. Hydraulic Die-Striking &amp; Casting"
+          data-desc="Solid brass, iron, or copper sheets are cold-stamped under 800-ton hydraulic presses—or molten zinc alloy is injected under vacuum pressure for complex 3D hollow-core medals."
+          data-out="CAPACITY: 45,000 UNITS / DAY">
+          <span class="step-idx">03</span>
+          <span class="step-name">Hydraulic Stamping &amp; Casting</span>
+          <span class="step-time">DAYS 5–7</span>
+        </button>
+
+        <button class="process-step-btn"
+          data-img="https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=1100&q=85"
+          data-slot="STEP_04 // ELECTROPLATING & ENAMEL"
+          data-title="04. Electroplating, Enamel &amp; Stone Polish"
+          data-desc="Pieces undergo ultrasonic degreasing, multi-bath electroplating, automated needle enamel dispensing, 800°C kiln curing, and diamond-stone flat polishing."
+          data-out="FINISH: NICKEL-FREE &amp; ANTI-TARNISH SEALED">
+          <span class="step-idx">04</span>
+          <span class="step-name">Plating, Enamel &amp; Polishing</span>
+          <span class="step-time">DAYS 8–12</span>
+        </button>
+
+        <button class="process-step-btn"
+          data-img="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1100&q=85"
+          data-slot="STEP_05 // 100% QC & EXPORT PACKING"
+          data-title="05. Piece-by-Piece QC &amp; Global Dispatch"
+          data-desc="Every individual pin, coin, and keychain passes optical surface inspection for plating uniformity and clasp tension before custom carding and DDP air/sea freight dispatch."
+          data-out="STANDARD: AQL 1.0 FULL VISUAL INSPECTION">
+          <span class="step-idx">05</span>
+          <span class="step-name">100% Optical QC &amp; Logistics</span>
+          <span class="step-time">DAYS 13–15</span>
+        </button>
+      </div>
+
+      <div class="process-viewport">
+        <div class="process-img-box">
+          <div class="media-slot">
+            <img id="procImg" src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1100&q=85" alt="Manufacturing Stage">
+            <span class="slot-badge" id="procSlot">STEP_01 // CAD &amp; 3D MOLD RENDERING</span>
+          </div>
+        </div>
+
+        <div class="process-detail">
+          <h3 id="procTitle">01. Vector Audit &amp; 3D Mold Blueprint</h3>
+          <p id="procDesc">Our tooling engineers convert your AI, PDF, or STEP artwork into a production-ready 2D/3D relief blueprint, verifying minimum wall thickness (≥0.20mm), Pantone separations, and attachment balance.</p>
+          <span class="process-deliverable" id="procOut">DELIVERABLE: 2D/3D DIGITAL PROOF WITHIN 24 HOURS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       04. 工艺实验室板块 (Techniques / Add-on / Package / Plating & Color)
+       ===================================================================== -->
+  <section id="craft-lab" class="section-shell">
+    <div class="section-eyebrow">
+      <span><strong>03 / ENGINEERING &amp; CRAFTSMANSHIP LAB</strong> — CUSTOMIZATION MATRIX</span>
+      <span>SWITCH TABS TO CONFIGURE SPECIFICATIONS</span>
+    </div>
+
+    <!-- 四大核心工艺选项卡 -->
+    <div class="craft-nav-bar" id="craftNav">
+      <button class="craft-tab-btn active" data-pane="pane-techniques">
+        <span>01 // CORE PROCESSES</span>
+        <strong>Techniques</strong>
+      </button>
+      <button class="craft-tab-btn" data-pane="pane-addon">
+        <span>02 // BACKINGS &amp; HARDWARE</span>
+        <strong>Add-on</strong>
+      </button>
+      <button class="craft-tab-btn" data-pane="pane-package">
+        <span>03 // RETAIL PRESENTATION</span>
+        <strong>Package</strong>
+      </button>
+      <button class="craft-tab-btn" data-pane="pane-plating">
+        <span>04 // SURFACE METALLURGY</span>
+        <strong>Plating &amp; Color</strong>
+      </button>
+    </div>
+
+    <!-- PANE 01: TECHNIQUES (横向手风琴百叶窗) -->
+    <div id="pane-techniques" class="craft-pane active">
+      <div class="tech-accordion" id="techAccordion">
+        <div class="tech-strip active">
+          <div class="tech-bg">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1589128777073-263566ae5e4d?auto=format&fit=crop&w=1100&q=85" alt="Hard Enamel Cloisonne">
+              <span class="slot-badge">TECH_01 // HARD ENAMEL</span>
+            </div>
+          </div>
+          <span class="tech-v-label">01 / HARD ENAMEL</span>
+          <div class="tech-body">
+            <h4>Hard Enamel (Imitation Cloisonné)</h4>
+            <p>Overfilled with synthetic resin paste, baked at high temperature, and stone-polished completely level with the metal borders for a smooth, jewelry-grade surface.</p>
+          </div>
+        </div>
+
+        <div class="tech-strip">
+          <div class="tech-bg">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1100&q=85" alt="Soft Enamel">
+              <span class="slot-badge">TECH_02 // SOFT ENAMEL</span>
+            </div>
+          </div>
+          <span class="tech-v-label">02 / SOFT ENAMEL</span>
+          <div class="tech-body">
+            <h4>Die-Struck Soft Enamel</h4>
+            <p>Enamel is filled below the raised metal walls, preserving crisp dimensional metallic ridges you can feel to the touch.</p>
+          </div>
+        </div>
+
+        <div class="tech-strip">
+          <div class="tech-bg">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1624365169364-0640dd10e180?auto=format&fit=crop&w=1100&q=85" alt="3D Die-Cast Relief">
+              <span class="slot-badge">TECH_03 // 3D SCULPTED RELIEF</span>
+            </div>
+          </div>
+          <span class="tech-v-label">03 / 3D SCULPTED RELIEF</span>
+          <div class="tech-body">
+            <h4>3D Multi-Level Sculpted Relief</h4>
+            <p>CNC-sculpted contoured depth up to 3.5mm without color fill, relying on sandblasted recesses and polished highlights for architectural shadow contrast.</p>
+          </div>
+        </div>
+
+        <div class="tech-strip">
+          <div class="tech-bg">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1100&q=85" alt="Soft PVC Micro-Injection">
+              <span class="slot-badge">TECH_04 // 3D SOFT PVC</span>
+            </div>
+          </div>
+          <span class="tech-v-label">04 / SOFT PVC INJECTION</span>
+          <div class="tech-body">
+            <h4>2D/3D Soft PVC Micro-Injection</h4>
+            <p>Eco-grade phthalate-free PVC dispensed layer by layer into precision aluminum molds, offering waterproof flexibility and vibrant Pantone saturation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 02: ADD-ON (配件交互清单 + 微距视口) -->
+    <div id="pane-addon" class="craft-pane">
+      <div class="addon-layout">
+        <div class="addon-list" id="addonList">
+          <div class="addon-row active"
+            data-img="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85"
+            data-slot="ADDON_01 // DELUXE LOCKING CLUTCH"
+            data-note="Spring-loaded brass flat-top locking clutch prevents accidental detachment on heavy jackets and tactical packs.">
+            <div>
+              <h5>Deluxe Spring Locking Clutch</h5>
+              <span>HEAVY-DUTY BRASS // ANTI-DROP</span>
+            </div>
+            <span>01 →</span>
+          </div>
+
+          <div class="addon-row"
+            data-img="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=900&q=85"
+            data-slot="ADDON_02 // DUAL N52 NEODYMIUM MAGNET"
+            data-note="High-gauss N52 rare-earth magnet bar soldered to the backplate—holds firmly through wool suits without piercing fabric.">
+            <div>
+              <h5>Dual N52 Neodymium Magnetic Back</h5>
+              <span>NO-HOLE GARMENT PROTECTION</span>
+            </div>
+            <span>02 →</span>
+          </div>
+
+          <div class="addon-row"
+            data-img="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85"
+            data-slot="ADDON_03 // HEAVY SPLIT RING & SWIVEL CLASP"
+            data-note="30mm tempered steel split rings, zinc lobster clasps, and 360° swivel connectors matched to your main plating.">
+            <div>
+              <h5>Tempered Split Rings &amp; Swivel Clasps</h5>
+              <span>PLATING-MATCHED KEYCHAIN HARDWARE</span>
+            </div>
+            <span>03 →</span>
+          </div>
+
+          <div class="addon-row"
+            data-img="https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=85"
+            data-slot="ADDON_04 // SUBLIMATED WOVEN LANYARD"
+            data-note="25mm–35mm high-density satin or ribbed polyester ribbons with full-bleed CMYK sublimation and V-stitch sewing.">
+            <div>
+              <h5>Custom Woven &amp; Sublimated Ribbons</h5>
+              <span>MARATHON &amp; AWARD LANYARD INTEGRATION</span>
+            </div>
+            <span>04 →</span>
+          </div>
+        </div>
+
+        <div class="addon-preview">
+          <div class="addon-img-wrap">
+            <div class="media-slot">
+              <img id="addonImg" src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=85" alt="Hardware Add-on">
+              <span class="slot-badge" id="addonSlot">ADDON_01 // DELUXE LOCKING CLUTCH</span>
+            </div>
+          </div>
+          <p id="addonNote" style="font-size: 14px; color: var(--text-silver);">Spring-loaded brass flat-top locking clutch prevents accidental detachment on heavy jackets and tactical packs.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 03: PACKAGE (三联建筑包装展台) -->
+    <div id="pane-package" class="craft-pane">
+      <div class="pkg-grid">
+        <div class="pkg-cell">
+          <div class="pkg-img">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=800&q=85" alt="Custom Backing Cards">
+              <span class="slot-badge">PKG_01 // BACKING CARD + OPP</span>
+            </div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-amber); margin-bottom: 6px;">RETAIL READY</div>
+          <h4>Custom Foil-Stamped Backing Cards</h4>
+          <p>350gsm–450gsm matte black or cotton stock with metallic foil branding, Euro-slot hang holes, and individual sealed OPP sleeves.</p>
+        </div>
+
+        <div class="pkg-cell">
+          <div class="pkg-img">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=800&q=85" alt="Velvet Presentation Boxes">
+              <span class="slot-badge">PKG_02 // RIGID VELVET BOX</span>
+            </div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-amber); margin-bottom: 6px;">INSTITUTIONAL GIFT</div>
+          <h4>Precision Die-Cut Velvet Boxes</h4>
+          <p>Hinged clamshell presentation cases with custom-molded EVA velvet inserts calibrated to the exact millimeter of your coin or medal.</p>
+        </div>
+
+        <div class="pkg-cell">
+          <div class="pkg-img">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=800&q=85" alt="Acrylic Coin Capsules">
+              <span class="slot-badge">PKG_03 // ACRYLIC CAPSULE</span>
+            </div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-amber); margin-bottom: 6px;">NUMISMATIC ARCHIVE</div>
+          <h4>Crystal Acrylic Capsules &amp; PVC Pouches</h4>
+          <p>Scratch-resistant optical acrylic coin capsules with foam sizing rings, or heavy-duty heat-sealed archival PVC display pouches.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 04: PLATING & COLOR (金属电镀实时切换实验室) -->
+    <div id="pane-plating" class="craft-pane">
+      <div class="plating-lab">
+        <div class="plating-controls">
+          <div>
+            <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">SELECT METALLIC FINISH</div>
+            <h4 style="font-size: 20px; font-weight: 600;">Electroplating Swatches</h4>
+
+            <div class="swatch-stack" id="platingSwatches">
+              <button class="swatch-item active"
+                data-code="PLT-BN01 // BLACK NICKEL"
+                data-desc="High-gloss dark gunmetal mirror finish. Creates dramatic visual contrast with bright Pantone hard enamel colors."
+                data-filter="contrast(1.18) brightness(0.78) saturate(0.7)">
+                <span class="swatch-metal" style="background: linear-gradient(135deg, #4B5260, #121418);"></span>
+                <span>01. Mirror Black Nickel</span>
+              </button>
+
+              <button class="swatch-item"
+                data-code="PLT-AU24 // 24K SATIN GOLD"
+                data-desc="Micro-bead blasted matte gold plating that diffuses harsh glare while maintaining rich precious-metal warmth."
+                data-filter="sepia(0.72) brightness(1.08) contrast(1.06)">
+                <span class="swatch-metal" style="background: linear-gradient(135deg, #E8C574, #96762E);"></span>
+                <span>02. 24K Satin Matte Gold</span>
+              </button>
+
+              <button class="swatch-item"
+                data-code="PLT-AB04 // ANTIQUE BRONZE"
+                data-desc="Hand-relieved dark oxidized recesses paired with brushed bronze highlights to accentuate deep 3D sculpted relief."
+                data-filter="sepia(0.85) brightness(0.82) contrast(1.22)">
+                <span class="swatch-metal" style="background: linear-gradient(135deg, #9E7842, #3D2B12);"></span>
+                <span>03. Hand-Relieved Antique Bronze</span>
+              </button>
+
+              <button class="swatch-item"
+                data-code="PLT-AG09 // SANDBLASTED SILVER"
+                data-desc="Architectural surgical-steel appearance with ultra-fine matte texture; ideal for minimalist modern badges."
+                data-filter="grayscale(1) brightness(1.14) contrast(1.08)">
+                <span class="swatch-metal" style="background: linear-gradient(135deg, #E2E7EE, #7E8796);"></span>
+                <span>04. Sandblasted Matte Silver</span>
+              </button>
+            </div>
+          </div>
+
+          <a href="#commission" class="btn-industrial" style="width: 100%; justify-content: center;">Request Physical Plating Sample <span class="arrow">→</span></a>
+        </div>
+
+        <div class="plating-stage">
+          <div class="plating-frame" id="platingFrame">
+            <div class="media-slot">
+              <img src="https://images.unsplash.com/photo-1624365169364-0640dd10e180?auto=format&fit=crop&w=1200&q=85" alt="Electroplating Macro Texture">
+              <span class="slot-badge">PLATING_LAB_MACRO // METALLIC REFLECTION TEST</span>
+            </div>
+            <div class="plating-readout">
+              <div style="color: var(--accent-amber); margin-bottom: 6px;" id="platingCode">PLT-BN01 // BLACK NICKEL</div>
+              <div style="color: var(--text-silver); line-height: 1.5;" id="platingDesc">High-gloss dark gunmetal mirror finish. Creates dramatic visual contrast with bright Pantone hard enamel colors.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       05. 定制委托收口 & 工业极简页脚 (Commission Banner & Footer)
+       ===================================================================== -->
+  <section id="commission" class="commission-banner">
+    <div>
+      <div class="hero-kicker" style="margin-bottom: 14px;">START YOUR BESPOKE RUN</div>
+      <h2>Send Your Vector Blueprint for Engineering Review</h2>
+      <p>Upload your AI, PDF, SVG, or 3D STEP file. Within 24 hours, our mold engineers will return a detailed 2D/3D production proof, material recommendation, and direct factory quotation.</p>
+    </div>
+
+    <div class="commission-actions">
+      <a href="contact.html" class="btn-industrial" style="background: var(--text-titanium); color: var(--bg-void); border-color: var(--text-titanium);">Initiate Custom Project <span class="arrow">→</span></a>
+      <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">NO AUTOMATED QUOTES // DIRECT FOUNDRY ENGINEERING</span>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a href="index.html" class="brand-mark" style="margin-bottom: 18px;">AETHER MINT // FOUNDRY</a>
+        <p style="font-size: 13px; color: var(--text-silver); max-width: 300px; margin-bottom: 20px;">Direct OEM/ODM manufacturer of precision die-struck pins, marathon medals, challenge coins, and custom soft PVC hardware for global brands and institutions.</p>
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">ISO 9001 // EN71 // REACH COMPLIANT</div>
+      </div>
+
+      <div class="footer-col">
+        <h6>Product Lines</h6>
+        <ul>
+          <li><a href="#catalog">Cloisonné Hard Enamel Pins</a></li>
+          <li><a href="#catalog">Die-Struck Soft Enamel Badges</a></li>
+          <li><a href="#catalog">3D Marathon &amp; Event Medals</a></li>
+          <li><a href="#catalog">Mint-Grade Challenge Coins</a></li>
+          <li><a href="#catalog">Metal &amp; Soft PVC Keychains</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h6>Engineering</h6>
+        <ul>
+          <li><a href="#pipeline">5-Stage Foundry Workflow</a></li>
+          <li><a href="#craft-lab">Techniques &amp; Mold Depth</a></li>
+          <li><a href="#craft-lab">Electroplating &amp; Pantone Lab</a></li>
+          <li><a href="#craft-lab">Clutches, Magnets &amp; Ribbons</a></li>
+          <li><a href="resources.html">Vector Artwork Guidelines</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h6>Direct Desk</h6>
+        <ul>
+          <li><a href="contact.html">Submit Artwork for Proofing</a></li>
+          <li><a href="contact.html">Request Physical Sample Kit</a></li>
+          <li><a href="about.html">Factory Audit &amp; Tooling Room</a></li>
+          <li><a href="mailto:engineering@aethermint.com">engineering@aethermint.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 AETHER MINT INDUSTRIAL CO., LTD. ALL RIGHTS RESERVED.</span>
+      <span>PRECISION TOOLING TOLERANCE ±0.05MM // WORLDWIDE DDP AIR &amp; SEA FREIGHT</span>
+    </div>
+  </footer>
+
+  <!-- 交互逻辑脚本 -->
+  <script>
+    // 1. 生产流程 5 阶段交互控制台
+    const stepBtns = document.querySelectorAll('.process-step-btn');
+    const procImg = document.getElementById('procImg');
+    const procSlot = document.getElementById('procSlot');
+    const procTitle = document.getElementById('procTitle');
+    const procDesc = document.getElementById('procDesc');
+    const procOut = document.getElementById('procOut');
+
+    stepBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        stepBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        procImg.src = btn.dataset.img;
+        procSlot.textContent = btn.dataset.slot;
+        procTitle.textContent = btn.dataset.title;
+        procDesc.textContent = btn.dataset.desc;
+        procOut.textContent = btn.dataset.out;
+      });
+    });
+
+    // 2. 工艺实验室四大选项卡切换 (Techniques / Add-on / Package / Plating & Color)
+    const craftTabs = document.querySelectorAll('.craft-tab-btn');
+    const craftPanes = document.querySelectorAll('.craft-pane');
+
+    craftTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        craftTabs.forEach(t => t.classList.remove('active'));
+        craftPanes.forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.pane).classList.add('active');
+      });
+    });
+
+    // 3. Techniques 横向手风琴
+    const techStrips = document.querySelectorAll('.tech-strip');
+    techStrips.forEach(strip => {
+      strip.addEventListener('click', () => {
+        techStrips.forEach(s => s.classList.remove('active'));
+        strip.classList.add('active');
+      });
+    });
+
+    // 4. Add-on 附件预览切换
+    const addonRows = document.querySelectorAll('.addon-row');
+    const addonImg = document.getElementById('addonImg');
+    const addonSlot = document.getElementById('addonSlot');
+    const addonNote = document.getElementById('addonNote');
+
+    addonRows.forEach(row => {
+      row.addEventListener('click', () => {
+        addonRows.forEach(r => r.classList.remove('active'));
+        row.classList.add('active');
+        addonImg.src = row.dataset.img;
+        addonSlot.textContent = row.dataset.slot;
+        addonNote.textContent = row.dataset.note;
+      });
+    });
+
+    // 5. Plating & Color 金属表面光影实时切换
+    const swatchItems = document.querySelectorAll('.swatch-item');
+    const platingFrame = document.getElementById('platingFrame');
+    const platingCode = document.getElementById('platingCode');
+    const platingDesc = document.getElementById('platingDesc');
+
+    swatchItems.forEach(item => {
+      item.addEventListener('click', () => {
+        swatchItems.forEach(s => s.classList.remove('active'));
+        item.classList.add('active');
+        platingCode.textContent = item.dataset.code;
+        platingDesc.textContent = item.dataset.desc;
+        platingFrame.style.filter = item.dataset.filter;
+      });
+    });
+  </script>
+</body>
+</html>

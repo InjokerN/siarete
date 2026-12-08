@@ -33,38 +33,203 @@
   src: url('/fonts/space-grotesk-var.woff2') format('woff2');
 }
 
+/* 度量匹配的本地替身：字体未落地时先用同宽高的系统字体顶住，
+   swap 时文字形状变了但占位不变，避免整页跳动（CLS）。 */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 107.42%;
+  ascent-override: 90.2%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Space Grotesk Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  /* Space Grotesk 约比 Arial 宽 8%，先按宽度对齐；行高由站内无单位 line-height 控制 */
+  size-adjust: 108%;
+}
+
+@font-face {
+  font-family: 'DM Mono Fallback';
+  src: local('Courier New'), local('Courier');
+  size-adjust: 100%;
+}
+
+
+
 /* ==========================================================================
    DESIGN TOKENS — 全站唯一来源。所有页面与组件只引用这些变量
    命名结构：--color-* / --font-* / --fs-* / --layout-*
    -warm 后缀 = 子页暖金主题；无后缀 = 首页/外壳冷白主题
    ========================================================================== */
 :root {
-  /* Color — 冷白主题（首页 / 导航 / 页脚） */
-  --color-bg: #0b0d11;
-  --color-panel: #12161d;
-  --color-panel-2: #181d26;
-  --color-text: #f4f6f8;
-  --color-muted: #a6aeb6;
-  --color-gold: #eef1f4;
-  --color-accent: #eef1f4;
-  --color-decor: #848e98;
-  --color-line: #2a3036;
 
-  /* Color — 暖金主题（二级页面） */
-  --color-bg-warm: #101113;
-  --color-panel-warm: #17191c;
-  --color-panel-2-warm: #202226;
-  --color-text-warm: #eeeae2;
-  --color-muted-warm: #a09d96;
-  --color-dim-warm: #6e706f;
-  --color-gold-warm: #b99a68;
-  --color-gold-warm-light: #d1b789;
-  --color-line-warm: rgba(238, 234, 226, .14);
+  /* ===== 调色板：全站颜色的唯一来源。组件与页面只引用这些 token ===== */
+  --palette-17191c: #17191c;
+  --palette-c3c0b9: #c3c0b9;
+  --palette-101113: #101113;
+  --palette-aaa69e: #aaa69e;
+  --palette-433b2d: #433b2d;
+  --palette-7777nan: #777;
+  --palette-242629: #242629;
+  --palette-a-000000-53: #0008;
+  --palette-eeeenan: #eee;
+  --palette-2222nan: #222;
+  --palette-0b0d11: #0b0d11;
+  --palette-1111nan: #111;
+  --palette-f4f6f8: #f4f6f8;
+  --palette-848e98: #848e98;
+  --palette-2a3036: #2a3036;
+  --palette-b99a68: #b99a68;
+  --palette-d1b789: #d1b789;
+  --palette-8b95a5: #8b95a5;
+  --palette-b0d3e6: #b0d3e6;
+  --palette-1b222b: #1b222b;
+  --palette-ffffnan: #fff;
+  --palette-b86f4c: #b86f4c;
+  --palette-0000nan: #000;
+  --palette-7fcfa3: #7fcfa3;
+  --palette-d7dce1: #d7dce1;
+  --palette-25d366: #25d366;
+  --palette-5a636d: #5a636d;
+  --palette-a-ffffff-09: rgba(255,255,255,.09);
+  --palette-a-07080a-86: rgba(7,8,10,.86);
+  --palette-a-ffffff-22: rgba(255,255,255,.22);
+  --palette-a-0c0d0e-92: rgba(12,13,14,.92);
+  --palette-a-0c0d0e-72: rgba(12,13,14,.72);
+  --palette-a-0c0d0e-20: rgba(12,13,14,.2);
+  --palette-a-0c0d0e-82: rgba(12,13,14,.82);
+  --palette-a-eeeae2-72: rgba(238,234,226,.72);
+  --palette-a-eeeae2-65: rgba(238,234,226,.65);
+  --palette-a-ffffff-03: rgba(255,255,255,.025);
+  --palette-a-0c0d0e-55: rgba(12,13,14,.55);
+  --palette-a-141414-55: rgba(20,20,20,.55);
+  --palette-a-0b0c0d-94: rgba(11,12,13,.94);
+  --palette-a-0b0c0d-74: rgba(11,12,13,.74);
+  --palette-a-0b0c0d-40: rgba(11,12,13,.4);
+  --palette-a-0b0c0d-90: rgba(11,12,13,.9);
+  --palette-a-eeeae2-70: rgba(238,234,226,.7);
+  --palette-a-eeeae2-17: rgba(238,234,226,.17);
+  --palette-a-b99a68-10: rgba(185,154,104,.1);
+  --palette-a-b99a68-60: rgba(185,154,104,.6);
+  --palette-a-eeeae2-25: rgba(238,234,226,.25);
+  --palette-a-b99a68-08: rgba(185,154,104,.08);
+  --palette-a-141414-50: rgba(20,20,20,.5);
+  --palette-a-b99a68-65: rgba(185,154,104,.65);
+  --palette-a-080a0e-84: rgba(8,10,14,.84);
+  --palette-a-080a0e-48: rgba(8,10,14,.48);
+  --palette-a-080a0e-08: rgba(8,10,14,.08);
+  --palette-a-080a0e-52: rgba(8,10,14,.52);
+  --palette-a-0a0b0c-92: rgba(10,11,12,.92);
+  --palette-a-0a0b0c-62: rgba(10,11,12,.62);
+  --palette-a-0a0b0c-22: rgba(10,11,12,.22);
+  --palette-a-0a0b0c-86: rgba(10,11,12,.86);
+  --palette-a-000000-45: rgba(0,0,0,.45);
+  --palette-a-eeeae2-45: rgba(238,234,226,.45);
+  --palette-a-0a0b0c-90: rgba(10,11,12,.9);
+  --palette-a-0a0b0c-56: rgba(10,11,12,.56);
+  --palette-a-0a0b0c-15: rgba(10,11,12,.15);
+  --palette-a-000000-35: rgba(0,0,0,.35);
+  --palette-a-000000-24: rgba(0,0,0,.24);
+  --palette-a-b99a68-55: rgba(185,154,104,.55);
+  --palette-a-08090a-94: rgba(8,9,10,.94);
+  --palette-a-08090a-08: rgba(8,9,10,.08);
+  --palette-a-0f1011-88: rgba(15,16,17,.88);
+  --palette-a-ffffff-14: rgba(255,255,255,.14);
+  --palette-a-ffffff-25: rgba(255,255,255,.25);
+  --palette-a-000000-85: rgba(0,0,0,.85);
+  --palette-a-0c0d0e-90: rgba(12,13,14,.9);
+  --palette-a-0c0d0e-84: rgba(12,13,14,.84);
+  --palette-a-111111-68: rgba(17,17,17,.68);
+  --palette-a-08090a-60: rgba(8,9,10,.6);
+  --palette-a-ffffff-28: rgba(255,255,255,.28);
+  --palette-a-0f1011-92: rgba(15,16,17,.92);
+  --palette-a-b99a68-50: rgba(185,154,104,.5);
+  --palette-a-0a0b0c-68: rgba(10,11,12,.68);
+  --palette-a-0a0b0c-28: rgba(10,11,12,.28);
+  --palette-a-0a0b0c-88: rgba(10,11,12,.88);
+  --palette-a-ffffff-06: rgba(255,255,255,.06);
+  --palette-a-b99a68-18: rgba(185,154,104,.18);
+  --palette-a-d1b789-65: rgba(209,183,137,.65);
+  --palette-a-000000-16: rgba(0,0,0,.16);
+  --palette-a-eeeae2-14: rgba(238,234,226,.14);
+  --palette-a-8ab4cc-50: rgba(138,180,204,.5);
+  --palette-a-0b0f13-72: rgba(11,15,19,.72);
+  --palette-a-080a0e-86: rgba(8,10,14,.86);
+  --palette-a-080a0e-50: rgba(8,10,14,.5);
+  --palette-a-080a0e-10: rgba(8,10,14,.1);
+  --palette-a-080a0e-56: rgba(8,10,14,.56);
+  --palette-a-000000-28: rgba(0,0,0,.28);
+  --palette-a-ffffff-35: rgba(255,255,255,.35);
+  --palette-a-8fa9ba-08: rgba(143,169,186,.08);
+  --palette-a-0e1013-45: rgba(14,16,19,.45);
+  --palette-a-101215-78: rgba(16,18,21,.78);
+  --palette-a-8ab4cc-35: rgba(138,180,204,.35);
+  --palette-a-8fa9ba-06: rgba(143,169,186,.055);
+  --palette-a-0e1013-32: rgba(14,16,19,.32);
+  --palette-a-101215-84: rgba(16,18,21,.84);
+  --palette-a-0a0c0f-48: rgba(10,12,15,.48);
+  --palette-a-0e1013-86: rgba(14,16,19,.86);
+  --palette-a-b8d2e2-05: rgba(184,210,226,.045);
+  --palette-a-8fa9ba-22: rgba(143,169,186,.22);
+  --palette-a-8fa9ba-32: rgba(143,169,186,.32);
+  --palette-a-000000-55: rgba(0,0,0,.55);
+  --palette-a-000000-08: rgba(0,0,0,.08);
+  --palette-a-c3cdd8-16: rgba(195,205,216,.16);
+  --palette-a-d7dce1-42: rgba(215,220,225,.42);
+  --palette-a-090a0c-86: rgba(9,10,12,.86);
+  --palette-a-090a0c-50: rgba(9,10,12,.5);
+  --palette-a-090a0c-10: rgba(9,10,12,.1);
+  --palette-a-090a0c-56: rgba(9,10,12,.56);
+  --palette-a-d7dce1-32: rgba(215,220,225,.32);
+  --palette-a-0a0c0f-85: rgba(10,12,15,.85);
+  --palette-a-ffffff-12: rgba(255,255,255,.12);
+  --palette-a-0b0f13-95: rgba(11,15,19,.95);
+  --palette-a-0b0f13-86: rgba(11,15,19,.86);
+  --palette-a-0b0f13-62: rgba(11,15,19,.62);
+  --palette-a-0d1115-86: rgba(13,17,21,.86);
+  --palette-a-0d1115-99: rgba(13,17,21,.99);
+  --palette-a-92a6ba-08: rgba(146,166,186,.075);
+  --palette-a-92a6ba-00: rgba(146,166,186,0);
+  --palette-a-ffffff-00: rgba(255,255,255,0);
+  --palette-a-0b0e12-00: rgba(11,14,18,0);
+  --palette-a-0b0e12-62: rgba(11,14,18,.62);
+  --palette-a-12161c-86: rgba(18,22,28,.86);
+  --palette-a-000000-32: rgba(0,0,0,.32);
+  --palette-a-1c222a-96: rgba(28,34,42,.96);
+  --palette-a-25d366-45: rgba(37,211,102,.45);
+  --palette-a-0b0e12-30: rgba(11,14,18,.30);
+  --palette-a-06080b-72: rgba(6,8,11,.72);
+
+  /* Color — 冷白主题（首页 / 导航 / 页脚） */
+  --color-bg: var(--palette-0b0d11);
+  --color-text: var(--palette-f4f6f8);
+  --color-muted: var(--palette-aaa69e);
+  --color-gold: var(--palette-f4f6f8);
+  --color-decor: var(--palette-848e98);
+  /* 板块小标题：钢蓝，比冷灰略鲜艳，独立于 decor 不被首页二次覆盖 */
+  --color-eyebrow: var(--palette-8b95a5);
+/* Color — 暖金主题（二级页面） */
+  --color-bg-warm: var(--palette-101113);
+  --color-panel-warm: var(--palette-17191c);
+  --color-panel-2-warm: var(--palette-242629);
+  --color-text-warm: var(--palette-f4f6f8);
+  --color-muted-warm: var(--palette-aaa69e);
+  --color-dim-warm: var(--palette-5a636d);
+  --color-gold-warm: var(--palette-b99a68);
+  --color-gold-warm-light: var(--palette-d1b789);
+  --color-line-warm: var(--palette-a-eeeae2-14);
+
+
 
   /* Font family */
-  --font-mono: 'DM Mono', ui-monospace, monospace;
-  --font-body: 'Inter', Arial, sans-serif;
-  --font-display: 'Space Grotesk', Arial, sans-serif;
+  --font-mono: 'DM Mono', 'DM Mono Fallback', ui-monospace, monospace;
+  --font-body: 'Inter', 'Inter Fallback', Arial, sans-serif;
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', Arial, sans-serif;
+
+
 
   /* Font size — 桌面 8 档 */
   --fs-micro: 11px;
@@ -73,8 +238,35 @@
   --fs-lead: 15px;
   --fs-card: 22px;
   --fs-sub: 28px;
-  --fs-section: clamp(26px, calc(5vw - 12px), 56px);
+  --fs-section: clamp(20px, calc(5vw - 18px), 50px);
+
+  /* Hero 主标题：独立于板块标题，供后续艺术化设计单独调整 */
+  --fs-hero-title: clamp(26px, calc(5vw - 12px), 56px);
   --fs-hero: clamp(58px, 9vw, 142px);
+
+
+
+  /* 语义层：组件只引用这一层。想改某一类内容，只改这里对应的指向。
+     尺度层（--fs-*）只描述"多大"，不再被组件直接使用。 */
+  --type-hero: var(--fs-hero-title);
+  --type-display: var(--fs-hero);
+  --type-section-title: var(--fs-section);
+  --type-stat: var(--fs-section);
+  --type-brand: var(--fs-section);
+  --type-brand-sub: var(--fs-card);
+  --type-subtitle-lg: var(--fs-section);
+  --type-subtitle: var(--fs-card);
+  --type-subtitle-sm: var(--fs-sub);
+  --type-body: var(--fs-body);
+  --type-lead: var(--fs-lead);
+  --type-caption: var(--fs-note);
+  --type-meta: var(--fs-micro);
+  --type-quote: var(--fs-card);
+  --type-quote-lg: var(--fs-section);
+  --type-table: var(--fs-note);
+  --type-nav: var(--fs-lead);
+
+
 
   /* Layout */
   --layout-edge: max(20px, calc((100% - 1480px) / 2));
@@ -82,12 +274,15 @@
   --layout-gutter: clamp(22px, 5.5vw, 88px);
 }
 
+
+
 /* 移动端字号：相邻档位合并为 5 档 */
 @media (max-width: 640px) {
   :root {
     --fs-card: 16px;
     --fs-sub: 20px;
-    --fs-section: 24px;
+    --fs-section: 18px;
+    --fs-hero-title: 24px;
     --fs-hero: clamp(40px, 11vw, 64px);
   }
 }
@@ -156,7 +351,7 @@ button,input,select,textarea {
 }
 
 .brand-mark {
-  font: 700 var(--fs-section)/.8 var(--font-display);
+  font: 700 var(--type-brand)/.8 var(--font-display);
   letter-spacing: -.1em;
   color: var(--color-text)
 }
@@ -166,15 +361,15 @@ button,input,select,textarea {
 }
 
 .brand-word {
-  font: 700 var(--fs-lead) var(--font-display);
+  font: 700 var(--type-lead) var(--font-display);
   letter-spacing: .18em
 }
 
 .brand-word small {
   display: block;
-  font: var(--fs-micro) var(--font-mono);
+  font: var(--type-meta) var(--font-mono);
   letter-spacing: .24em;
-  color: #8b95a5;
+  color: var(--palette-8b95a5);
   margin-top: 5px
 }
 
@@ -185,11 +380,13 @@ button,input,select,textarea {
 }
 
 .nav a {
-  font: var(--fs-lead) var(--font-mono);
+  font: var(--type-nav) var(--font-mono);
   letter-spacing: .07em;
-  color: #b6bfcd;
+  color: var(--palette-c3c0b9);
   transition: color .2s
 }
+
+
 
 /* 当前页：文字提亮 + 一条 1px 下划线，不用箭头/序号那套内容展示符号 */
 .nav a.is-active {
@@ -204,13 +401,13 @@ button,input,select,textarea {
 .header-cta {
   height: 40px;
   padding: 0 18px;
-  border: 1px solid rgba(138,180,204,.5);
+  border: 1px solid var(--palette-a-8ab4cc-50);
   border-radius: 4px;
-  color: #c9e0ee;
+  color: var(--palette-d7dce1);
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 500 var(--fs-note) var(--font-body);
+  font: 500 var(--type-caption) var(--font-body);
   letter-spacing: .04em;
   transition: background-color .2s,color .2s,border-color .2s
 }
@@ -218,7 +415,7 @@ button,input,select,textarea {
 .header-cta:hover {
   background: var(--color-gold);
   border-color: var(--color-gold);
-  color: #0d1115
+  color: var(--palette-101113)
 }
 
 .menu-toggle,.mobile-quote {
@@ -226,23 +423,23 @@ button,input,select,textarea {
 }
 
 #home {
-  --hm-surface: #0d1115;
-  --hm-white: #151a20;
-  --hm-sand: #11161b;
-  --hm-ink: #f4f6f8;
-  --hm-muted: #a6aeb6;
-  --hm-line: #2a3036;
-  --hm-gold: #eef1f4;
-  --hm-decor: #848e98;
-  --hm-shadow: 0 8px 24px rgba(0,0,0,.24);
-  --hm-shadow-hover: 0 12px 32px rgba(0,0,0,.34);
+  --hm-surface: var(--palette-101113);
+  --hm-white: var(--palette-17191c);
+  --hm-sand: var(--palette-17191c);
+  --hm-ink: var(--palette-f4f6f8);
+  --hm-muted: var(--palette-aaa69e);
+  --hm-line: var(--palette-2a3036);
+  --hm-gold: var(--palette-f4f6f8);
+  --hm-decor: var(--palette-848e98);
+  --hm-shadow: 0 8px 24px var(--palette-a-000000-24);
+  --hm-shadow-hover: 0 12px 32px var(--palette-a-000000-35);
   --hm-radius: 4px;
   background: var(--hm-surface);
   color: var(--hm-ink)
 }
 
 #home .section {
-  border-top: 1px solid rgba(255,255,255,.045)
+  border-top: 1px solid var(--palette-a-ffffff-03)
 }
 #home .about {
   border-top: 0
@@ -266,7 +463,7 @@ button,input,select,textarea {
   max-height: 920px;
   position: relative;
   overflow: hidden;
-  background: #0b0f13;
+  background: var(--palette-101113);
   color: var(--color-text)
 }
 
@@ -275,7 +472,7 @@ button,input,select,textarea {
   position: absolute;
   inset: auto 0 0;
   height: 180px;
-  background: linear-gradient(0deg,rgba(11,15,19,.72),transparent);
+  background: linear-gradient(0deg,var(--palette-a-0b0f13-72),transparent);
   z-index: 3;
   pointer-events: none
 }
@@ -313,7 +510,11 @@ button,input,select,textarea {
   height: 100%;
   object-fit: cover;
   z-index: 2;
-  opacity: .86;
+  /* 压暗改用 filter 而不是 opacity：视频必须完全不透明，否则背后的底衬图会透上来
+     变成双重曝光（两枚硬币叠在视频画面上）。brightness(.86) 与 .86 透明度叠在近黑底上
+     的观感一致，但不产生穿透。 */
+  opacity: 1;
+  filter: brightness(.86);
   transition: opacity .45s ease
 }
 
@@ -325,7 +526,7 @@ button,input,select,textarea {
 .hero-video-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,rgba(8,10,14,.86) 0%,rgba(8,10,14,.5) 44%,rgba(8,10,14,.1) 100%),linear-gradient(0deg,rgba(8,10,14,.56),transparent 34%);
+  background: linear-gradient(90deg,var(--palette-a-080a0e-86) 0%,var(--palette-a-080a0e-50) 44%,var(--palette-a-080a0e-10) 100%),linear-gradient(0deg,var(--palette-a-080a0e-56),transparent 34%);
   z-index: 3
 }
 
@@ -350,10 +551,10 @@ button,input,select,textarea {
 }
 
 .eyebrow {
-  font: 500 var(--fs-micro)/1.2 var(--font-body);
+  font: 500 var(--type-meta)/1.2 var(--font-body);
   letter-spacing: .1em;
   text-transform: uppercase;
-  color: var(--color-decor);
+  color: var(--color-eyebrow);
   margin: 0 0 14px;
   display: flex;
   align-items: center;
@@ -369,7 +570,7 @@ button,input,select,textarea {
 }
 
 .hero h1 {
-  font: 600 var(--fs-section)/1.04 var(--font-display);
+  font: 600 var(--type-hero)/1.04 var(--font-display);
   letter-spacing: -.03em;
   margin: 0;
   max-width: 820px
@@ -381,6 +582,26 @@ button,input,select,textarea {
 
 .hero-title-bottom {
   color: var(--hm-ink)
+}
+
+/* 首页 Hero 艺术字：同一无衬线家族（避开衬线/杂志感），靠字号梯度 + 字重
+   与字距的轻微对比出层次——上行略小、拉开字距、钢蓝；下行放大、收紧字距、白色。
+   比例 0.54:1 保持协调（上一版 0.26:1 + 等宽体失衡，已废弃）。首页作用域。 */
+#home .hero h1 {
+  font-size: clamp(38px, 6vw, 84px);
+  line-height: 1;
+  letter-spacing: -.05em;
+  font-weight: 700
+}
+#home .hero-title-top {
+  font-family: var(--font-display);
+  font-size: .54em;
+  font-weight: 600;
+  letter-spacing: .08em;
+  line-height: 1.15;
+  color: var(--color-eyebrow);
+  margin-bottom: .12em;
+  text-transform: uppercase
 }
 
 .hero h1 em,.section h2 em {
@@ -397,31 +618,31 @@ button,input,select,textarea {
   min-height: 50px;
   padding: 0 24px;
   background: var(--color-gold);
-  color: #0d1115;
+  color: var(--palette-101113);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
   border: 1px solid var(--color-gold);
   border-radius: var(--hm-radius);
-  font: 600 var(--fs-note)/1 var(--font-body);
+  font: 600 var(--type-caption)/1 var(--font-body);
   letter-spacing: .06em;
   cursor: pointer;
   transition: transform .2s,box-shadow .2s,background-color .2s
 }
 
 .gold-button:hover {
-  background: #ffffff;
-  border-color: #ffffff;
+  background: var(--palette-f4f6f8);
+  border-color: var(--palette-f4f6f8);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0,0,0,.28)
+  box-shadow: 0 8px 20px var(--palette-a-000000-28)
 }
 
 .under-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 600 var(--fs-body) var(--font-body);
+  font: 600 var(--type-body) var(--font-body);
   letter-spacing: .03em;
   color: var(--color-text);
   transition: color .2s,gap .2s
@@ -447,11 +668,11 @@ button,input,select,textarea {
 }
 
 .dot {
-  height: 4px;
-  width: 20px;
+  height: 6px;
+  width: 22px;
   border: 0;
   border-radius: 999px;
-  background: rgba(255,255,255,.35);
+  background: var(--palette-a-ffffff-35);
   padding: 0;
   cursor: pointer;
   transition: width .3s cubic-bezier(.22,1,.36,1),background-color .3s
@@ -459,7 +680,7 @@ button,input,select,textarea {
 
 .dot.active {
   background: var(--color-decor);
-  width: 36px
+  width: 38px
 }
 
 .hero-bottom-line {
@@ -469,7 +690,7 @@ button,input,select,textarea {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg,var(--color-decor) 0 24%,rgba(255,255,255,.14) 24%)
+  background: linear-gradient(90deg,var(--color-decor) 0 24%,var(--palette-a-ffffff-14) 24%)
 }
 
 @keyframes heroTextIn {
@@ -535,13 +756,13 @@ button,input,select,textarea {
 }
 
 #home .trust-item b {
-  font: 600 var(--fs-sub)/1 var(--font-display);
+  font: 600 var(--type-subtitle-sm)/1 var(--font-display);
   letter-spacing: -.03em;
   color: var(--hm-gold)
 }
 
 #home .trust-item span {
-  font: 500 var(--fs-micro)/1.4 var(--font-mono);
+  font: 500 var(--type-meta)/1.4 var(--font-mono);
   letter-spacing: .12em;
   color: var(--hm-muted)
 }
@@ -555,7 +776,7 @@ button,input,select,textarea {
 #home .products .eyebrow,
 #home .process .eyebrow,
 #home .contact .eyebrow {
-  color: var(--hm-decor)
+  color: var(--color-eyebrow)
 }
 
 .about-layout {
@@ -569,18 +790,20 @@ button,input,select,textarea {
   position: relative;
   min-height: 520px;
   border-radius: var(--hm-radius);
-  background-color: #182028;
+  background-color: var(--palette-1b222b);
   border: 0;
   overflow: hidden;
   isolation: isolate
 }
+
+
 
 /* 关于区图片视差层：把背景从框子上剥离，让图片慢移、框子按页速移动。
    inset 上下各预留 22% 框高，吸收最大 20% 框高的相对滞后，任何进度都不露底。 */
 .image-parallax {
   position: absolute;
   inset: -22% 0;
-  background-image: linear-gradient(135deg,rgba(143,169,186,.08),transparent 55%),var(--about-bg,url('/images/about-workshop.jpg'));
+  background-image: linear-gradient(135deg,var(--palette-a-8fa9ba-08),transparent 55%),var(--about-bg,url('/images/about-workshop.jpg'));
   background-position: center;
   background-size: cover;
   transform: translate3d(0,0,0);
@@ -593,7 +816,7 @@ button,input,select,textarea {
   content: "";
   position: absolute;
   inset: 18px;
-  border: 1px solid rgba(255,255,255,.16);
+  border: 1px solid var(--palette-a-ffffff-14);
   z-index: 1;
   pointer-events: none
 }
@@ -602,7 +825,7 @@ button,input,select,textarea {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg,transparent 62%,rgba(14,16,19,.45))
+  background: linear-gradient(180deg,transparent 62%,var(--palette-a-0e1013-45))
 }
 
 .image-caption {
@@ -612,9 +835,9 @@ button,input,select,textarea {
   bottom: 18px;
   padding: 7px 13px;
   border-radius: 4px;
-  background: rgba(16,18,21,.78);
+  background: var(--palette-a-101215-78);
   backdrop-filter: blur(8px);
-  font: 600 var(--fs-micro) var(--font-body);
+  font: 600 var(--type-meta) var(--font-body);
   letter-spacing: .08em;
   color: var(--color-text)
 }
@@ -624,7 +847,7 @@ button,input,select,textarea {
 }
 
 #home .about-text h2,#home .section h2,#home .contact h2 {
-  font: 600 var(--fs-section)/1.1 var(--font-display);
+  font: 600 var(--type-section-title)/1.1 var(--font-display);
   letter-spacing: -.025em;
   margin: 0 0 20px
 }
@@ -637,14 +860,14 @@ button,input,select,textarea {
 }
 
 .about-text .lead {
-  font-size: var(--fs-card);
+  font-size: var(--type-subtitle);
   font-weight: 500;
   color: var(--hm-ink);
   margin: 0 0 14px
 }
 
 .about-text>p:not(.eyebrow):not(.lead) {
-  font-size: var(--fs-lead);
+  font-size: var(--type-lead);
   line-height: 1.78;
   color: var(--hm-muted);
   margin: 0 0 14px
@@ -654,12 +877,12 @@ button,input,select,textarea {
   color: var(--hm-decor);
   margin-top: 14px;
   padding-bottom: 3px;
-  border-bottom: 1px solid rgba(138,180,204,.35)
+  border-bottom: 1px solid var(--palette-a-8ab4cc-35)
 }
 
 #home .gold-link:hover {
-  color: #b0d3e6;
-  border-color: #b0d3e6
+  color: var(--palette-b0d3e6);
+  border-color: var(--palette-b0d3e6)
 }
 
 .capabilities {
@@ -693,18 +916,18 @@ button,input,select,textarea {
 }
 
 .capabilities b {
-  font: 600 var(--fs-note) var(--font-mono);
+  font: 600 var(--type-caption) var(--font-mono);
   color: var(--hm-decor)
 }
 
 .capabilities strong {
-  font: 600 var(--fs-body) var(--font-display);
+  font: 600 var(--type-body) var(--font-display);
   letter-spacing: .02em;
   color: var(--hm-ink)
 }
 
 .capabilities span {
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   line-height: 1.5;
   color: var(--hm-muted)
 }
@@ -731,7 +954,7 @@ button,input,select,textarea {
 #home .heading-note {
   max-width: 380px;
   color: var(--hm-muted);
-  font-size: var(--fs-lead);
+  font-size: var(--type-lead);
   line-height: 1.7;
   margin: 0
 }
@@ -771,8 +994,8 @@ button,input,select,textarea {
 
 #home .product-photo {
   height: 220px;
-  background-color: #1b232b;
-  background-image: linear-gradient(135deg,rgba(143,169,186,.06),transparent 60%);
+  background-color: var(--palette-1b222b);
+  background-image: linear-gradient(135deg,var(--palette-a-8fa9ba-06),transparent 60%);
   position: relative;
   overflow: hidden
 }
@@ -807,7 +1030,7 @@ button,input,select,textarea {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg,transparent 58%,rgba(14,16,19,.32));
+  background: linear-gradient(180deg,transparent 58%,var(--palette-a-0e1013-32));
   pointer-events: none
 }
 
@@ -821,11 +1044,11 @@ button,input,select,textarea {
   gap: 7px;
   padding: 7px 12px;
   border-radius: 4px;
-  background: rgba(16,18,21,.84);
+  background: var(--palette-a-101215-84);
   backdrop-filter: blur(6px);
-  font: 600 var(--fs-micro) var(--font-body);
+  font: 600 var(--type-meta) var(--font-body);
   letter-spacing: .05em;
-  color: #fff;
+  color: var(--palette-ffffnan);
   opacity: 0;
   transform: translateY(6px);
   transition: opacity .25s,transform .25s
@@ -851,23 +1074,23 @@ button,input,select,textarea {
 
 #home .product-detail {
   display: block;
-  font: 600 var(--fs-micro) var(--font-body);
+  font: 600 var(--type-meta) var(--font-body);
   letter-spacing: .03em;
   color: var(--hm-decor)
 }
 
 #home .product-info h3 {
-  font: 500 var(--fs-card)/1.2 var(--font-display);
+  font: 500 var(--type-subtitle)/1.2 var(--font-display);
   letter-spacing: -.025em;
   color: var(--hm-ink);
   margin: 7px 0 9px
 }
 
 #home .product-card:first-child .product-info h3 {
-  font-size: var(--fs-sub)}
+  font-size: var(--type-subtitle-sm)}
 
 #home .product-info p {
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   line-height: 1.6;
   color: var(--hm-muted);
   margin: 0
@@ -878,7 +1101,7 @@ button,input,select,textarea {
   margin-top: 12px;
   padding-top: 11px;
   border-top: 1px solid var(--hm-line);
-  font: 500 var(--fs-micro)/1.5 var(--font-mono);
+  font: 500 var(--type-meta)/1.5 var(--font-mono);
   letter-spacing: .04em;
   color: var(--hm-decor)
 }
@@ -908,7 +1131,7 @@ button,input,select,textarea {
   margin-top: 32px;
   padding-top: 24px;
   border-top: 1px solid var(--hm-line);
-  font: 500 var(--fs-body) var(--font-body);
+  font: 500 var(--type-body) var(--font-body);
   letter-spacing: .02em;
   color: var(--hm-muted)
 }
@@ -957,20 +1180,20 @@ button,input,select,textarea {
   border: 0;
   background: transparent;
   display: block;
-  font: 400 var(--fs-sub)/1 var(--font-display);
+  font: 400 var(--type-subtitle-sm)/1 var(--font-display);
   letter-spacing: -.04em;
   color: var(--hm-decor)
 }
 
 .process-step h3 {
-  font: 600 var(--fs-card) var(--font-display);
+  font: 600 var(--type-subtitle) var(--font-display);
   letter-spacing: -.01em;
   color: var(--hm-ink);
   margin: 0 0 4px
 }
 
 .process-step p {
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   color: var(--hm-muted);
   line-height: 1.6;
   margin: 0
@@ -979,13 +1202,13 @@ button,input,select,textarea {
 .step-outcome {
   display: block;
   margin-top: 9px;
-  font: 500 var(--fs-micro)/1.4 var(--font-mono);
+  font: 500 var(--type-meta)/1.4 var(--font-mono);
   letter-spacing: .06em;
   color: var(--hm-decor)
 }
 
 .step-arrow {
-  color: #8b95a5;
+  color: var(--palette-8b95a5);
   transition: transform .25s,color .25s
 }
 
@@ -1000,9 +1223,9 @@ button,input,select,textarea {
   align-self: flex-start;
   padding: 7px 13px;
   border-radius: 4px;
-  background: rgba(16,18,21,.78);
+  background: var(--palette-a-101215-78);
   backdrop-filter: blur(8px);
-  font: 600 var(--fs-micro) var(--font-body);
+  font: 600 var(--type-meta) var(--font-body);
   letter-spacing: .08em;
   color: var(--color-text)
 }
@@ -1049,8 +1272,8 @@ button,input,select,textarea {
 
 #home .work-photo {
   height: 560px;
-  background-color: #1b232b;
-  background-image: linear-gradient(135deg,rgba(143,169,186,.05),transparent 60%);
+  background-color: var(--palette-1b222b);
+  background-image: linear-gradient(135deg,var(--palette-a-8fa9ba-06),transparent 60%);
   position: relative;
   overflow: hidden
 }
@@ -1063,7 +1286,7 @@ button,input,select,textarea {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg,transparent 55%,rgba(10,12,15,.48));
+  background: linear-gradient(180deg,transparent 55%,var(--palette-a-0a0c0f-48));
   pointer-events: none
 }
 
@@ -1077,11 +1300,11 @@ button,input,select,textarea {
   gap: 7px;
   padding: 7px 12px;
   border-radius: 4px;
-  background: rgba(14,16,19,.86);
+  background: var(--palette-a-0e1013-86);
   backdrop-filter: blur(6px);
-  font: 600 var(--fs-micro) var(--font-body);
+  font: 600 var(--type-meta) var(--font-body);
   letter-spacing: .05em;
-  color: #fff;
+  color: var(--palette-ffffnan);
   opacity: 0;
   transform: translateY(6px);
   transition: opacity .25s,transform .25s
@@ -1102,23 +1325,23 @@ button,input,select,textarea {
 
 #home .work-caption small {
   display: block;
-  font: 600 var(--fs-micro) var(--font-body);
+  font: 600 var(--type-meta) var(--font-body);
   letter-spacing: .06em;
   color: var(--hm-decor)
 }
 
 #home .work-caption h3 {
-  font: 500 var(--fs-card)/1.25 var(--font-display);
+  font: 500 var(--type-subtitle)/1.25 var(--font-display);
   letter-spacing: -.025em;
   color: var(--color-text);
   margin: 7px 0 6px
 }
 
 #home .work-card:first-child .work-caption h3 {
-  font-size: var(--fs-sub)}
+  font-size: var(--type-subtitle-sm)}
 
 #home .work-caption p {
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   color: var(--hm-muted);
   margin: 0
 }
@@ -1128,23 +1351,23 @@ button,input,select,textarea {
   margin-top: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--hm-line);
-  font: 500 var(--fs-micro)/1.5 var(--font-mono);
+  font: 500 var(--type-meta)/1.5 var(--font-mono);
   letter-spacing: .05em;
   color: var(--hm-decor)
 }
 
 #home .image-note {
-  font: 400 var(--fs-note) var(--font-body);
+  font: 400 var(--type-caption) var(--font-body);
   letter-spacing: .02em;
-  color: #7c8798;
+  color: var(--palette-848e98);
   margin: 22px 0 0
 }
 
 #home .atelier {
-  --coin-light: #f4dfa0;
-  --coin-mid: #b99343;
-  --coin-dark: #5d431c;
-  --coin-edge: #d8ba6b;
+  --coin-light: var(--palette-d1b789);
+  --coin-mid: var(--palette-b86f4c);
+  --coin-dark: var(--palette-433b2d);
+  --coin-edge: var(--palette-d1b789);
   background: var(--hm-sand);
   border-top: 1px solid var(--hm-line);
   overflow: hidden
@@ -1164,7 +1387,7 @@ button,input,select,textarea {
 .atelier-intro {
   max-width: 440px;
   color: var(--hm-muted);
-  font-size: var(--fs-card);
+  font-size: var(--type-subtitle);
   line-height: 1.75;
   margin: 0 0 32px
 }
@@ -1202,20 +1425,20 @@ button,input,select,textarea {
 .finish-option:hover,
 .finish-option.is-active {
   color: var(--hm-ink);
-  background: rgba(184,210,226,.045)
+  background: var(--palette-a-b8d2e2-05)
 }
 
 .finish-option>span:last-child {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   font-weight: 500
 }
 
 .finish-option small {
   color: var(--hm-muted);
-  font-size: var(--fs-micro);
+  font-size: var(--type-meta);
   font-weight: 400
 }
 
@@ -1224,19 +1447,19 @@ button,input,select,textarea {
   height: 24px;
   flex: 0 0 24px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.22)
+  border: 1px solid var(--palette-a-ffffff-22)
 }
 
 .swatch-gold {
-  background: linear-gradient(135deg,#f4dfa0,#8c682b)
+  background: linear-gradient(135deg,var(--palette-d1b789),var(--palette-b86f4c))
 }
 
 .swatch-silver {
-  background: linear-gradient(135deg,#f2f5f7,#78848e)
+  background: linear-gradient(135deg,var(--palette-f4f6f8),var(--palette-848e98))
 }
 
 .swatch-copper {
-  background: linear-gradient(135deg,#e0a47b,#78452f)
+  background: linear-gradient(135deg,var(--palette-d1b789),var(--palette-433b2d))
 }
 
 .finish-readout {
@@ -1249,31 +1472,31 @@ button,input,select,textarea {
 .finish-code {
   grid-row: span 2;
   color: var(--hm-decor);
-  font: 500 var(--fs-micro)/1.6 var(--font-mono);
+  font: 500 var(--type-meta)/1.6 var(--font-mono);
   letter-spacing: .08em
 }
 
 .finish-readout strong {
-  font-size: var(--fs-lead);
+  font-size: var(--type-lead);
   font-weight: 500
 }
 
 .finish-readout p {
   margin: 0;
   color: var(--hm-muted);
-  font-size: var(--fs-note);
+  font-size: var(--type-caption);
   line-height: 1.6
 }
 
 .material-stage {
-  --coin-light: #f4dfa0;
-  --coin-mid: #b99343;
-  --coin-dark: #5d431c;
-  --coin-edge: #d8ba6b;
+  --coin-light: var(--palette-d1b789);
+  --coin-mid: var(--palette-b86f4c);
+  --coin-dark: var(--palette-433b2d);
+  --coin-edge: var(--palette-d1b789);
   position: relative;
   min-height: 600px;
   border: 1px solid var(--hm-line);
-  background: #0c1116;
+  background: var(--palette-101113);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -1281,31 +1504,31 @@ button,input,select,textarea {
 }
 
 .material-stage[data-finish="silver"] {
-  --coin-light: #f4f7f9;
-  --coin-mid: #a5b0b8;
-  --coin-dark: #4e5b65;
-  --coin-edge: #d4dce1
+  --coin-light: var(--palette-f4f6f8);
+  --coin-mid: var(--palette-aaa69e);
+  --coin-dark: var(--palette-5a636d);
+  --coin-edge: var(--palette-d7dce1)
 }
 
 .material-stage[data-finish="copper"] {
-  --coin-light: #efb38d;
-  --coin-mid: #b86f4c;
-  --coin-dark: #5f3022;
-  --coin-edge: #d88e67
+  --coin-light: var(--palette-d1b789);
+  --coin-mid: var(--palette-b86f4c);
+  --coin-dark: var(--palette-433b2d);
+  --coin-edge: var(--palette-b99a68)
 }
 
 .stage-grid {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(rgba(143,169,186,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(143,169,186,.055) 1px,transparent 1px);
+  background-image: linear-gradient(var(--palette-a-8fa9ba-06) 1px,transparent 1px),linear-gradient(90deg,var(--palette-a-8fa9ba-06) 1px,transparent 1px);
   background-size: 56px 56px;
-  mask-image: radial-gradient(circle at center,#000 25%,transparent 78%)
+  mask-image: radial-gradient(circle at center,var(--palette-0000nan) 25%,transparent 78%)
 }
 
 .stage-label {
   position: absolute;
   color: var(--hm-decor);
-  font: 400 var(--fs-micro)/1 var(--font-mono);
+  font: 400 var(--type-meta)/1 var(--font-mono);
   letter-spacing: .12em
 }
 
@@ -1328,14 +1551,14 @@ button,input,select,textarea {
   display: flex;
   justify-content: space-between;
   color: var(--hm-muted);
-  font: 400 var(--fs-micro)/1 var(--font-mono);
+  font: 400 var(--type-meta)/1 var(--font-mono);
   letter-spacing: .08em
 }
 
 .coin-orbit {
   width: min(360px,68vw);
   aspect-ratio: 1;
-  border: 1px solid rgba(143,169,186,.22);
+  border: 1px solid var(--palette-a-8fa9ba-22);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1346,7 +1569,7 @@ button,input,select,textarea {
 .coin-orbit:after {
   content: "";
   position: absolute;
-  background: rgba(143,169,186,.32)
+  background: var(--palette-a-8fa9ba-32)
 }
 
 .coin-orbit:before {
@@ -1365,7 +1588,7 @@ button,input,select,textarea {
   padding: 10px;
   border-radius: 50%;
   background: repeating-conic-gradient(from 0deg,var(--coin-edge) 0deg 1.4deg,var(--coin-dark) 1.4deg 3deg);
-  box-shadow: 0 30px 70px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.18);
+  box-shadow: 0 30px 70px var(--palette-a-000000-55),inset 0 0 0 2px var(--palette-a-ffffff-14);
   transition: background .35s
 }
 
@@ -1375,14 +1598,14 @@ button,input,select,textarea {
   padding: 14px;
   border-radius: 50%;
   background: linear-gradient(145deg,var(--coin-light),var(--coin-mid) 48%,var(--coin-dark));
-  box-shadow: inset 0 0 0 2px rgba(255,255,255,.28),inset 0 -8px 18px rgba(0,0,0,.24);
+  box-shadow: inset 0 0 0 2px var(--palette-a-ffffff-28),inset 0 -8px 18px var(--palette-a-000000-24);
   transition: background .35s
 }
 
 .coin-face {
   width: 100%;
   height: 100%;
-  border: 1px solid rgba(255,255,255,.36);
+  border: 1px solid var(--palette-a-ffffff-35);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -1390,17 +1613,17 @@ button,input,select,textarea {
   justify-content: center;
   gap: 14px;
   color: var(--coin-dark);
-  box-shadow: inset 0 0 0 6px rgba(0,0,0,.08),inset 0 0 24px rgba(255,255,255,.14)
+  box-shadow: inset 0 0 0 6px var(--palette-a-000000-08),inset 0 0 24px var(--palette-a-ffffff-14)
 }
 
 .coin-mark {
-  font: 500 var(--fs-hero)/.8 var(--font-display);
+  font: 500 var(--type-display)/.8 var(--font-display);
   letter-spacing: -.08em;
-  text-shadow: 0 1px 0 rgba(255,255,255,.3)
+  text-shadow: 0 1px 0 var(--palette-a-ffffff-28)
 }
 
 .coin-legend {
-  font: 500 var(--fs-micro)/1 var(--font-mono);
+  font: 500 var(--type-meta)/1 var(--font-mono);
   letter-spacing: .18em
 }
 
@@ -1419,7 +1642,7 @@ button,input,select,textarea {
 #home .contact-copy {
   max-width: 380px;
   color: var(--hm-muted);
-  font-size: var(--fs-lead);
+  font-size: var(--type-lead);
   line-height: 1.75;
   margin: 14px 0 0
 }
@@ -1427,7 +1650,7 @@ button,input,select,textarea {
 #home .contact-foot {
   margin-top: 28px;
   color: var(--hm-muted);
-  font: 500 var(--fs-note) var(--font-body);
+  font: 500 var(--type-caption) var(--font-body);
   letter-spacing: .03em
 }
 
@@ -1446,7 +1669,7 @@ button,input,select,textarea {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  font: 500 var(--fs-micro) var(--font-mono);
+  font: 500 var(--type-meta) var(--font-mono);
   letter-spacing: .08em;
   color: var(--hm-muted)
 }
@@ -1478,19 +1701,19 @@ button,input,select,textarea {
   flex-direction: column;
   gap: 7px;
   color: var(--hm-ink);
-  font: 600 var(--fs-note) var(--font-body);
+  font: 600 var(--type-caption) var(--font-body);
   letter-spacing: .03em
 }
 
 #home .quote-form input,#home .quote-form select,#home .quote-form textarea {
   width: 100%;
-  background: #0d1218;
-  border: 1px solid #303b46;
+  background: var(--palette-101113);
+  border: 1px solid var(--palette-2a3036);
   border-radius: var(--hm-radius);
   color: var(--hm-ink);
   padding: 12px 14px;
   outline: 0;
-  font: var(--fs-lead)/1.4 var(--font-body);
+  font: var(--type-lead)/1.4 var(--font-body);
   letter-spacing: 0;
   resize: vertical;
   transition: border-color .2s,box-shadow .2s,background-color .2s
@@ -1499,11 +1722,11 @@ button,input,select,textarea {
 #home .quote-form input:focus,#home .quote-form select:focus,#home .quote-form textarea:focus {
   background: var(--hm-white);
   border-color: var(--hm-decor);
-  box-shadow: 0 0 0 3px rgba(195,205,216,.16)
+  box-shadow: 0 0 0 3px var(--palette-a-c3cdd8-16)
 }
 
 #home .quote-form input::placeholder,#home .quote-form textarea::placeholder {
-  color: #7c8798
+  color: var(--palette-848e98)
 }
 
 .submit-button {
@@ -1511,14 +1734,14 @@ button,input,select,textarea {
 }
 
 #home .success {
-  color: #7fcfa3;
-  font-size: var(--fs-body);
+  color: var(--palette-7fcfa3);
+  font-size: var(--type-body);
   font-weight: 500;
   margin: 0
 }
 
 #home .privacy {
-  font-size: var(--fs-note);
+  font-size: var(--type-caption);
   color: var(--hm-muted);
   margin-top: -6px
 }
@@ -1563,7 +1786,7 @@ button,input,select,textarea {
   padding: 18px 4px;
   cursor: pointer;
   list-style: none;
-  font: 600 var(--fs-card)/1.4 var(--font-display);
+  font: 600 var(--type-subtitle)/1.4 var(--font-display);
   letter-spacing: -.01em;
   transition: color .2s
 }
@@ -1578,7 +1801,7 @@ button,input,select,textarea {
 }
 
 #home .faq-no {
-  font: 500 var(--fs-micro) var(--font-mono);
+  font: 500 var(--type-meta) var(--font-mono);
   letter-spacing: .08em;
   color: var(--hm-decor)
 }
@@ -1595,19 +1818,20 @@ button,input,select,textarea {
 #home .faq-item p {
   max-width: 760px;
   margin: 0 0 22px 70px;
-  font-size: var(--fs-lead);
+  font-size: var(--type-lead);
   line-height: 1.8;
   color: var(--hm-muted)
 }
 
 .footer {
-  background: #080a0d;
-  border-top: 1px solid #1c222b;
+  background: var(--palette-0b0d11);
+  border-top: 1px solid var(--palette-1b222b);
   padding-top: 65px
 }
 
 .footer-main {
   display: grid;
+
   /* 右侧三栏等宽 + 统一 gap → 三个标题的起始位置严格等距 */
   grid-template-columns: 1.3fr repeat(3,minmax(0,1fr));
   gap: 48px;
@@ -1616,9 +1840,9 @@ button,input,select,textarea {
 
 .footer-brand p {
   max-width: 300px;
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   line-height: 1.9;
-  color: #8792a2;
+  color: var(--palette-8b95a5);
   margin: 22px 0
 }
 
@@ -1629,30 +1853,30 @@ button,input,select,textarea {
 }
 
 .footer-col>b {
-  font: var(--fs-note) var(--font-mono);
+  font: var(--type-caption) var(--font-mono);
   letter-spacing: .14em;
   color: var(--color-decor);
   margin-bottom: 8px
 }
 
 .footer-col a,.footer-col span {
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   color: var(--color-muted)
 }
 
 .footer-col span {
-  font-size: var(--fs-note);
-  color: #7c8798
+  font-size: var(--type-caption);
+  color: var(--palette-848e98)
 }
 
 .footer-bottom {
-  border-top: 1px solid #1c222b;
+  border-top: 1px solid var(--palette-1b222b);
   min-height: 65px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #798493;
-  font: var(--fs-micro) var(--font-mono);
+  color: var(--palette-848e98);
+  font: var(--type-meta) var(--font-mono);
   letter-spacing: .08em
 }
 
@@ -1673,7 +1897,7 @@ button,input,select,textarea {
     gap: 20px
   }
   .hero h1 {
-    font-size: var(--fs-section)}
+    font-size: var(--type-hero)}
   .about-layout,.process-layout,#home .contact-layout {
     gap: 36px
   }
@@ -1754,7 +1978,7 @@ button,input,select,textarea {
     height: 68px
   }
   .brand-mark {
-    font-size: var(--fs-sub)}
+    font-size: var(--type-subtitle-sm)}
   .header-cta {
     display: none
   }
@@ -1772,7 +1996,7 @@ button,input,select,textarea {
     left: 0;
     right: 0;
     padding: 15px 20px 20px;
-    background: #12161d;
+    background: var(--palette-17191c);
     border-bottom: 1px solid var(--hm-line);
     flex-direction: column;
     align-items: stretch;
@@ -1786,7 +2010,7 @@ button,input,select,textarea {
     border-bottom: 1px solid var(--hm-line)
   }
   .nav a.is-active {
-    background: rgba(255,255,255,.045);
+    background: var(--palette-a-ffffff-03);
     box-shadow: inset 3px 0 0 var(--color-decor)
   }
   .nav .mobile-quote {
@@ -1804,13 +2028,13 @@ button,input,select,textarea {
     background-position: 60% center
   }
   .hero-video {
-    opacity: .6
+    filter: brightness(.6)
   }
   .hero-headline {
     display: block
   }
   .hero h1 {
-    font-size: var(--fs-section)}
+    font-size: var(--type-hero)}
   .hero-cta {
     margin: 24px 0 0
   }
@@ -1829,17 +2053,18 @@ button,input,select,textarea {
   .image-frame {
     min-height: 300px
   }
+
   /* 小屏不做视差：图片回到与框子等高的原构图 */
   .image-parallax {
     inset: 0;
     transform: none!important
   }
   #home .about-text h2,#home .section h2,#home .contact h2 {
-    font-size: var(--fs-section)}
+    font-size: var(--type-section-title)}
   .about-text .lead {
-    font-size: var(--fs-card)}
+    font-size: var(--type-subtitle)}
   .about-text>p:not(.eyebrow):not(.lead) {
-    font-size: var(--fs-lead)}
+    font-size: var(--type-lead)}
   .capabilities {
     grid-template-columns: 1fr;
     gap: 0;
@@ -1871,14 +2096,14 @@ button,input,select,textarea {
     padding-left: 0
   }
   #home .trust-item b {
-    font-size: var(--fs-sub)}
+    font-size: var(--type-subtitle-sm)}
   #home .section-heading {
     display: block;
     padding: 0 0 28px
   }
   #home .heading-note {
     margin: 14px 0 0;
-    font-size: var(--fs-lead)}
+    font-size: var(--type-lead)}
   #home .product-grid {
     grid-template-columns: 1fr;
     gap: 28px
@@ -1899,7 +2124,7 @@ button,input,select,textarea {
     padding: 16px 18px 18px
   }
   #home .product-info h3 {
-    font-size: var(--fs-card)}
+    font-size: var(--type-subtitle)}
   #home .section-end {
     flex-direction: column;
     align-items: flex-start;
@@ -1966,7 +2191,7 @@ button,input,select,textarea {
   #home .faq-item summary {
     grid-template-columns: 36px 1fr 20px;
     gap: 12px;
-    font-size: var(--fs-lead)}
+    font-size: var(--type-lead)}
   #home .faq-item p {
     margin-left: 48px
   }
@@ -1986,18 +2211,22 @@ button,input,select,textarea {
     flex-direction: column;
     gap: 15px;
     padding: 20px 0;
-    font-size: var(--fs-micro)}
+    font-size: var(--type-meta)}
   .footer-bottom div {
     gap: 18px
   }
 }
 
+
+
 /* ===== 去杂志化覆盖层（仅首页）：分割横线 → 卡片块面，序号/箭头退场 ===== */
 #home {
-  --hm-card: #1b222b;
-  --hm-card-hover: #222c37;
+  --hm-card: var(--palette-1b222b);
+  --hm-card-hover: var(--palette-2a3036);
   --hm-card-radius: 12px
 }
+
+
 
 /* eyebrow 短线 → 圆点 */
 #home .eyebrow>span:first-child {
@@ -2008,17 +2237,24 @@ button,input,select,textarea {
   flex-shrink: 0
 }
 
-/* 轮播长短横条 → 等大圆点 */
+
+
+/* 轮播指示：方形短条，间距略拉开；当前页对应的按钮更长 */
+#home .hero-dots {
+  gap: 14px
+}
 #home .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255,255,255,.3)
+  width: 18px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--palette-a-ffffff-28)
 }
 #home .dot.active {
-  width: 6px;
+  width: 32px;
   background: var(--hm-decor)
 }
+
+
 
 /* 区块与外壳的硬分割线归零，靠背景色差分段 */
 #home .section,
@@ -2040,12 +2276,16 @@ button,input,select,textarea {
   border: 0
 }
 
+
+
 /* 首页内共享组件的箭头退场（其它页面不受影响） */
 #home .header-cta svg,
 #home .footer-brand>a:last-child svg,
 #home .mobile-quote svg {
   display: none
 }
+
+
 
 /* 文字链接去下划线，靠颜色与 hover 区分 */
 #home .gold-link {
@@ -2055,6 +2295,8 @@ button,input,select,textarea {
 #home .gold-link:hover {
   color: var(--hm-ink)
 }
+
+
 
 /* 信任条：竖线分栏 → 独立卡片 */
 #home .trust {
@@ -2070,6 +2312,8 @@ button,input,select,textarea {
   background: var(--hm-card);
   border-radius: var(--hm-card-radius)
 }
+
+
 
 /* 能力矩阵：竖线表格 → 四张卡片 */
 #home .capabilities {
@@ -2089,6 +2333,8 @@ button,input,select,textarea {
 #home .capabilities>div:hover {
   background: var(--hm-card-hover)
 }
+
+
 
 /* 产品：分隔横线 → 完整卡片 */
 #home .product-grid {
@@ -2122,6 +2368,8 @@ button,input,select,textarea {
   border-radius: var(--hm-card-radius)
 }
 
+
+
 /* 流程：横线列表 → 卡片步骤（序号与箭头已从 HTML 移除） */
 #home .process-list {
   border: 0;
@@ -2138,6 +2386,8 @@ button,input,select,textarea {
 #home .process-step:hover {
   background: var(--hm-card-hover)
 }
+
+
 
 /* 案例：分隔横线 → 卡片 */
 #home .work-grid {
@@ -2164,6 +2414,8 @@ button,input,select,textarea {
   margin-top: 12px
 }
 
+
+
 /* 材质实验室：饰面竖线表格 → 独立卡片 */
 #home .finish-options {
   border: 0;
@@ -2182,9 +2434,11 @@ button,input,select,textarea {
   background: var(--hm-card-hover)
 }
 #home .finish-code {
-  font-size: var(--fs-card);
+  font-size: var(--type-subtitle);
   letter-spacing: .12em
 }
+
+
 
 /* FAQ：横线列表 → 卡片（序号已移除） */
 #home .faq-list {
@@ -2207,6 +2461,8 @@ button,input,select,textarea {
   margin-left: 0
 }
 
+
+
 /* 联系区：顶部横线归零 */
 #home .contact-points,
 #home .quote-form {
@@ -2216,26 +2472,29 @@ button,input,select,textarea {
   padding-top: 0
 }
 
+
+
 /* ===== v2 精修层（仅首页）：直角硬朗 + 石墨钛银 + 模块形态差异化 ===== */
 #home {
-  --hm-surface: #0e1013;
-  --hm-white: #15191f;
-  --hm-sand: #12161b;
-  --hm-ink: #eceef0;
-  --hm-muted: #9ba3ab;
-  --hm-decor: #79818a;
-  --hm-line: rgba(255,255,255,.09);
-  --hm-gold: #d7dce1;
-  --hm-accent: #d7dce1;
-  --color-gold: #d7dce1;
-  --color-accent: #d7dce1;
-  --color-decor: #79818a;
+  --hm-surface: var(--palette-101113);
+  --hm-white: var(--palette-17191c);
+  --hm-sand: var(--palette-17191c);
+  --hm-ink: var(--palette-f4f6f8);
+  --hm-muted: var(--palette-aaa69e);
+  --hm-decor: var(--palette-848e98);
+  --hm-line: var(--palette-a-ffffff-09);
+  --hm-gold: var(--palette-d7dce1);
+  --hm-accent: var(--palette-d7dce1);
+  --color-gold: var(--palette-d7dce1);
+  --color-decor: var(--palette-848e98);
   --hm-radius: 0;
-  --hm-card: #191e24;
-  --hm-card-hover: #212831;
+  --hm-card: var(--palette-1b222b);
+  --hm-card-hover: var(--palette-242629);
   --hm-card-radius: 0;
-  --hm-panel: linear-gradient(150deg,#1e242b,#151a20)
+  --hm-panel: linear-gradient(150deg,var(--palette-1b222b),var(--palette-17191c))
 }
+
+
 
 /* 直角化：矩形块全部去圆角；圆形装饰点/实物色板/币面保留圆形 */
 #home .gold-button,
@@ -2255,48 +2514,57 @@ button,input,select,textarea {
 #home .section-end,
 #home .process-step,
 #home .faq-item,
-#home .finish-option,
-#home .dot {
+#home .finish-option {
   border-radius: 0
 }
+
+
 
 /* header CTA：去浅蓝硬编码，改中性钛银描边 */
 #home .header-cta {
   color: var(--hm-ink);
-  border-color: rgba(215,220,225,.42)
+  border-color: var(--palette-a-d7dce1-42)
 }
+
+
 
 /* 主按钮：实心钛银直角，hover 提亮（不反白、不位移） */
 #home .gold-button {
   background: var(--hm-accent);
   border-color: var(--hm-accent);
-  color: #0e1013
+  color: var(--palette-101113)
 }
 #home .gold-button:hover {
-  background: #eef1f4;
-  border-color: #eef1f4;
+  background: var(--palette-f4f6f8);
+  border-color: var(--palette-f4f6f8);
   transform: none;
-  box-shadow: 0 6px 18px rgba(0,0,0,.3)
+  box-shadow: 0 6px 18px var(--palette-a-000000-28)
 }
+
+
 
 /* 视频遮罩：去蓝，改中性石墨 */
 #home .hero-video-overlay {
-  background: linear-gradient(90deg,rgba(9,10,12,.86) 0%,rgba(9,10,12,.5) 44%,rgba(9,10,12,.1) 100%),linear-gradient(0deg,rgba(9,10,12,.56),transparent 34%)
+  background: linear-gradient(90deg,var(--palette-a-090a0c-86) 0%,var(--palette-a-090a0c-50) 44%,var(--palette-a-090a0c-10) 100%),linear-gradient(0deg,var(--palette-a-090a0c-56),transparent 34%)
 }
 #home .gold-link {
-  border-bottom-color: rgba(215,220,225,.32)
+  border-bottom-color: var(--palette-a-d7dce1-32)
 }
+
+
 
 /* 图片框与标签：中性底色、直角标签 */
 #home .image-frame {
-  background-color: #12161b
+  background-color: var(--palette-17191c)
 }
 #home .image-caption,
 #home .process-caption,
 #home .photo-cta,
 #home .work-photo>b {
-  background: rgba(10,12,15,.85)
+  background: var(--palette-a-0a0c0f-85)
 }
+
+
 
 /* 1. 信任条 → 开放数据排版（无块，顶部短色标 + 大数字） */
 #home .trust {
@@ -2317,7 +2585,7 @@ button,input,select,textarea {
   margin-bottom: 16px
 }
 #home .trust-item b {
-  font-size: var(--fs-section);
+  font-size: var(--type-stat);
   color: var(--hm-ink);
   letter-spacing: -.04em
 }
@@ -2325,30 +2593,34 @@ button,input,select,textarea {
   color: var(--hm-decor)
 }
 
+
+
 /* 2. 能力 → 实心渐变面板 + 左侧竖条（全页唯一保留的实心块组） */
 #home .capabilities>div,
 #home .capabilities>div:not(:first-child),
 #home .capabilities>div:last-child {
   background: var(--hm-panel);
-  border: 1px solid rgba(255,255,255,.05);
+  border: 1px solid var(--palette-a-ffffff-06);
   border-left: 2px solid var(--hm-accent);
   padding: 28px 24px
 }
 #home .capabilities>div:hover {
-  background: #20262e;
+  background: var(--palette-242629);
   border-left-color: var(--hm-ink)
 }
+
+
 
 /* 3. 产品 → 细边框图卡 + 透明信息条 */
 #home .product-card,
 #home .product-card:first-child,
 #home .product-card:not(:first-child) {
   background: transparent;
-  border: 1px solid rgba(255,255,255,.08)
+  border: 1px solid var(--palette-a-ffffff-09)
 }
 #home .product-card:hover {
   background: transparent;
-  border-color: rgba(255,255,255,.22)
+  border-color: var(--palette-a-ffffff-22)
 }
 #home .product-info,
 #home .product-card:not(:first-child) .product-info {
@@ -2356,11 +2628,13 @@ button,input,select,textarea {
   padding: 18px 20px 20px
 }
 
+
+
 /* 4. 流程 → 开放排版 + 左侧竖条（无块） */
 #home .process-step {
   background: transparent;
   border: 0;
-  border-left: 2px solid rgba(255,255,255,.12);
+  border-left: 2px solid var(--palette-a-ffffff-12);
   padding: 16px 0 16px 22px
 }
 #home .process-step:hover {
@@ -2368,10 +2642,12 @@ button,input,select,textarea {
   border-left-color: var(--hm-accent)
 }
 #home .process-step h3 {
-  font-size: var(--fs-card)}
+  font-size: var(--type-subtitle)}
 #home .step-outcome {
   color: var(--hm-accent)
 }
+
+
 
 /* 5. 案例 → 图片主导 + 左侧竖条标签条（区别于产品的边框卡） */
 #home .work-card,
@@ -2384,36 +2660,42 @@ button,input,select,textarea {
 }
 #home .work-caption,
 #home .work-card:not(:first-child) .work-caption {
-  border-left: 2px solid rgba(255,255,255,.14);
+  border-left: 2px solid var(--palette-a-ffffff-14);
   padding: 16px 20px
 }
 #home .work-card:hover .work-caption {
   border-left-color: var(--hm-accent)
 }
 
+
+
 /* 6. FAQ → 描边手风琴（区别于实心块） */
 #home .faq-item {
   background: transparent;
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid var(--palette-a-ffffff-09);
   padding: 0 20px
 }
 #home .faq-item[open] {
-  background: rgba(255,255,255,.03);
-  border-color: rgba(255,255,255,.2)
+  background: var(--palette-a-ffffff-03);
+  border-color: var(--palette-a-ffffff-22)
 }
+
+
 
 /* 7. 饰面选项 → 描边按钮 */
 #home .finish-option,
 #home .finish-option:first-child,
 #home .finish-option:last-child {
   background: transparent;
-  border: 1px solid rgba(255,255,255,.09)
+  border: 1px solid var(--palette-a-ffffff-09)
 }
 #home .finish-option:hover,
 #home .finish-option.is-active {
-  background: rgba(255,255,255,.04);
+  background: var(--palette-a-ffffff-03);
   border-color: var(--hm-accent)
 }
+
+
 
 /* 8. section-end → 细左侧竖条（无块） */
 #home .section-end {
@@ -2423,16 +2705,20 @@ button,input,select,textarea {
   margin-top: 28px
 }
 
+
+
 /* 9. 材质舞台与表单：中性化蓝底 */
 #home .material-stage {
-  background: #0b0d10
+  background: var(--palette-0b0d11)
 }
 #home .quote-form input,
 #home .quote-form select,
 #home .quote-form textarea {
-  background: #0d0f12;
-  border-color: #2a2f35
+  background: var(--palette-0b0d11);
+  border-color: var(--palette-2a3036)
 }
+
+
 
 /* ===== 滚动内容条（首页）===== */
 #home .ticker {
@@ -2447,10 +2733,11 @@ button,input,select,textarea {
   display: flex;
   width: max-content;
   animation: hmMarquee 138s linear infinite;
-  font: 600 var(--fs-note) var(--font-mono);
+  font: 600 var(--type-caption) var(--font-mono);
   letter-spacing: .16em;
   color: var(--hm-muted)
 }
+
 /* 每一「份」内容：内部间距由 gap 统一给出，段尾用同宽 padding-right 收口，
    这样「尾接头部」的间隔和段内完全一致，循环处不会出现节奏断裂。 */
 #home .ticker-run {
@@ -2473,6 +2760,8 @@ button,input,select,textarea {
   to { transform:translateX(-50%) }
 }
 
+
+
 /* ===== 流程区层叠视差：sticky 舞台（图片铺底 + 文字纵排），下方模块滚上来盖住 ===== */
 #home .process {
   position: sticky;
@@ -2494,6 +2783,7 @@ button,input,select,textarea {
 #home .process-backdrop {
   position: absolute;
   inset: -6% 0;
+
   /* 上下各预留 6% 高度：入场时背景要「钉在视口」、只以约 0.28× 页速上移，
      舞台每上移 1px 背景就相对滞后 0.72px，这段滞后量由预留高度吸收，顶/底边永远不露底色。 */
   background-image: var(--process-bg,url('/images/process-manufacturing.jpg'));
@@ -2507,7 +2797,7 @@ button,input,select,textarea {
 #home .process-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(100deg,rgba(11,15,19,.95) 0%,rgba(11,15,19,.86) 46%,rgba(11,15,19,.62) 100%);
+  background: linear-gradient(100deg,var(--palette-a-0b0f13-95) 0%,var(--palette-a-0b0f13-86) 46%,var(--palette-a-0b0f13-62) 100%);
   z-index: -1
 }
 #home .process-foreground {
@@ -2518,6 +2808,7 @@ button,input,select,textarea {
   opacity: 0;
   transform: translateY(100px);
   will-change: opacity,transform;
+
   /* 顶部留出固定导航(82px)的高度：本区块是吸顶满屏舞台，内容从 top:0 起排，
      原 6vh 在 800~1080 视口下只有 48~65px，眉标会被导航栏永久压住。 */
   padding: clamp(104px,11vh,128px) 0 clamp(24px,4vh,40px)
@@ -2532,6 +2823,7 @@ button,input,select,textarea {
   gap: clamp(6px,1.2vh,12px);
   max-width: 860px
 }
+
 /* 去竖线：靠字号层级与留白区分步骤，不用任何"线"元素 */
 #home .process-foreground .process-step {
   display: block;
@@ -2543,25 +2835,27 @@ button,input,select,textarea {
 #home .process-foreground .process-step h3 {
   margin: 0 0 3px;
   color: var(--hm-accent);
-  font-size: var(--fs-lead)}
+  font-size: var(--type-lead)}
 #home .process-foreground .process-step p {
   color: var(--hm-muted);
-  font-size: var(--fs-note);
+  font-size: var(--type-caption);
   line-height: 1.5
 }
 #home .process-foreground .step-outcome {
   color: var(--hm-muted);
-  font-size: var(--fs-micro)}
+  font-size: var(--type-meta)}
 #home .process-foreground .process-caption {
   margin-top: clamp(14px,2.4vh,22px);
   display: inline-block;
-  background: rgba(11,15,19,.72);
+  background: var(--palette-a-0b0f13-72);
   color: var(--hm-muted)
 }
 #home .process-foreground .section-heading,
 #home .process-foreground .process-caption {
   will-change: opacity,transform
 }
+
+
 
 /* 下方模块层叠盖住流程舞台：深色半透明，滚动时透出底图形成纵深 */
 #home .work,
@@ -2572,9 +2866,11 @@ button,input,select,textarea {
   z-index: 2
 }
 #home .work {
-  background: linear-gradient(180deg,rgba(13,17,21,.86) 0,rgba(13,17,21,.99) 90px,rgba(13,17,21,1) 100%);
-  box-shadow: 0 -24px 48px rgba(0,0,0,.45)
+  background: linear-gradient(180deg,var(--palette-a-0d1115-86) 0,var(--palette-a-0d1115-99) 90px,var(--palette-a-0d1115-99) 100%);
+  box-shadow: 0 -24px 48px var(--palette-a-000000-45)
 }
+
+
 
 /* sticky 流程区 z-index:1，会一直钉在视口顶部。
    它之后的所有区块必须建立更高的层叠上下文，否则会被整片盖住。 */
@@ -2602,6 +2898,7 @@ button,input,select,textarea {
     opacity: 1!important;
     transform: none!important
   }
+
   /* 小屏不做视差：取消入场位移预留，背景回到与舞台等高的原构图 */
   #home .process-backdrop {
     inset: 0
@@ -2653,6 +2950,8 @@ button,input,select,textarea {
   }
 }
 
+
+
 /* Inline SVG icons retain the same thin-stroke treatment as the original Lucide icons. */
 svg {
   width: 16px;
@@ -2682,11 +2981,13 @@ svg {
   white-space: nowrap
 }
 
+
+
 /* ==========================================================================
    视觉统一层（仅首页）：取消「色块分区」，改为单一连续画布
    --------------------------------------------------------------------------
-   原实现：products #15191f / atelier #12161b / process·contact #0e1013 /
-           work #0d1115 / footer #080a0d，五档近似暗色逐块铺底。相邻只差
+   原实现：products var(--palette-17191c) / atelier var(--palette-17191c) / process·contact var(--palette-101113) /
+           work var(--palette-101113) / footer var(--palette-0b0d11)，五档近似暗色逐块铺底。相邻只差
            3~12 个 RGB 点，且 border-top 全被后续规则抹成 0，于是"区块区分"
            只剩色阶硬切这一种手段，每条接缝都成了一道横向色带。
 
@@ -2695,20 +2996,25 @@ svg {
          删掉本段即可回到原状态。
    ========================================================================== */
 
+
+
 /* 1) 画布：贯穿全页的纵向光 + 顶部极淡径向高光 */
 #home {
-  --hm-canvas: #0b0e12;
-  --hm-raise: #14181e;
-  --hm-white: #14181e;
-  --hm-card: #14181e;
-  --hm-card-hover: #1a2027;
+  --hm-canvas: var(--palette-0b0d11);
+  --hm-raise: var(--palette-17191c);
+  --hm-white: var(--palette-17191c);
+  --hm-card: var(--palette-17191c);
+  --hm-card-hover: var(--palette-1b222b);
+
   /* 页面只有这一个底色变量。纵向光全部用半透明叠色，
      所以改 --hm-canvas 一处，整页底色就跟着变。 */
   background-color: var(--hm-canvas);
   background-image:
-    radial-gradient(120% 48% at 50% -6%,rgba(146,166,186,.075) 0,rgba(146,166,186,0) 62%),
-    linear-gradient(180deg,rgba(255,255,255,.022) 0,rgba(255,255,255,0) 42%,rgba(0,0,0,.16) 100%)
+    radial-gradient(120% 48% at 50% -6%,var(--palette-a-92a6ba-08) 0,var(--palette-a-92a6ba-00) 62%),
+    linear-gradient(180deg,var(--palette-a-ffffff-03) 0,var(--palette-a-ffffff-00) 42%,var(--palette-a-000000-16) 100%)
 }
+
+
 
 /* 2) 除叙事舞台外，所有区块都不自带底色，直接露出同一块画布 */
 #home .about,
@@ -2722,37 +3028,58 @@ svg {
   border-color: transparent
 }
 
+
+
+/* 滚动条：紧贴 hero（margin-top 0），上下各保留一条分隔线，
+   与 hero 和产品板块区分。放在通用 transparent 覆盖之后，同特异性后写生效。 */
+#home .ticker {
+  margin-top: 0;
+  border-top: 1px solid var(--hm-line);
+  border-bottom: 1px solid var(--hm-line)
+}
+
+
+
 /* 3) 流程区：底色透明，只靠全幅照片 + 遮罩成立。
       照片层顶部 112px 淡入，和关于区的接缝变成渐变而不是硬切。 */
 #home .process {
   background: transparent;
   border-top: 0
 }
+
 /* 直接对舞台整体做遮罩：顶部 112px 从全透明淡入到不透明。
    遮罩让底下的画布透上来，因此与关于区底部是同一个颜色，没有台阶。 */
 #home .process-stage {
-  -webkit-mask-image: linear-gradient(180deg,transparent 0,#000 112px);
-  mask-image: linear-gradient(180deg,transparent 0,#000 112px)
+  -webkit-mask-image: linear-gradient(180deg,transparent 0,var(--palette-0000nan) 112px);
+  mask-image: linear-gradient(180deg,transparent 0,var(--palette-0000nan) 112px)
 }
+
+
 
 /* 4) 案例区是舞台的最后一层幕布：顶部渐变到画布色，之后所有区块都透明。 */
 #home .work {
   border-color: transparent
 }
 
+
+
 /* 5) work 是舞台的第一层幕布。原来从 86% 不透明度直接起跳：既留了一道硬边，
       又让 14% 底图透上来，正好横切在流程区标题上。改成 0 起、112px 到全不透明，
       内容在渐变里自然消隐。 */
 #home .work {
-  background: linear-gradient(180deg,rgba(11,14,18,0) 0,rgba(11,14,18,.62) 56px,var(--hm-canvas) 112px);
+  background: linear-gradient(180deg,var(--palette-a-0b0e12-00) 0,var(--palette-a-0b0e12-62) 56px,var(--hm-canvas) 112px);
   box-shadow: none
 }
+
+
 
 /* 6) 页脚：不自带底色，只留一道发丝线作为语义边界（不是色块） */
 #home .footer {
   background: transparent;
-  border-top: 1px solid rgba(255,255,255,.06)
+  border-top: 1px solid var(--palette-a-ffffff-06)
 }
+
+
 
 /* 7) 用留白代替色块分隔；顶部 112px 同时是 work 渐变完全落定的位置 */
 #home .about,
@@ -2765,14 +3092,20 @@ svg {
   padding-bottom: 112px
 }
 
+
+
 /* 案例区标题多下移 30px：112px 处渐变才完全落定，
    再让出 30px，标题不会压在上一段流程文字上。 */
 #home .work {
   padding-top: 142px
 }
 
+
+
 /* 关于区不自带底色：它的底部与流程区顶部必须露出同一块画布。
    任何一侧单独压暗，都会在接缝处形成像素台阶。 */
+
+
 
 /* 8) 页脚必须参与层叠：吸顶舞台是 z-index:1 的定位元素，页脚原本是 static，
       会被舞台直接盖住（滚到底部能看到流程区的照片和标注透出来）。 */
@@ -2780,6 +3113,8 @@ svg {
   position: relative;
   z-index: 2
 }
+
+
 
 /* ==========================================================================
    右下角浮动按钮（全站通用，由 SiteChrome 渲染）
@@ -2805,29 +3140,30 @@ svg {
   width: 46px;
   height: 46px;
   padding: 0;
-  border: 1px solid rgba(255,255,255,.14);
+  border: 1px solid var(--palette-a-ffffff-14);
   border-radius: 0;
-  background: rgba(18,22,28,.86);
-  color: #d7dce1;
+  background: var(--palette-a-12161c-86);
+  color: var(--palette-d7dce1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 6px 18px rgba(0,0,0,.32);
+  box-shadow: 0 6px 18px var(--palette-a-000000-32);
   transition: background .25s ease,border-color .25s ease,color .25s ease,
              opacity .3s ease,transform .3s ease,visibility .3s
 }
 .fab:hover {
-  background: rgba(28,34,42,.96);
-  border-color: rgba(255,255,255,.3);
-  color: #fff
+  background: var(--palette-a-1c222a-96);
+  border-color: var(--palette-a-ffffff-28);
+  color: var(--palette-ffffnan)
 }
 .fab:focus-visible {
-  outline: 2px solid #d7dce1;
+  outline: 2px solid var(--palette-d7dce1);
   outline-offset: 2px
 }
 .fab svg {
   width: 18px;
   height: 18px
 }
+
 /* 品牌标记用实心，和全站的细线图标区分开——联系方式需要一眼可辨 */
 .fab-wa svg {
   width: 20px;
@@ -2836,9 +3172,10 @@ svg {
   stroke: none
 }
 .fab-wa:hover {
-  color: #25d366;
-  border-color: rgba(37,211,102,.45)
+  color: var(--palette-25d366);
+  border-color: var(--palette-a-25d366-45)
 }
+
 /* 隐藏时保留布局占位，另一个按钮不会被顶动。
    默认都是隐藏态，由脚本统一加 is-shown——避免首帧先闪出来再消失。
    WhatsApp 在栈顶（向上收），回到顶部在栈底（向下收）。 */
@@ -2869,6 +3206,8 @@ svg {
   }
 }
 
+
+
 /* ==========================================================================
    产品模块重构（仅首页）：一大三小 → 四宫格 + 统一图像色调
    --------------------------------------------------------------------------
@@ -2883,6 +3222,8 @@ svg {
   align-items: stretch
 }
 
+
+
 /* 四张卡结构完全一致：不再有 first-child 跨行、也不再是「图左文右」的两栏 */
 #home .product-card,
 #home .product-card:first-child,
@@ -2892,7 +3233,7 @@ svg {
   grid-row: auto;
   min-height: 0;
   background: transparent;
-  border: 1px solid rgba(255,255,255,.08);
+  border: 1px solid var(--palette-a-ffffff-09);
   overflow: hidden
 }
 
@@ -2903,8 +3244,10 @@ svg {
   height: auto;
   min-height: 0;
   aspect-ratio: 4 / 5;
-  background-color: #101418
+  background-color: var(--palette-101113)
 }
+
+
 
 /* 图像常亮：不做任何去色/压暗，色彩原样呈现。
    交互改为「悬停时图片轻微推近 + 压暗叠层退掉 + 边框提亮」，反馈靠动效而不是变色。 */
@@ -2915,23 +3258,26 @@ svg {
 #home .product-card:hover .photo-media {
   transform: scale(1.06)
 }
+
 /* 底部只留极淡压暗，保证 VIEW DETAILS 标签可读；悬停时叠层再退，画面更透 */
 #home .product-photo:after {
-  background: linear-gradient(180deg,rgba(11,14,18,0) 58%,rgba(11,14,18,.30) 100%);
+  background: linear-gradient(180deg,var(--palette-a-0b0e12-00) 58%,var(--palette-a-0b0e12-30) 100%);
   transition: opacity .45s ease
 }
 #home .product-card:hover .product-photo:after {
   opacity: .35
 }
+
 /* 悬停时编号转亮，给文字区一个同步的反馈点 */
 #home .product-card:hover .product-no {
   color: var(--hm-accent)
 }
+
 /* 边框提亮。注意：上面的卡片规则带了 :not(:first-child)，特异性 (1,2,0)，
    和 `#home .product-card:hover` 打平，靠后写的会赢——所以这里必须写成 (1,3,0) 才能生效。 */
 #home .product-card:hover,
 #home .product-card:not(:first-child):hover {
-  border-color: rgba(255,255,255,.28)
+  border-color: var(--palette-a-ffffff-28)
 }
 
 #home .product-info,
@@ -2952,34 +3298,37 @@ svg {
 }
 #home .product-no {
   flex: none;
-  font: 500 var(--fs-micro)/1 var(--font-mono);
+  font: 500 var(--type-meta)/1 var(--font-mono);
   letter-spacing: .08em;
   color: var(--hm-decor)
 }
 #home .product-info h3,
 #home .product-card:first-child .product-info h3 {
   margin: 0;
-  font: 500 var(--fs-card)/1.25 var(--font-display);
+  font: 500 var(--type-subtitle)/1.25 var(--font-display);
   letter-spacing: -.02em;
   color: var(--hm-ink)
 }
 #home .product-info p {
   margin: 0;
-  font-size: var(--fs-note);
+  font-size: var(--type-caption);
   line-height: 1.6;
   color: var(--hm-muted)
 }
 
+
+
 /* 规格区沉到底部：细线之上是工艺，之下是商务信息 */
+
 /* 规格区用 auto 上边距沉到卡片底部：描述长短不一时四张卡仍然对齐 */
 #home .product-meta {
   margin-top: auto;
   padding-top: 11px;
-  border-top: 1px solid rgba(255,255,255,.07)
+  border-top: 1px solid var(--palette-a-ffffff-09)
 }
 #home .product-detail {
   display: block;
-  font: 500 var(--fs-micro)/1.5 var(--font-mono);
+  font: 500 var(--type-meta)/1.5 var(--font-mono);
   letter-spacing: .04em;
   color: var(--hm-decor)
 }
@@ -2988,10 +3337,12 @@ svg {
   margin: 5px 0 0;
   padding: 0;
   border: 0;
-  font: 500 var(--fs-micro)/1.5 var(--font-mono);
+  font: 500 var(--type-meta)/1.5 var(--font-mono);
   letter-spacing: .04em;
   color: var(--hm-muted)
 }
+
+
 
 /* 980 以下退两列（同时盖掉前面那条 1fr 的旧规则），640 以下单列 */
 @media(max-width:980px) {
@@ -3007,6 +3358,8 @@ svg {
   }
 }
 
+
+
 /* ==========================================================================
    滚动条：系统默认 → 石墨细轨 + 钛银滑块
    --------------------------------------------------------------------------
@@ -3014,11 +3367,13 @@ svg {
    · 细——可见滑块只有 4px，靠 transparent 边框 + background-clip 收窄，
      命中区仍保留完整 12px，好点按；
    · 圆——滑块做全圆头（border-radius 999px），4px 窄条 → 椭圆长条/胶囊；
-   · 静——静止时是石墨灰 #5a636d（对深色底 ≈3:1），不抢视线；
-     悬停升到 --color-decor 银灰 #8b949e，拖动时到 --hm-accent #d7dce1；
+   · 静——静止时是石墨灰 var(--palette-5a636d)（对深色底 ≈3:1），不抢视线；
+     悬停升到 --color-decor 银灰 var(--palette-8b95a5)，拖动时到 --hm-accent var(--palette-d7dce1)；
    · 净——去掉滚动条两端箭头与转角，轨道只留一道 2.5% 白，像凹槽不像控件。
    实现分两路：WebKit 走伪元素（Chrome / Edge / Safari），Firefox 走标准属性。
    ========================================================================== */
+
+
 
 /* 让浏览器按深色渲染原生控件（滚动条基准、下拉弹层）。
    Chromium 121+ 一旦看到 scrollbar-width / scrollbar-color 就会忽略
@@ -3030,7 +3385,7 @@ svg {
 @supports (-moz-appearance:none) {
   html {
     scrollbar-width: thin;
-    scrollbar-color: #5a636d transparent
+    scrollbar-color: var(--palette-5a636d) transparent
   }
 }
 
@@ -3039,27 +3394,33 @@ svg {
   height: 12px
 }
 
+
+
 /* 轨道：近乎透明，只在深色底上留一道极淡的凹槽；同样做圆头，和滑块同形 */
 ::-webkit-scrollbar-track {
-  background: rgba(255,255,255,.025);
+  background: var(--palette-a-ffffff-03);
   border-radius: 999px
 }
 
+
+
 /* 滑块：12 - 4×2 = 4px 可见宽度，石墨色；全圆头 → 椭圆长条 */
 ::-webkit-scrollbar-thumb {
-  background-color: #5a636d;
+  background-color: var(--palette-5a636d);
   background-clip: content-box;
   border: 4px solid transparent;
   border-radius: 999px
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #8b949e
+  background-color: var(--palette-8b95a5)
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: #d7dce1
+  background-color: var(--palette-d7dce1)
 }
+
+
 
 /* 箭头按钮与转角归零（Windows 传统滚动条会画出来） */
 ::-webkit-scrollbar-button {
@@ -3072,34 +3433,43 @@ svg {
   background: transparent
 }
 
+
+
 /* ==========================================================================
    页脚：产品链接双列 + 法务长文案
    ========================================================================== */
 
+
+
 /* 页脚品牌区是 headings，按 +3px / +2px 放大；与顶部导航互不影响 */
 .footer .brand-mark {
-  font-size: var(--fs-section);
+  font-size: var(--type-brand);
   color: var(--color-text)
 }
 
 .footer .brand-word {
-  font-size: var(--fs-card);
+  font-size: var(--type-brand-sub);
   letter-spacing: .16em;
+
   /* SIARETE 必须显式给色：它默认继承 footer 的暗色，
      只靠 a:hover 改色时不会亮，视觉上像 hover 失效。 */
   color: var(--color-text)
 }
 
 .footer .brand-word small {
-  font-size: var(--fs-micro);
+  font-size: var(--type-meta);
   color: var(--color-muted)
 }
+
+
 
 /* CONTACT 栏内容右对齐：整组视觉重心才落在版心右缘，不会左侧重、右侧空 */
 .footer-main>.footer-col:last-child {
   align-items: flex-end;
   text-align: right
 }
+
+
 
 /* 品牌默认提亮到 .75、hover 到 1；三段各有显式亮色，hover 时整体一起提亮。 */
 .footer .brand {
@@ -3109,40 +3479,44 @@ svg {
   opacity: 1
 }
 
+
+
 /* 询盘弹窗：仅骨架，表单组件稍后接入 */
 .quote-dialog {
   width: min(560px,calc(100% - 40px));
-  border: 1px solid rgba(255,255,255,.14);
-  background: #12161d;
+  border: 1px solid var(--palette-a-ffffff-14);
+  background: var(--palette-17191c);
   color: var(--color-text);
   padding: 0
 }
 .quote-dialog::backdrop {
-  background: rgba(6,8,11,.72)
+  background: var(--palette-a-06080b-72)
 }
 .quote-dialog-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 20px 24px;
-  border-bottom: 1px solid rgba(255,255,255,.1)
+  border-bottom: 1px solid var(--palette-a-ffffff-09)
 }
 .quote-dialog-head h2 {
   margin: 0;
-  font: 600 var(--fs-card) var(--font-display)}
+  font: 600 var(--type-subtitle) var(--font-display)}
 .quote-dialog-close {
   background: none;
   border: 0;
   color: var(--color-muted);
-  font-size: var(--fs-sub);
+  font-size: var(--type-subtitle-sm);
   line-height: 1;
   cursor: pointer
 }
 .quote-dialog-body {
   padding: 28px 24px;
-  font-size: var(--fs-body);
+  font-size: var(--type-body);
   color: var(--color-muted)
 }
+
+
 
 /* 八个类别按两列排，标题独占一行；列宽均分，名字长的也不挤 */
 .footer-col-products .footer-products {
@@ -3151,13 +3525,15 @@ svg {
   gap: 14px 16px
 }
 
+
+
 /* 分隔线与法务文案撑满版心，右端延伸到 CONTACT 列；文字居中。 */
 .footer-bottom {
   display: block;
   min-height: 0;
   max-width: 100%;
   padding: 22px 0 26px;
-  font: 400 var(--fs-micro)/1.8 var(--font-body);
+  font: 400 var(--type-meta)/1.8 var(--font-body);
   letter-spacing: .01em;
   text-align: center
 }
@@ -3165,6 +3541,8 @@ svg {
 .footer-bottom p {
   margin: 0
 }
+
+
 
 /* 窄屏下产品列自身不够宽，双列会把 Cufflinks & Tie Clips 挤到 CONTACT 上 */
 @media(max-width:1050px) {
