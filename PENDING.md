@@ -27,7 +27,7 @@
 ## B. 待投放的素材
 
 - 首页所有产品图、案例图、关于/流程背景图目前走 `media.ts` 的 `PREVIEW_IMG`（Pexels 网络预览图），`USE_PREVIEW = true`。换成自己的图：`public/images/` 按 `assetManifest` 文件名投放，再把 `USE_PREVIEW` 改为 `false`。
-- `public/videos/metal-craft-hero.webm` 待投放（当前只有 MP4）。
+- ~~`public/videos/metal-craft-hero.webm` 待投放~~ **已投放（2026-12-08）**：从 MP4 用 ffmpeg 转码为 VP9（1920×1080 / 30fps / 13.8s / 2.2MB，无音轨），MP4 保留作回退。
 - 首屏两张图片已由 `src/assets/Home/` 的本地 WebP 优化，不在此列。
 - 新版产品主推图建议 **7:5 横构图**（原四宫格 4:5 竖构图不适合圆形纪念币），侧卡图占卡片宽度 46%、高度约 170px。换图时按这个裁切准备素材。
 
@@ -47,6 +47,10 @@
 - `src/styles/global.css` 中旧版四宫格产品样式（`#home .product-*` 约 300 行）已无对应 DOM，成为死样式；`atelier` / `faq` / `.finish-*` / `.coin-*` 约 400 行同理。不影响运行，可在确认后统一清理。
 - ~~首页之外的页面色板未统一~~ **已完成（2026-12-08）**：全站字体/字号/变量已统一到 `global.css :root` 的 `--color-*` / `--font-*` / `--fs-*` / `--layout-*` token，子页暖金用 `-warm` 后缀；各页本地 token 定义已删除。
 - 顶部浮动按钮 `whatsappHref` 由 `siteMeta.whatsapp` 生成，占位号会导致 `wa.me` 提示号码无效。
+- **悬浮滚动条（`.overlay-scrollbar-thumb`）可优化项（2026-12-08 记录，非阻塞）**：
+  1. 滑块目前常显（`render()` 无条件加 `.is-visible`），CSS 虽有 `opacity` 过渡但未做 idle 淡出；若要 macOS 风格「滚动时出现、停止后淡出」，需加 idle timer。
+  2. `ResizeObserver` 只 observe `html`/`body` 的尺寸，图片懒加载等动态内容可能不触发，滑块长度会短暂不准（`scroll` 事件兜底刷新，影响小）。
+  3. 滑块 `::before` 把热区扩到 12px，理论上可能遮挡右边缘 12px 内的按钮点击；当前页面右侧无交互元素，影响可忽略。
 
 ---
 

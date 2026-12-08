@@ -58,9 +58,9 @@
 
 | 变量 | 字体 | 角色 | 加载方式 |
 | --- | --- | --- | --- |
-| `--font-mono` | DM Mono | 导航 / kicker / 序号 / meta | 自托管 `public/fonts/dm-mono-400.woff2`、`dm-mono-500.woff2` |
-| `--font-body` | Inter | 正文 / 导语 / 说明 | 自托管 `public/fonts/inter-var.woff2` |
-| `--font-display` | Space Grotesk | Hero / 标题 / 品牌 | 自托管 `public/fonts/space-grotesk-var.woff2` |
+| `--font-mono` | DM Mono | 导航 / kicker / 序号 / meta | 自托管 `src/assets/fonts/dm-mono-400.woff2`、`dm-mono-500.woff2`（相对路径引用，Astro 自动处理 base/hash） |
+| `--font-body` | Inter | 正文 / 导语 / 说明 | 自托管 `src/assets/fonts/inter-var.woff2` |
+| `--font-display` | Space Grotesk | Hero / 标题 / 品牌 | 自托管 `src/assets/fonts/space-grotesk-var.woff2` |
 
 三者均为 OFL 1.1 可商用；无外部字体请求。DM Sans / Manrope 已退出体系。
 
@@ -164,11 +164,11 @@
 SIARETE/
 │
 ├── public/                   原样复制到站点根目录，不经过 Astro 处理
-│   ├── fonts/                自托管字体 4 个 woff2（DM Mono 400/500、Inter、Space Grotesk）
 │   ├── images/               待投放图片（按 media.ts 清单文件名放入）
-│   └── videos/               视频（mp4 已就位，webm 待投放）
+│   └── videos/               视频（mp4 + vp9 webm 均已就位）
 ├── src/
-│   ├── assets/               预留：将来需 Astro 处理的图片放这里
+│   ├── assets/               需 Astro 处理的资源（自动加 base/hash）
+│   │   ├── fonts/            自托管字体 4 个 woff2（相对路径引用，不硬编码 base）
 │   │   └── Home/             首屏 3 张图片已投放（getImage() 转 JPG）
 │   ├── components/           跨页面复用组件（见第 4 节）
 │   ├── content/              预留：内容集合
@@ -218,10 +218,10 @@ SIARETE/
 
 | 位置 | 文件 | 状态 |
 | --- | --- | --- |
-| videos | `metal-craft-hero.mp4` | 已存在（在用） |
+| videos | `metal-craft-hero.mp4` | 已存在（回退用） |
+| videos | `metal-craft-hero.webm` | 已投放（VP9 转码，2.2MB，浏览器优先加载） |
 | videos | `13646294_1920_1080_24fps.mp4` | 已存在（未引用，保留原样） |
-| videos | `metal-craft-hero.webm` | 待投放 |
-| fonts | `dm-mono-400/500.woff2`、`inter-var.woff2`、`space-grotesk-var.woff2` | 已就位（自托管） |
+| assets/fonts | `dm-mono-400/500.woff2`、`inter-var.woff2`、`space-grotesk-var.woff2` | 已就位（相对路径引用，Astro 自动处理 base/hash） |
 | assets/Home | `pexels-photo-7708806.avif`、`home-hero-1.jpg`、`home-hero-2.jpg` | 已投放，首屏三屏；视频屏为「原图垫底 + 视频浮上」，不用 poster |
 | images | 其余 12 张（见清单） | 待投放 |
 

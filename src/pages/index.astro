@@ -39,15 +39,13 @@ const tickerRuns = [0, 1];
   <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}');--process-bg:url('${homeImg('processManufacturing')}')`}>
     <SiteChrome>
       <!-- 首屏：两层媒体交替，实现水平滑动切换。
-           视频屏是「图片垫底 + 视频浮上来」：品牌原图作为 .hero-media 的背景（z0，在视频背后），
-           视频初始透明（.is-hidden），等真正开始播放再用 .45s 淡到不透明压在上面。
-           图片全程不动、不消失，只是被视频盖住 —— 视频没就绪时它就是底衬。
-           注意：视频必须不透明（压暗用 filter:brightness 而非 opacity），否则底衬会透上来
-           变成双重曝光。 -->
+           视频屏先由视频（半透明）与遮罩呈现；底衬原图初始带 .is-underlay-pending（透明），
+           等视频真正开始播放后再在视频下方淡出，作为半透明底衬一直保留，
+           确保加载首页时不会先闪出底衬图。 -->
       <section class="hero" aria-label="Featured products" data-hero-slides={JSON.stringify(heroSlides)}>
-        <div class="hero-media is-video-slide" style={`background-image:url('${heroCoverImg.src}')`}></div>
+        <div class="hero-media is-video-slide is-underlay-pending" style={`background-image:url('${heroCoverImg.src}')`}></div>
         <div class="hero-media"></div>
-        <video id={heroVideoId} class="hero-video is-hidden" style="width:100%;height:100%;object-fit:cover" autoplay muted playsinline preload="metadata"><source src={VIDEO.heroWebm} type="video/webm"/><source src={VIDEO.heroMp4} type="video/mp4"/></video>
+        <video id={heroVideoId} class="hero-video" style="width:100%;height:100%;object-fit:cover" autoplay muted playsinline preload="auto"><source src={VIDEO.heroWebm} type="video/webm"/><source src={VIDEO.heroMp4} type="video/mp4"/></video>
         <div class="hero-video-overlay"></div>
         <div class="hero-content">
           <p class="eyebrow"><span></span><span class="hero-eyebrow">{heroSlide.eyebrow}</span></p>
@@ -219,13 +217,15 @@ const tickerRuns = [0, 1];
     heroContent.classList.add('is-text-in');
   }
 
-  // 视频在 HTML 里就带 is-hidden（透明），真正开始播放才淡上来盖住底衬图。
-  // 这样加载全程看到的是底衬原图，不存在「图片先出现再消失」。
-  let videoRevealed = false;
-  function revealVideo() {
-    if (videoRevealed || !video) return;
-    videoRevealed = true;
-    video.classList.remove('is-hidden');
+  // 底衬原图初始透明（.is-underlay-pending），确保首页加载时视频与遮罩最先呈现；
+  // 等视频真正出画并开始播放后，再把底衬图淡入到半透明视频下方。
+  let underlayRevealed = false;
+  function revealUnderlay() {
+    if (underlayRevealed) return;
+    underlayRevealed = true;
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('.hero-media.is-video-slide')?.classList.remove('is-underlay-pending');
+    });
   }
 
   function applyVideo() {
@@ -255,18 +255,23 @@ const tickerRuns = [0, 1];
     // 层角色立即翻转：incoming 成为新的前台层，动画中途再切换也能选对。
     frontLayerIndex = 1 - frontLayerIndex;
 
+    const mediaBg = target === VIDEO_SLIDE ? `url('${slide.image}')` : gradient(slide.image);
+
     if (!animate || reducedMotion) {
-      outgoing.style.backgroundImage = gradient(slide.image);
+      outgoing.style.backgroundImage = mediaBg;
       outgoing.classList.toggle('is-video-slide', target === VIDEO_SLIDE);
+      outgoing.classList.toggle('is-underlay-pending', target === VIDEO_SLIDE && !underlayRevealed);
       incoming.style.backgroundImage = '';
+      incoming.classList.remove('is-underlay-pending');
       active = target;
       applyContent(slide);
       applyVideo();
       return;
     }
 
-    incoming.style.backgroundImage = gradient(slide.image);
+    incoming.style.backgroundImage = mediaBg;
     incoming.classList.toggle('is-video-slide', target === VIDEO_SLIDE);
+    incoming.classList.toggle('is-underlay-pending', target === VIDEO_SLIDE && !underlayRevealed);
     incoming.classList.add('is-entering');
     outgoing.classList.add('is-leaving');
 
@@ -288,7 +293,7 @@ const tickerRuns = [0, 1];
     window.setTimeout(() => {
       if (token !== animToken) return; // 已有更新的切换，放弃本次收尾
       incoming.classList.remove('is-entering');
-      outgoing.classList.remove('is-leaving');
+      outgoing.classList.remove('is-leaving', 'is-underlay-pending');
       outgoing.style.backgroundImage = '';
       applyVideo();
     }, ANIM_DURATION);
@@ -312,10 +317,13 @@ const tickerRuns = [0, 1];
   });
   dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
 
-  // 初始化：底衬原图已在 HTML 里铺好，视频出画后再淡上来压在它上面。
-  void video?.play().catch(() => {});
-  video?.addEventListener('playing', revealVideo);
-  if (video && video.readyState >= 3) revealVideo();
+  // 初始化：视频与遮罩先呈现，等视频真正开始播放后再淡入底层半透明底衬图。
+  video?.addEventListener('playing', revealUnderlay);
+  if (video && video.readyState >= 3 && !video.paused) revealUnderlay();
+  void video?.play().catch(() => {
+    // 自动播放被浏览器拦截时回退展示底衬图
+    revealUnderlay();
+  });
   video?.addEventListener('error', () => {
     if (active === VIDEO_SLIDE) goTo(1);
   }, true);

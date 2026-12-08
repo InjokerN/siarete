@@ -1,12 +1,13 @@
 /* ==========================================================================
-   FONTS — 自托管，零外部请求。文件位于 public/fonts/
+   FONTS — 自托管，零外部请求。文件位于 src/assets/fonts/，用相对路径引用，
+   由 Vite/Astro 自动处理 base 与 hash，不硬编码 /siarete 之类的部署路径。
    ========================================================================== */
 @font-face {
   font-family: 'DM Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/dm-mono-400.woff2') format('woff2');
+  src: url('../assets/fonts/dm-mono-400.woff2') format('woff2');
 }
 
 @font-face {
@@ -14,7 +15,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/dm-mono-500.woff2') format('woff2');
+  src: url('../assets/fonts/dm-mono-500.woff2') format('woff2');
 }
 
 @font-face {
@@ -22,7 +23,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/inter-var.woff2') format('woff2');
+  src: url('../assets/fonts/inter-var.woff2') format('woff2');
 }
 
 @font-face {
@@ -30,7 +31,7 @@
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/space-grotesk-var.woff2') format('woff2');
+  src: url('../assets/fonts/space-grotesk-var.woff2') format('woff2');
 }
 
 /* 度量匹配的本地替身：字体未落地时先用同宽高的系统字体顶住，
@@ -486,7 +487,11 @@ button,input,select,textarea {
   background-position: center 48%;
   will-change: transform,opacity,scale;
   scale: 1;
-  transition: scale 7s ease-out
+  transition: scale 7s ease-out, opacity .6s ease
+}
+
+.hero-media.is-underlay-pending {
+  opacity: 0
 }
 
 .hero-media.is-zoom-start {
@@ -511,11 +516,9 @@ button,input,select,textarea {
   height: 100%;
   object-fit: cover;
   z-index: 2;
-  /* 压暗改用 filter 而不是 opacity：视频必须完全不透明，否则背后的底衬图会透上来
-     变成双重曝光（两枚硬币叠在视频画面上）。brightness(.86) 与 .86 透明度叠在近黑底上
-     的观感一致，但不产生穿透。 */
-  opacity: 1;
-  filter: brightness(.86);
+  /* 保留半透明质感，让就绪后的底衬图在视频下方隐约透出；
+     首屏加载时底衬先以 .is-underlay-pending 隐藏，确保视频与遮罩最先呈现。 */
+  opacity: .86;
   transition: opacity .45s ease
 }
 
@@ -2029,7 +2032,7 @@ button,input,select,textarea {
     background-position: 60% center
   }
   .hero-video {
-    filter: brightness(.6)
+    opacity: .6
   }
   .hero-headline {
     display: block
@@ -3362,76 +3365,77 @@ svg {
 
 
 /* ==========================================================================
-   滚动条：系统默认 → 石墨细轨 + 钛银滑块
+   滚动条：隐藏原生底槽，仅保留悬浮滑块（overlay 风格）
    --------------------------------------------------------------------------
-   取向与首页「直角硬朗 + 石墨钛银」对齐：
-   · 细——可见滑块只有 4px，靠 transparent 边框 + background-clip 收窄，
-     命中区仍保留完整 12px，好点按；
-   · 圆——滑块做全圆头（border-radius 999px），4px 窄条 → 椭圆长条/胶囊；
-   · 静——静止时是石墨灰 var(--palette-5a636d)（对深色底 ≈3:1），不抢视线；
-     悬停升到 --color-decor 银灰 var(--palette-8b95a5)，拖动时到 --hm-accent var(--palette-d7dce1)；
-   · 净——去掉滚动条两端箭头与转角，轨道只留一道 2.5% 白，像凹槽不像控件。
-   实现分两路：WebKit 走伪元素（Chrome / Edge / Safari），Firefox 走标准属性。
+   Windows 等桌面端浏览器中，原生根滚动条（包括 scrollbar-color 与
+   ::-webkit-scrollbar）会占据布局宽度，露出身后的深色画布底色形成黑条。
+   这里隐藏原生滚动条，改由 BaseLayout 中的独立悬浮滑块接管视觉与拖拽。
    ========================================================================== */
 
 
 
-/* 让浏览器按深色渲染原生控件（滚动条基准、下拉弹层）。
-   Chromium 121+ 一旦看到 scrollbar-width / scrollbar-color 就会忽略
-   ::-webkit-scrollbar-*，所以标准属性只放进 Firefox 分支，两条路互不干扰。 */
+/* 让浏览器按深色渲染原生控件（下拉弹层等）。 */
 :root {
   color-scheme: dark
 }
 
-@supports (-moz-appearance:none) {
-  html {
-    scrollbar-width: thin;
-    scrollbar-color: var(--palette-5a636d) transparent
-  }
+/* 隐藏原生滚动条与黑底轨道，保留正常滚轮/触控板/键盘滚动 */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none
 }
 
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 12px
-}
-
-
-
-/* 轨道：近乎透明，只在深色底上留一道极淡的凹槽；同样做圆头，和滑块同形 */
-::-webkit-scrollbar-track {
-  background: var(--palette-a-ffffff-03);
-  border-radius: 999px
-}
-
-
-
-/* 滑块：12 - 4×2 = 4px 可见宽度，石墨色；全圆头 → 椭圆长条 */
-::-webkit-scrollbar-thumb {
-  background-color: var(--palette-5a636d);
-  background-clip: content-box;
-  border: 4px solid transparent;
-  border-radius: 999px
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--palette-8b95a5)
-}
-
-::-webkit-scrollbar-thumb:active {
-  background-color: var(--palette-d7dce1)
-}
-
-
-
-/* 箭头按钮与转角归零（Windows 传统滚动条会画出来） */
-::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0
 }
 
-::-webkit-scrollbar-corner {
-  background: transparent
+/* 独立悬浮滑块：无轨道容器、无底部背景，直接浮在页面右侧内容之上 */
+.overlay-scrollbar-thumb {
+  position: fixed;
+  top: 0;
+  right: 4px;
+  z-index: 9999;
+  width: 4px;
+  height: 48px;
+  border-radius: 999px;
+  background-color: var(--palette-5a636d);
+  opacity: 0;
+  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translate3d(0, 0, 0);
+  transition: background-color .15s ease, opacity .2s ease;
+  will-change: transform
+}
+
+.overlay-scrollbar-thumb.is-visible {
+  opacity: 1;
+  pointer-events: auto
+}
+
+/* 扩大隐形拖拽热区至 12px 宽，视觉上仅保留 4px 单独滑块 */
+.overlay-scrollbar-thumb::before {
+  content: "";
+  position: absolute;
+  inset: -4px -4px
+}
+
+.overlay-scrollbar-thumb:hover {
+  background-color: var(--palette-8b95a5)
+}
+
+.overlay-scrollbar-thumb.is-dragging,
+.overlay-scrollbar-thumb:active {
+  background-color: var(--palette-d7dce1);
+  cursor: grabbing
+}
+
+@media (pointer: coarse) {
+  .overlay-scrollbar-thumb.is-visible {
+    pointer-events: none
+  }
 }
 
 
