@@ -1,12 +1,12 @@
 ---
 /**
- * 首页产品展示区：左侧主推位（参数矩阵）+ 右侧三张产品卡。
- * 参考稿 MODULE 03 的主推思路，但坚持商业独立站的语言：
- * 去掉序号、箭头、竖排标签那套内容展示式的装饰，全部信息服务于选品。
+ * 首页产品展示区：手风琴切片画廊（Kinetic Horizontal Accordion Blades）。
+ * CSS 严格照抄设计稿的 MODULE 04，仅做变量映射（--border-hairline → --hm-line 等），
+ * 第 5 刀锋为黑底 VIEW MORE 入口。无额外 JS / focus / is-open 干扰 hover 过渡。
  */
-import { products, flagshipSpecs } from '../data/site';
+import { products } from '../data/site';
 
-const [flagship, ...others] = products;
+const base = import.meta.env.BASE_URL;
 ---
 
 <section class="products section" id="products">
@@ -19,38 +19,33 @@ const [flagship, ...others] = products;
       <p class="heading-note">A considered range of custom metal products. Each piece starts with your idea and is shaped around its purpose.</p>
     </div>
 
-    <div class="showcase" data-reveal>
-      <div class="flagship">
-        <div class="flagship-visual">
-          <div class="flagship-photo" style={`background-image:url('${flagship.image}')`}></div>
-          <div class="flagship-badge">FEATURED PRODUCT</div>
-        </div>
-        <div class="flagship-copy">
-          <div>
-            <p class="flagship-eyebrow">FEATURED COLLECTION</p>
-            <h3>{flagship.name}</h3>
-            <p class="flagship-desc">{flagship.desc}</p>
-            <dl class="spec-table">
-              {flagshipSpecs.map(([key, value]) => (
-                <div class="spec-row"><dt>{key}</dt><dd>{value}</dd></div>
-              ))}
-            </dl>
+    <div class="m4-accordion" data-reveal>
+      {products.map((p) => (
+        <article class="m4-blade">
+          <span class="m4-blade-index">{p.no}</span>
+          <div class="m4-blade-center">
+            <img src={p.image} alt={p.name} loading="lazy" />
           </div>
-          <a class="gold-button flagship-cta" href="#contact">REQUEST A SAMPLE</a>
-        </div>
-      </div>
-
-      <div class="side-cards">
-        {others.map((p) => (
-          <a class="side-card" href="#contact" style="--reveal-delay:80ms">
-            <div class="side-photo" style={`background-image:url('${p.image}')`}></div>
-            <div class="side-info">
-              <h4>{p.name}</h4>
-              <p>{p.detail}</p>
+          <div class="m4-blade-footer">
+            <h3 class="m4-blade-title">{p.name}</h3>
+            <div class="m4-blade-detail">
+              <p>{p.desc}</p>
+              <a href="#contact" class="m4-blade-cta">DISCUSS YOUR DESIGN ↗</a>
             </div>
-          </a>
-        ))}
-      </div>
+          </div>
+        </article>
+      ))}
+
+      <a class="m4-blade m4-blade-more" href={`${base}/products/`}>
+        <span class="m4-blade-index">05</span>
+        <div class="m4-blade-footer">
+          <h3 class="m4-blade-title">VIEW MORE</h3>
+          <div class="m4-blade-detail">
+            <p>Every piece starts with your idea. Explore the full range.</p>
+            <span class="m4-blade-cta">BROWSE ALL PRODUCTS ↗</span>
+          </div>
+        </div>
+      </a>
     </div>
 
     <div class="section-end" data-reveal>
@@ -61,185 +56,104 @@ const [flagship, ...others] = products;
 </section>
 
 <style>
-  .showcase {
-    display: grid;
-    grid-template-columns: 1.25fr .75fr;
-    gap: 16px;
-    align-items: stretch;
-  }
-
-  .flagship {
-    display: grid;
-    grid-template-columns: 1.05fr .95fr;
-    border: 1px solid var(--palette-a-ffffff-09);
-    background: var(--hm-card);
-    min-height: 540px;
+  .m4-accordion {
+    display: flex;
+    height: 500px;
+    border: 1px solid var(--hm-line);
     overflow: hidden;
   }
 
-  .flagship-visual {
+  .m4-blade {
+    flex: 1;
+    border-right: 1px solid var(--hm-line);
     position: relative;
-    min-height: 540px;
     overflow: hidden;
-    background: var(--palette-101113);
-  }
-
-  .flagship-photo {
-    position: absolute;
-    inset: 0;
-    background-position: center;
-    background-size: cover;
-    transition: transform .8s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .flagship:hover .flagship-photo { transform: scale(1.03); }
-
-  /* 底部渐变遮罩：压住画面下缘保证角标可读，同时不糊掉上半部 */
-  .flagship-visual:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, var(--palette-a-07080a-86), transparent 52%);
-    pointer-events: none;
-  }
-
-  .flagship-badge {
-    position: absolute;
-    z-index: 1;
-    left: 22px;
-    bottom: 20px;
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .14em;
-    color: var(--palette-f4f6f8);
-  }
-
-  .flagship-copy {
-    padding: clamp(28px, 3.4vw, 48px);
+    transition: flex 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    cursor: pointer;
+    background: var(--hm-white);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 28px;
+    padding: 28px;
   }
-
-  .flagship-eyebrow {
-    margin: 0 0 14px;
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .14em;
-    color: var(--hm-decor);
+  .m4-blade:last-child {
+    border-right: none;
   }
-
-  .flagship-copy h3 {
-    margin: 0 0 12px;
-    font: 500 var(--type-subtitle-sm)/1.06 var(--font-display);
-    letter-spacing: -.03em;
-    color: var(--hm-ink);
-  }
-
-  .flagship-desc {
-    margin: 0;
-    font: var(--type-lead)/1.65 var(--font-body);
-    color: var(--hm-muted);
-  }
-
-  .spec-table {
-    margin: 24px 0 0;
-    border-top: 1px solid var(--palette-a-ffffff-09);
-  }
-
-  .spec-row {
-    display: grid;
-    grid-template-columns: 104px 1fr;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--palette-a-ffffff-09);
-  }
-
-  .spec-row dt {
-    font: 500 var(--type-meta)/1.4 var(--font-mono);
-    letter-spacing: .08em;
-    color: var(--hm-decor);
-  }
-
-  .spec-row dd {
-    margin: 0;
-    font: var(--type-body)/1.4 var(--font-body);
-    color: var(--hm-ink);
-  }
-
-  .flagship-cta { align-self: flex-start; }
-
-  .side-cards {
-    display: grid;
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .side-card {
-    display: grid;
-    grid-template-columns: 46% minmax(0, 1fr);
+  .m4-blade:hover {
+    flex: 3.2;
     background: var(--hm-card);
-    border: 1px solid var(--palette-a-ffffff-09);
-    overflow: hidden;
-    transition: background-color .25s, border-color .25s;
   }
 
-  .side-card:hover {
-    background: var(--hm-card-hover);
-    border-color: var(--palette-a-ffffff-22);
+  .m4-blade-index {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--hm-accent);
+    z-index: 2;
   }
 
-  .side-photo {
-    background-position: center;
-    background-size: cover;
-    background-color: var(--palette-101113);
-    transition: transform .6s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .side-card:hover .side-photo { transform: scale(1.05); }
-
-  .side-info {
-    padding: 16px 20px;
+  .m4-blade-center {
+    position: absolute;
+    inset: 0;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 8px;
+    opacity: 0.35;
+    transition: opacity 0.4s, transform 0.6s;
+  }
+  .m4-blade:hover .m4-blade-center {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+  .m4-blade-center img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  .side-info h4 {
-    margin: 0;
-    font: 500 var(--type-subtitle)/1.2 var(--font-display);
-    letter-spacing: -.02em;
-    color: var(--hm-ink);
+  .m4-blade-footer {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(to top, rgba(7, 8, 10, 0.95), transparent);
+    padding-top: 32px;
   }
 
-  .side-info p {
-    margin: 0;
-    font: 500 var(--type-meta)/1.5 var(--font-mono);
-    letter-spacing: .04em;
+  .m4-blade-title {
+    font-size: 20px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .m4-blade-detail {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: all 0.45s ease;
+    font-size: 13px;
     color: var(--hm-muted);
+    margin-top: 8px;
+    max-width: 360px;
+  }
+  .m4-blade:hover .m4-blade-detail {
+    max-height: 120px;
+    opacity: 1;
   }
 
-  @media(max-width: 1180px) {
-    .showcase { grid-template-columns: 1fr; }
-    .side-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; }
-    .side-card { grid-template-columns: 1fr; min-height: 280px; }
-    .side-photo { min-height: 190px; }
+  .m4-blade-cta {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--hm-accent);
+    text-decoration: none;
   }
 
-  @media(max-width: 980px) {
-    .flagship { grid-template-columns: 1fr; }
-    .flagship-visual { min-height: 0; aspect-ratio: 7 / 5; }
-    .flagship-copy { padding: 36px 32px; gap: 28px; }
+  /* 第 5 刀锋：黑底 VIEW MORE，沿用同一套 hover 动画 */
+  .m4-blade-more {
+    background: #000;
+    color: inherit;
+    text-decoration: none;
   }
-
-  @media(max-width: 640px) {
-    .flagship-copy { padding: 28px 20px; }
-    .spec-row { grid-template-columns: 92px 1fr; gap: 10px; }
-    .spec-row dd { font-size: var(--type-caption); }
-    .side-cards { grid-template-columns: 1fr; }
-    .side-card { grid-template-columns: 120px 1fr; min-height: 150px; }
-    .side-photo { min-height: 0; }
-    .side-info { padding: 14px 16px; }
-    .side-info h4 { font-size: var(--type-subtitle); }
+  .m4-blade-more:hover {
+    background: #000;
   }
 </style>

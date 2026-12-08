@@ -970,58 +970,6 @@ button,input,select,textarea {
   margin: 0
 }
 
-#home .product-grid {
-  display: grid;
-  grid-template-columns: 1.12fr .88fr;
-  gap: 18px 28px;
-  align-items: stretch
-}
-
-#home .product-card {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--hm-line);
-  overflow: hidden;
-  transition: border-color .3s
-}
-
-#home .product-card:first-child {
-  grid-row: span 3;
-  border-top: 0
-}
-
-#home .product-card:not(:first-child) {
-  display: grid;
-  grid-template-columns: 180px minmax(0,1fr);
-  min-height: 184px
-}
-
-#home .product-card:hover {
-  border-top-color: var(--hm-gold)
-}
-
-#home .product-photo {
-  height: 220px;
-  background-color: var(--palette-1b222b);
-  background-image: linear-gradient(135deg,var(--palette-a-8fa9ba-06),transparent 60%);
-  position: relative;
-  overflow: hidden
-}
-
-#home .product-card:first-child .product-photo {
-  height: auto;
-  min-height: 520px;
-  flex: 1
-}
-
-#home .product-card:not(:first-child) .product-photo {
-  height: 100%;
-  min-height: 184px
-}
-
 #home .photo-media {
   position: absolute;
   inset: 0;
@@ -1032,107 +980,8 @@ button,input,select,textarea {
   will-change: transform
 }
 
-#home .product-card:hover .photo-media,
 #home .work-card:hover .photo-media {
   transform: scale(1.05)
-}
-
-#home .product-photo:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg,transparent 58%,var(--palette-a-0e1013-32));
-  pointer-events: none
-}
-
-#home .photo-cta {
-  position: absolute;
-  z-index: 1;
-  bottom: 14px;
-  left: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 4px;
-  background: var(--palette-a-101215-84);
-  backdrop-filter: blur(6px);
-  font: 600 var(--type-meta) var(--font-body);
-  letter-spacing: .05em;
-  color: var(--palette-ffffnan);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity .25s,transform .25s
-}
-
-#home .product-card:hover .photo-cta {
-  opacity: 1;
-  transform: translateY(0)
-}
-
-#home .product-info {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 20px 0 22px
-}
-
-#home .product-card:not(:first-child) .product-info {
-  padding: 22px 0 16px 22px
-}
-
-#home .product-detail {
-  display: block;
-  font: 600 var(--type-meta) var(--font-body);
-  letter-spacing: .03em;
-  color: var(--hm-decor)
-}
-
-#home .product-info h3 {
-  font: 500 var(--type-subtitle)/1.2 var(--font-display);
-  letter-spacing: -.025em;
-  color: var(--hm-ink);
-  margin: 7px 0 9px
-}
-
-#home .product-card:first-child .product-info h3 {
-  font-size: var(--type-subtitle-sm)}
-
-#home .product-info p {
-  font-size: var(--type-body);
-  line-height: 1.6;
-  color: var(--hm-muted);
-  margin: 0
-}
-
-#home .product-spec {
-  display: block;
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--hm-line);
-  font: 500 var(--type-meta)/1.5 var(--font-mono);
-  letter-spacing: .04em;
-  color: var(--hm-decor)
-}
-
-#home .round-arrow {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  border: 0;
-  border-bottom: 1px solid var(--hm-decor);
-  display: grid;
-  place-items: center;
-  color: var(--hm-ink);
-  margin-top: 2px;
-  transition: color .2s,border-color .2s
-}
-
-#home .product-card:hover .round-arrow {
-  border-color: var(--hm-ink);
-  color: var(--hm-ink)
 }
 
 #home .section-end {
@@ -1924,22 +1773,6 @@ button,input,select,textarea {
     border-right: 0
   }
 
-  #home .product-grid {
-    grid-template-columns: 1fr
-  }
-
-  #home .product-card:first-child {
-    grid-row: auto
-  }
-
-  #home .product-card:first-child .product-photo {
-    height: 520px;
-    min-height: 0
-  }
-
-  #home .product-card:not(:first-child) {
-    grid-template-columns: 220px minmax(0,1fr)
-  }
   #home .trust-grid {
     grid-template-columns: repeat(2,1fr);
     gap: 22px 0
@@ -2115,27 +1948,6 @@ button,input,select,textarea {
   #home .heading-note {
     margin: 14px 0 0;
     font-size: var(--type-lead)}
-  #home .product-grid {
-    grid-template-columns: 1fr;
-    gap: 28px
-  }
-  #home .product-card:first-child .product-photo,
-  #home .product-photo,
-  #home .product-card:not(:first-child) .product-photo {
-    height: 300px;
-    min-height: 0
-  }
-  #home .product-card:not(:first-child) {
-    grid-template-columns: 1fr
-  }
-  #home .product-card:not(:first-child) .product-info {
-    padding: 20px 0
-  }
-  #home .product-info {
-    padding: 16px 18px 18px
-  }
-  #home .product-info h3 {
-    font-size: var(--type-subtitle)}
   #home .section-end {
     flex-direction: column;
     align-items: flex-start;
@@ -2180,8 +1992,7 @@ button,input,select,textarea {
   .label-side {
     display: none
   }
-  #home .work-photo>b,
-  #home .product-card .photo-cta {
+  #home .work-photo>b {
     opacity: 1;
     transform: none
   }
@@ -2347,30 +2158,6 @@ button,input,select,textarea {
 
 
 
-/* 产品：分隔横线 → 完整卡片 */
-#home .product-grid {
-  gap: 16px
-}
-#home .product-card,
-#home .product-card:first-child,
-#home .product-card:not(:first-child) {
-  border: 0;
-  border-radius: var(--hm-card-radius);
-  overflow: hidden;
-  background: var(--hm-card)
-}
-#home .product-card:hover {
-  background: var(--hm-card-hover)
-}
-#home .product-info,
-#home .product-card:not(:first-child) .product-info {
-  padding: 20px
-}
-#home .product-spec {
-  border: 0;
-  padding: 0;
-  margin-top: 10px
-}
 #home .section-end {
   border: 0;
   padding: 18px 22px;
@@ -2513,14 +2300,12 @@ button,input,select,textarea {
 #home .image-frame,
 #home .image-caption,
 #home .process-caption,
-#home .photo-cta,
 #home .work-photo>b,
 #home .quote-form input,
 #home .quote-form select,
 #home .quote-form textarea,
 #home .trust-item,
 #home .capabilities>div,
-#home .product-card,
 #home .work-card,
 #home .section-end,
 #home .process-step,
@@ -2570,7 +2355,6 @@ button,input,select,textarea {
 }
 #home .image-caption,
 #home .process-caption,
-#home .photo-cta,
 #home .work-photo>b {
   background: var(--palette-a-0a0c0f-85)
 }
@@ -2622,26 +2406,7 @@ button,input,select,textarea {
 
 
 
-/* 3. 产品 → 细边框图卡 + 透明信息条 */
-#home .product-card,
-#home .product-card:first-child,
-#home .product-card:not(:first-child) {
-  background: transparent;
-  border: 1px solid var(--palette-a-ffffff-09)
-}
-#home .product-card:hover {
-  background: transparent;
-  border-color: var(--palette-a-ffffff-22)
-}
-#home .product-info,
-#home .product-card:not(:first-child) .product-info {
-  background: transparent;
-  padding: 18px 20px 20px
-}
-
-
-
-/* 4. 流程 → 开放排版 + 左侧竖条（无块） */
+/* 3. 流程 → 开放排版 + 左侧竖条（无块） */
 #home .process-step {
   background: transparent;
   border: 0;
@@ -3219,155 +2984,8 @@ svg {
 
 
 
-/* ==========================================================================
-   产品模块重构（仅首页）：一大三小 → 四宫格 + 统一图像色调
-   --------------------------------------------------------------------------
-   原问题：① 一张 1.09:1、三张 2.7:1，比例断裂；② 四张图背景色温各异
-   （冷白 / 深蓝绿 / 暖金），在深色页面上是四个各自发光的亮矩形，所以「不搭」；
-   ③ 小卡图片只有 200px 高却和 238px 文字栏并排，规格行读不出来。
-   现在：统一 4:5 竖构图，图文上下排列；图像统一降饱和压暗，hover 才恢复彩色。
-   ========================================================================== */
-#home .product-grid {
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: 20px;
-  align-items: stretch
-}
-
-
-
-/* 四张卡结构完全一致：不再有 first-child 跨行、也不再是「图左文右」的两栏 */
-#home .product-card,
-#home .product-card:first-child,
-#home .product-card:not(:first-child) {
-  display: flex;
-  flex-direction: column;
-  grid-row: auto;
-  min-height: 0;
-  background: transparent;
-  border: 1px solid var(--palette-a-ffffff-09);
-  overflow: hidden
-}
-
-#home .product-photo,
-#home .product-card:first-child .product-photo,
-#home .product-card:not(:first-child) .product-photo {
-  flex: none;
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 4 / 5;
-  background-color: var(--palette-101113)
-}
-
-
-
-/* 图像常亮：不做任何去色/压暗，色彩原样呈现。
-   交互改为「悬停时图片轻微推近 + 压暗叠层退掉 + 边框提亮」，反馈靠动效而不是变色。 */
-#home .product-card .photo-media {
-  filter: none;
-  transition: transform .6s cubic-bezier(.22,1,.36,1)
-}
-#home .product-card:hover .photo-media {
-  transform: scale(1.06)
-}
-
-/* 底部只留极淡压暗，保证 VIEW DETAILS 标签可读；悬停时叠层再退，画面更透 */
-#home .product-photo:after {
-  background: linear-gradient(180deg,var(--palette-a-0b0e12-00) 58%,var(--palette-a-0b0e12-30) 100%);
-  transition: opacity .45s ease
-}
-#home .product-card:hover .product-photo:after {
-  opacity: .35
-}
-
-/* 悬停时编号转亮，给文字区一个同步的反馈点 */
-#home .product-card:hover .product-no {
-  color: var(--hm-accent)
-}
-
-/* 边框提亮。注意：上面的卡片规则带了 :not(:first-child)，特异性 (1,2,0)，
-   和 `#home .product-card:hover` 打平，靠后写的会赢——所以这里必须写成 (1,3,0) 才能生效。 */
-#home .product-card:hover,
-#home .product-card:not(:first-child):hover {
-  border-color: var(--palette-a-ffffff-28)
-}
-
-#home .product-info,
-#home .product-card:first-child .product-info,
-#home .product-card:not(:first-child) .product-info {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 15px 16px 17px;
-  background: transparent
-}
-
-#home .product-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0 0 7px
-}
-#home .product-no {
-  flex: none;
-  font: 500 var(--type-meta)/1 var(--font-mono);
-  letter-spacing: .08em;
-  color: var(--hm-decor)
-}
-#home .product-info h3,
-#home .product-card:first-child .product-info h3 {
-  margin: 0;
-  font: 500 var(--type-subtitle)/1.25 var(--font-display);
-  letter-spacing: -.02em;
-  color: var(--hm-ink)
-}
-#home .product-info p {
-  margin: 0;
-  font-size: var(--type-caption);
-  line-height: 1.6;
-  color: var(--hm-muted)
-}
-
-
-
-/* 规格区沉到底部：细线之上是工艺，之下是商务信息 */
-
-/* 规格区用 auto 上边距沉到卡片底部：描述长短不一时四张卡仍然对齐 */
-#home .product-meta {
-  margin-top: auto;
-  padding-top: 11px;
-  border-top: 1px solid var(--palette-a-ffffff-09)
-}
-#home .product-detail {
-  display: block;
-  font: 500 var(--type-meta)/1.5 var(--font-mono);
-  letter-spacing: .04em;
-  color: var(--hm-decor)
-}
-#home .product-spec {
-  display: block;
-  margin: 5px 0 0;
-  padding: 0;
-  border: 0;
-  font: 500 var(--type-meta)/1.5 var(--font-mono);
-  letter-spacing: .04em;
-  color: var(--hm-muted)
-}
-
-
-
-/* 980 以下退两列（同时盖掉前面那条 1fr 的旧规则），640 以下单列 */
-@media(max-width:980px) {
-  #home .product-grid {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 18px
-  }
-}
-@media(max-width:640px) {
-  #home .product-grid {
-    grid-template-columns: 1fr;
-    gap: 20px
-  }
-}
+/* 产品展示区样式已迁至 src/components/ProductGrid.astro（scoped），
+   旧版 .product-grid / .product-card 规则已随四宫格重构一并移除。 */
 
 
 
