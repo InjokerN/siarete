@@ -28,25 +28,25 @@ type VideoAsset = {
 
 /** 组件直接引用的路径常量 */
 export const IMG = {
-  heroCoins: '/images/hero-coins.jpg',
-  heroMedals: '/images/hero-medals.jpg',
-  heroBadges: '/images/hero-badges.jpg',
-  heroPoster: '/images/hero-poster.jpg',
-  productChallengeCoins: '/images/product-challenge-coins.jpg',
-  productMedals: '/images/product-medals.jpg',
-  productBadges: '/images/product-badges.jpg',
-  productPins: '/images/product-pins.jpg',
-  workCoin: '/images/work-coin.jpg',
-  workMedal: '/images/work-medal.jpg',
-  workBadge: '/images/work-badge.jpg',
-  aboutWorkshop: '/images/about-workshop.jpg',
-  processManufacturing: '/images/process-manufacturing.jpg',
-  statementCoins: '/images/statement-coins.jpg',
+  heroCoins: import.meta.env.BASE_URL + '/images/hero-coins.jpg',
+  heroMedals: import.meta.env.BASE_URL + '/images/hero-medals.jpg',
+  heroBadges: import.meta.env.BASE_URL + '/images/hero-badges.jpg',
+  heroPoster: import.meta.env.BASE_URL + '/images/hero-poster.jpg',
+  productChallengeCoins: import.meta.env.BASE_URL + '/images/product-challenge-coins.jpg',
+  productMedals: import.meta.env.BASE_URL + '/images/product-medals.jpg',
+  productBadges: import.meta.env.BASE_URL + '/images/product-badges.jpg',
+  productPins: import.meta.env.BASE_URL + '/images/product-pins.jpg',
+  workCoin: import.meta.env.BASE_URL + '/images/work-coin.jpg',
+  workMedal: import.meta.env.BASE_URL + '/images/work-medal.jpg',
+  workBadge: import.meta.env.BASE_URL + '/images/work-badge.jpg',
+  aboutWorkshop: import.meta.env.BASE_URL + '/images/about-workshop.jpg',
+  processManufacturing: import.meta.env.BASE_URL + '/images/process-manufacturing.jpg',
+  statementCoins: import.meta.env.BASE_URL + '/images/statement-coins.jpg',
 } as const;
 
 export const VIDEO = {
-  heroWebm: '/videos/metal-craft-hero.webm',
-  heroMp4: '/videos/metal-craft-hero.mp4',
+  heroWebm: import.meta.env.BASE_URL + '/videos/metal-craft-hero.webm',
+  heroMp4: import.meta.env.BASE_URL + '/videos/metal-craft-hero.mp4',
   heroPoster: IMG.heroPoster,
 } as const;
 
