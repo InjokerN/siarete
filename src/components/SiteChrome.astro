@@ -7,23 +7,30 @@ import { siteMeta } from '../data/site';
 
 const whatsappHref = `https://wa.me/${siteMeta.whatsapp}?text=${encodeURIComponent(siteMeta.whatsappText)}`;
 
+const base = import.meta.env.BASE_URL + '/';
+
 // 当前页面高亮：首页精确匹配，内页按路径前缀匹配（如 /products/xxx 仍属于 Products）
-const currentPath = Astro.url.pathname;
+// 去掉 base 前缀后再比较，保证 /siarete 子路径部署下高亮正常
+const currentPath = Astro.url.pathname.startsWith(base)
+  ? Astro.url.pathname.slice(base.length - 1) || '/'
+  : Astro.url.pathname;
 const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'Products', href: '/products/' },
-  { label: 'About', href: '/about/' },
-  { label: 'News', href: '/news/' },
-  { label: 'Resources', href: '/resources/' },
-  { label: 'Contact', href: '/contact/' },
+  { label: 'Home', href: base },
+  { label: 'Products', href: base + 'products/' },
+  { label: 'About', href: base + 'about/' },
+  { label: 'News', href: base + 'news/' },
+  { label: 'Resources', href: base + 'resources/' },
+  { label: 'Contact', href: base + 'contact/' },
 ];
-const isCurrent = (href: string) =>
-  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+const isCurrent = (rawHref: string) => {
+  const href = rawHref.startsWith(base) ? rawHref.slice(base.length - 1) || '/' : rawHref;
+  return href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+};
 ---
 
 <header class="header">
   <div class="header-inner">
-    <a class="brand" href="/" aria-label="SIARETE home">
+    <a class="brand" href={import.meta.env.BASE_URL + '/'} aria-label="SIARETE home">
       <span class="brand-mark">CM</span>
       <span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span>
     </a>
@@ -31,9 +38,9 @@ const isCurrent = (href: string) =>
       {navItems.map((item) => (
         <a href={item.href} class:list={{ 'is-active': isCurrent(item.href) }} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
-      <a class="mobile-quote" href="/contact/">Get a quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+      <a class="mobile-quote" href={import.meta.env.BASE_URL + '/contact/'}>Get a quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
     </nav>
-    <a class="header-cta" href="/contact/">GET A QUOTE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    <a class="header-cta" href={import.meta.env.BASE_URL + '/contact/'}>GET A QUOTE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
     <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
   </div>
 </header>
@@ -44,26 +51,26 @@ const isCurrent = (href: string) =>
   <div class="wrap">
     <div class="footer-main">
       <div class="footer-brand">
-        <a class="brand" href="/" aria-label="SIARETE home"><span class="brand-mark">CM</span><span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span></a>
+        <a class="brand" href={import.meta.env.BASE_URL + '/'} aria-label="SIARETE home"><span class="brand-mark">CM</span><span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span></a>
         <p>Custom metal products, thoughtfully designed and precisely made to represent what matters.</p>
       </div>
-      <div class="footer-col"><b>COMPANY</b><a href="/products/">Products</a><a href="/about/">About</a><a href="/news/">News</a><a href="/resources/">Resources</a></div>
+      <div class="footer-col"><b>COMPANY</b><a href={import.meta.env.BASE_URL + '/products/'}>Products</a><a href={import.meta.env.BASE_URL + '/about/'}>About</a><a href={import.meta.env.BASE_URL + '/news/'}>News</a><a href={import.meta.env.BASE_URL + '/resources/'}>Resources</a></div>
       <div class="footer-col footer-col-products">
         <b>PRODUCTS</b>
         <div class="footer-products">
-          <a href="/products/">Challenge Coins</a>
-          <a href="/products/">Medals</a>
-          <a href="/products/">Lapel Pins</a>
-          <a href="/products/">Keychains</a>
-          <a href="/products/">Bottle Openers</a>
-          <a href="/products/">Fridge Magnets</a>
-          <a href="/products/">Cufflinks &amp; Tie Clips</a>
-          <a href="/products/">PVC Series</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Challenge Coins</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Medals</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Lapel Pins</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Keychains</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Bottle Openers</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Fridge Magnets</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>Cufflinks &amp; Tie Clips</a>
+          <a href={import.meta.env.BASE_URL + '/products/'}>PVC Series</a>
         </div>
       </div>
       <div class="footer-col">
         <b>CONTACT</b>
-        <a href="/contact/" data-open-quote>Get a Quote</a>
+        <a href={import.meta.env.BASE_URL + '/contact/'} data-open-quote>Get a Quote</a>
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
         <a href="mailto:hello@example.com">Email Us</a>
       </div>
