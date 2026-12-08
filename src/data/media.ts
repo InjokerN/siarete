@@ -100,13 +100,13 @@ export const assetManifest: readonly (ImageAsset | VideoAsset)[] = [
   { path: IMG.workCoin, file: 'public/images/work-coin.jpg', usage: '案例 01 · 挑战币 · 建议 4:5', status: 'pending' },
   { path: IMG.workMedal, file: 'public/images/work-medal.jpg', usage: '案例 02 · 纪念奖牌 · 建议 4:5', status: 'pending' },
   { path: IMG.workBadge, file: 'public/images/work-badge.jpg', usage: '案例 03 · 珐琅徽章 · 建议 4:5', status: 'pending' },
-  // 内容区背景（由 global.css 引用）
-  { path: IMG.aboutWorkshop, file: 'public/images/about-workshop.jpg', usage: '关于我们 · 车间/工艺图（global.css 引用）', status: 'pending' },
-  { path: IMG.processManufacturing, file: 'public/images/process-manufacturing.jpg', usage: '工艺流程区配图（global.css 引用）', status: 'pending' },
-  { path: IMG.statementCoins, file: 'public/images/statement-coins.jpg', usage: '品牌宣言区背景（global.css 引用）', status: 'pending' },
+  // 内容区背景（由 index.astro 通过 --about-bg / --process-bg 注入，global.css 只消费变量）
+  { path: IMG.aboutWorkshop, file: 'public/images/about-workshop.jpg', usage: '关于我们 · 车间/工艺图（--about-bg 注入）', status: 'pending' },
+  { path: IMG.processManufacturing, file: 'public/images/process-manufacturing.jpg', usage: '工艺流程区配图（--process-bg 注入）', status: 'pending' },
+  { path: IMG.statementCoins, file: 'public/images/statement-coins.jpg', usage: '品牌宣言区背景（预留，暂未引用）', status: 'pending' },
   // 视频
-  { path: VIDEO.heroMp4, file: 'public/videos/metal-craft-hero.mp4', usage: '首屏背景视频 · MP4（已存在）', status: 'ready' },
-  { path: VIDEO.heroWebm, file: 'public/videos/metal-craft-hero.webm', usage: '首屏背景视频 · WebM 备选（建议转码投放）', status: 'pending' },
+  { path: VIDEO.heroMp4, file: 'public/videos/metal-craft-hero.mp4', usage: '首屏背景视频 · MP4（回退）', status: 'ready' },
+  { path: VIDEO.heroWebm, file: 'public/videos/metal-craft-hero.webm', usage: '首屏背景视频 · VP9 WebM（浏览器优先）', status: 'ready' },
 ];
 
 /** 目录里已有、但当前代码未引用的素材 */

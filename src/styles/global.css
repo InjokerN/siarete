@@ -807,7 +807,7 @@ button,input,select,textarea {
 .image-parallax {
   position: absolute;
   inset: -22% 0;
-  background-image: linear-gradient(135deg,var(--palette-a-8fa9ba-08),transparent 55%),var(--about-bg,url('/images/about-workshop.jpg'));
+  background-image: linear-gradient(135deg,var(--palette-a-8fa9ba-08),transparent 55%),var(--about-bg);
   background-position: center;
   background-size: cover;
   transform: translate3d(0,0,0);
@@ -2790,7 +2790,7 @@ button,input,select,textarea {
 
   /* 上下各预留 6% 高度：入场时背景要「钉在视口」、只以约 0.28× 页速上移，
      舞台每上移 1px 背景就相对滞后 0.72px，这段滞后量由预留高度吸收，顶/底边永远不露底色。 */
-  background-image: var(--process-bg,url('/images/process-manufacturing.jpg'));
+  background-image: var(--process-bg);
   background-position: center;
   background-size: cover;
   opacity: 0;
