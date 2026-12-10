@@ -121,28 +121,34 @@ const isCurrent = (rawHref: string) => {
     if (event.target === quoteDialog) quoteDialog.close();
   });
 
+  const header = document.querySelector<HTMLElement>('.header');
+  const hero = document.querySelector<HTMLElement>('.hero');
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.nav');
+
   menuButton?.addEventListener('click', () => {
     const open = nav?.classList.toggle('nav-open') ?? false;
     menuButton.setAttribute('aria-expanded', String(open));
+    header?.classList.toggle('is-menu-open', open);
   });
   nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
     nav.classList.remove('nav-open');
     menuButton?.setAttribute('aria-expanded', 'false');
+    header?.classList.remove('is-menu-open');
   }));
 
-  // 顶栏透明度：顶端全透明，下滑至首屏 2/3 处达到 0.9，保证浅色区块上的对比度与可读性。
-  const header = document.querySelector<HTMLElement>('.header');
-  const hero = document.querySelector<HTMLElement>('.hero');
+  // 顶栏状态：兼容二级页 --header-alpha，同时在 #home 下按首屏临界切换浅锡灰磨砂顶栏（.is-scrolled）。
   function updateHeaderOpacity() {
     if (!header) return;
-    const range = (hero?.offsetHeight ?? window.innerHeight) * (2 / 3);
+    const heroHeight = hero?.offsetHeight ?? window.innerHeight;
+    const range = heroHeight * (2 / 3);
     const progress = range > 0 ? Math.min(window.scrollY / range, 1) : 0;
     header.style.setProperty('--header-alpha', (progress * 0.9).toFixed(3));
+    const threshold = hero ? Math.max(80, heroHeight - 96) : 80;
+    header.classList.toggle('is-scrolled', window.scrollY > threshold);
   }
   window.addEventListener('scroll', updateHeaderOpacity, { passive: true });
-  window.addEventListener('resize', updateHeaderOpacity);
+  window.addEventListener('resize', updateHeaderOpacity, { passive: true });
   updateHeaderOpacity();
 
   // 浮动按钮：滚过 FAB_SHOW_AT 像素后两个一起出现。

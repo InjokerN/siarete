@@ -35,7 +35,7 @@ export const slides = [
   {
     eyebrow: 'YOUR IDEA. OUR EXPERTISE.',
     titleTop: 'CREATE',
-    titleBottom: 'SOMETHING lasting.',
+    titleBottom: 'SOMETHING LASTING.',
     image: IMG.heroBadges,
   },
 ];
@@ -145,21 +145,21 @@ export const projects = [
     title: 'A mark of shared achievement',
     detail: 'Antique finish · Double-sided relief',
     image: homeImg('workCoin'),
-    result: '[CLIENT TYPE] · [XXX] pcs · [FINISH]',
+    result: '3D DIE-STRUCK · ANTIQUE BRASS · REEDED EDGE',
   },
   {
     tag: 'COMMEMORATIVE MEDAL',
     title: 'Made for the moment',
     detail: 'Custom shape · Ribbon attachment',
     image: homeImg('workMedal'),
-    result: '[CLIENT TYPE] · [XXX] pcs · [FINISH]',
+    result: 'CUSTOM SILHOUETTE · HIGH RELIEF · WOVEN RIBBON',
   },
   {
     tag: 'ENAMEL BADGE',
     title: 'Small details. Strong identity.',
     detail: 'Soft enamel · Polished metal',
     image: homeImg('workBadge'),
-    result: '[CLIENT TYPE] · [XXX] pcs · [FINISH]',
+    result: 'SOFT ENAMEL · POLISHED PLATING · CLUTCH BACK',
   },
 ];
 
@@ -172,11 +172,11 @@ export const trustSignals = [
 ];
 
 export const processOutcomes = [
-  '[ARTWORK PACK] · [X] WORKING DAYS',
-  '[ITEMIZED QUOTE] · [X] WORKING DAYS',
-  '[DIGITAL PROOF] · [X] REVISIONS',
-  '[PRODUCTION UPDATE] · [XX] DAYS',
-  '[QC REPORT] · [XX] DAYS',
+  'ARTWORK REVIEW',
+  'ITEMIZED QUOTE',
+  'PROOF APPROVAL',
+  'TOOLING & FINISH',
+  'QC & DISPATCH',
 ];
 
 export const faqs = [

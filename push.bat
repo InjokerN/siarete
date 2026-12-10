@@ -113,22 +113,25 @@ if not errorlevel 1 goto :sync_done
 set /a PULL_TRY+=1
 if !PULL_TRY! GEQ 3 goto :fail_pull
 echo.
-echo 同步中断（代理偶发断连），2 秒后重试 !PULL_TRY!/3 ...
+echo 同步中断，2 秒后重试 !PULL_TRY!/3 ...
 ping -n 3 127.0.0.1 >nul
 goto :sync_retry
 :sync_done
 
 echo.
 echo [4/4] 推送到 origin/v3 ...
+rem 优先用 gh 登录凭据直连，避免 Windows 凭据管理器弹窗挂起。
+set "PUSH_TARGET=origin v3"
+for /f "delims=" %%T in ('gh auth token 2^>nul') do set "PUSH_TARGET=https://x-access-token:%%T@github.com/InjokerN/siarete.git v3"
 rem 代理偶发 TLS 断连，最多尝试 3 次。
 set /a PUSH_TRY=0
 :push_retry
-git %GITOPT% push origin v3
+git %GITOPT% push %PUSH_TARGET%
 if not errorlevel 1 goto :push_done
 set /a PUSH_TRY+=1
 if !PUSH_TRY! GEQ 3 goto :fail_push
 echo.
-echo 推送中断（代理偶发断连），2 秒后重试 !PUSH_TRY!/3 ...
+echo 推送中断，2 秒后重试 !PUSH_TRY!/3 ...
 ping -n 3 127.0.0.1 >nul
 goto :push_retry
 :push_done

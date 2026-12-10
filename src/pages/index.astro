@@ -9,17 +9,14 @@ import { slides, steps, projects, processOutcomes } from '../data/site';
 import { VIDEO, homeImg } from '../data/media';
 import homeHero1 from '../assets/Home/home-hero-1.jpg';
 import homeHero2 from '../assets/Home/home-hero-2.jpg';
-// 视频屏的底衬图：品牌原图（两枚硬币特写）。全程铺在视频背后，不出现也不消失。
 import heroVideoCover from '../assets/Home/pexels-photo-7708806.avif';
 
-// 首屏素材交由 astro:assets 优化为 JPG，生成构建后的 URL。
 const [heroCoverImg, heroImg1, heroImg2] = await Promise.all([
   getImage({ src: heroVideoCover, format: 'jpg', quality: 80 }),
   getImage({ src: homeHero1, format: 'jpg', quality: 80 }),
   getImage({ src: homeHero2, format: 'jpg', quality: 80 }),
 ]);
 
-// 首屏数据：视频屏的底衬用品牌原图，两个图片屏沿用原素材。
 const heroSlides = slides.map((slide, i) => ({
   ...slide,
   image: i === 0 ? heroCoverImg.src : (i === 1 ? heroImg1.src : heroImg2.src),
@@ -27,164 +24,623 @@ const heroSlides = slides.map((slide, i) => ({
 
 const heroSlide = heroSlides[0];
 const heroVideoId = 'hero-video';
+const base = import.meta.env.BASE_URL;
 
-// 滚动横幅：内容按「份」重复。一份必须至少一屏宽，否则 translateX(-50%) 会在右端留白
-// （原来一份只有 1097px，1440 视口下每次循环末尾会空出约 340px）。4 份可覆盖到 5000px 视口。
-const tickerItems = ['CHALLENGE COINS', 'CUSTOM MEDALS', 'METAL BADGES', 'ENAMEL PINS', 'OEM / ODM', 'WORLDWIDE DELIVERY'];
-const tickerRepeat = 4;
-const tickerRuns = [0, 1];
+type WorkSpec = [string, string];
+
+type WorkCase = {
+  workOrderId: string;
+  tag: string;
+  title: string;
+  detail: string;
+  image: string;
+  result: string;
+  specs: WorkSpec[];
+};
+
+const specsByIndex: WorkSpec[][] = [
+  [
+    ['RELIEF DEPTH', '1.8 mm dual-side 3D die-struck solid brass'],
+    ['EDGE MACHINING', 'Diamond-cut reeded rim + sequential laser ID'],
+    ['SURFACE PATINA', 'Hand-relieved antique bronze + matte lacquer'],
+  ],
+  [
+    ['DIE SILHOUETTE', 'Heavy-gauge 4.0 mm zinc alloy custom cutout'],
+    ['MULTI-TIER RELIEF', 'Sandblasted recessed field + satin raised rim'],
+    ['RIBBON HARDWARE', 'Integrated slot loop · woven satin sublimation'],
+  ],
+  [
+    ['METAL WALLS', '0.25 mm raised brass borders · zero color bleed'],
+    ['ENAMEL FILL', 'Pantone-matched soft enamel · kiln cured'],
+    ['PLATING & CLUTCH', 'Mirror nickel finish · heavy butterfly clutch'],
+  ],
+];
+
+const workCases: WorkCase[] = projects.map((p, i) => ({
+  workOrderId: `WO-0${i + 1}`,
+  tag: p.tag,
+  title: p.title,
+  detail: p.detail,
+  image: p.image,
+  result: p.result,
+  specs: specsByIndex[i] ?? [],
+}));
 ---
 
 <BaseLayout>
-  <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}');--process-bg:url('${homeImg('processManufacturing')}')`}>
+  <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}')`}>
     <SiteChrome>
-      <!-- 首屏：两层媒体交替，实现水平滑动切换。
-           视频屏先由视频（半透明）与遮罩呈现；底衬原图初始带 .is-underlay-pending（透明），
-           等视频真正开始播放后再在视频下方淡出，作为半透明底衬一直保留，
-           确保加载首页时不会先闪出底衬图。 -->
+      <!-- 1. Hero：100dvh 纯视觉序幕，零 CTA 按钮、零滚动引导按钮 -->
       <section class="hero" aria-label="Featured products" data-hero-slides={JSON.stringify(heroSlides)}>
         <div class="hero-media is-video-slide is-underlay-pending" style={`background-image:url('${heroCoverImg.src}')`}></div>
         <div class="hero-media"></div>
-        <video id={heroVideoId} class="hero-video" style="width:100%;height:100%;object-fit:cover" autoplay muted playsinline preload="auto"><source src={VIDEO.heroWebm} type="video/webm"/><source src={VIDEO.heroMp4} type="video/mp4"/></video>
+        <video id={heroVideoId} class="hero-video" autoplay muted playsinline preload="auto"><source src={VIDEO.heroWebm} type="video/webm"/><source src={VIDEO.heroMp4} type="video/mp4"/></video>
         <div class="hero-video-overlay"></div>
         <div class="hero-content">
-          <p class="eyebrow"><span></span><span class="hero-eyebrow">{heroSlide.eyebrow}</span></p>
           <div class="hero-headline">
             <h1><span class="hero-title-top">{heroSlide.titleTop}</span><span class="hero-title-bottom">{heroSlide.titleBottom}</span></h1>
           </div>
         </div>
-        <div class="hero-controls"><div class="hero-dots">{heroSlides.map((_, i) => <button type="button" class:list={['dot', i === 0 && 'active']} data-slide={i} aria-label={`Show slide ${i + 1}`}></button>)}</div></div>
+        <div class="hero-controls">
+          <div class="hero-dots">
+            {heroSlides.map((_, i) => <button type="button" class:list={['dot', i === 0 && 'active']} data-slide={i} aria-label={`Show slide ${i + 1}`}></button>)}
+          </div>
+        </div>
       </section>
 
-      <!-- 滚动内容条：两段完全相同的内容并排，整体位移 -50% 实现无缝循环。
-           间距全部交给 flex gap，段尾用等宽 padding-right 补齐，所以接缝处的节奏和段内一致。 -->
-      <div class="ticker" aria-label="Challenge coins, custom medals, metal badges, enamel pins, OEM/ODM, worldwide delivery">
-        <div class="ticker-track" aria-hidden="true">
-          {tickerRuns.map(() => (
-            <span class="ticker-run">
-              {Array.from({ length: tickerRepeat }).map(() =>
-                tickerItems.map((item) => (<><i>{item}</i><b>&#10037;</b></>))
-              )}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <!-- 产品展示（可复用组件）：紧跟滚动条，先把"能做什么"摆出来 -->
+      <!-- 2. Products：12 列精密模具矩阵 + 全目录深色入口块 -->
       <ProductGrid />
 
-      <!-- 关于我们：先给能力，再给可信度 -->
-      <section class="about section" id="about">
+      <!-- 3A. Craft：无框开放不对称图文叙事 -->
+      <section class="about section" id="about" aria-labelledby="about-title">
         <div class="wrap">
           <div class="about-layout">
-            <div class="about-image image-frame" data-reveal>
+            <div class="about-image image-frame">
               <div class="image-parallax" aria-hidden="true"></div>
               <div class="image-caption">WORKSHOP &amp; CRAFT</div>
             </div>
-            <div class="about-text" data-reveal style="--reveal-delay:90ms">
-              <p class="eyebrow"><span></span>A PARTNER IN CUSTOM METALWORK</p>
-              <h2>BUILT ON<br/><em>CRAFTSMANSHIP.</em></h2>
+            <div class="about-text">
+              <h2 id="about-title">BUILT ON<br/>CRAFTSMANSHIP.</h2>
               <p class="lead">From concept to finished metal products.</p>
               <p>We specialize in custom metal products, helping businesses, organizations and creators transform ideas into distinctive coins, medals and badges. From design development to production details, we work to make each project feel considered, precise and personal.</p>
               <p>Tell us what you want to create. We’ll help you explore the materials, finishes and manufacturing options that bring it to life.</p>
-              <a class="under-link gold-link" href="#contact">DISCOVER OUR APPROACH</a>
-            </div>
-          </div>
-          <div class="capabilities">
-            <div data-reveal style="--reveal-delay:0ms"><strong>DESIGN DEVELOPMENT</strong><span>Artwork &amp; specification support</span></div>
-            <div data-reveal style="--reveal-delay:60ms"><strong>MATERIAL &amp; FINISH</strong><span>Options for your intended look</span></div>
-            <div data-reveal style="--reveal-delay:120ms"><strong>PRODUCTION QUALITY</strong><span>Attention through each stage</span></div>
-            <div data-reveal style="--reveal-delay:180ms"><strong>PROJECT DELIVERY</strong><span>Coordination through dispatch</span></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 滚动叙事舞台：把 sticky 流程区与接住它的案例区包在一起。
-           这样 sticky 的包含块止于案例区末尾，后面的评价/联系/页脚才能透明地摆在画布上。 -->
-      <div class="story-wrap">
-
-      <!-- 定制流程：滚动叙事舞台（图片铺底 + 文字浮层，随滚动淡入上浮 / 停留 / 淡出） -->
-      <section class="process section" id="process">
-        <div class="process-stage">
-          <div class="process-backdrop" aria-hidden="true"></div>
-          <div class="process-veil" aria-hidden="true"></div>
-          <div class="wrap process-foreground">
-            <div class="section-heading">
-              <div>
-                <p class="eyebrow"><span></span>THE CUSTOM PROCESS</p>
-                <h2>FROM FIRST THOUGHT<br/>TO <em>FINISHED FORM.</em></h2>
-              </div>
-              <p class="heading-note">A straightforward process keeps your project moving and gives you clarity at every stage.</p>
-            </div>
-            <div class="process-list">
-              {steps.map(([, title, desc], i) => (
-                <div class="process-step">
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{desc}</p>
-                    <small class="step-outcome">{processOutcomes[i]}</small>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div class="process-caption">DESIGN · TOOLING · FINISH · QUALITY</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 精选案例 -->
-      <section class="work section" id="work">
-        <div class="wrap">
-          <div class="section-heading" data-reveal>
-            <div>
-              <p class="eyebrow"><span></span>A FEW THINGS WE MAKE</p>
-              <h2>MADE FOR<br/><em>A REASON.</em></h2>
-            </div>
-            <p class="heading-note">Every project has its own story, audience and details. Explore examples of what custom metalwork can become.</p>
-          </div>
-          <div class="work-grid">
-            {projects.map((p, i) => (
-              <a href="#contact" class={`work-card work-${i + 1}`} data-reveal style={`--reveal-delay:${i * 75}ms`}>
-                <div class="work-photo">
-                  <div class="photo-media" style={`background-image:url('${p.image}')`}></div>
-                  <b>VIEW PROJECT</b>
-                </div>
-                <div class="work-caption">
-                  <small>{p.tag}</small>
-                  <h3>{p.title}</h3>
-                  <p>{p.detail}</p>
-                  <span class="work-result">{p.result}</span>
-                </div>
+              <a class="editorial-link" href={`${base}/about/`}>
+                <span>DISCOVER OUR APPROACH</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3B. Process：无围框水平 5 阶段工艺细线轨 -->
+      <section class="process section" id="process" aria-labelledby="process-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <h2 id="process-title">FROM FIRST THOUGHT<br/>TO FINISHED FORM.</h2>
+            <p class="heading-note">A straightforward process keeps your project moving and gives you clarity at every stage.</p>
+          </div>
+          <div class="process-rail-open">
+            {steps.map(([no, title, desc], i) => (
+              <article class="process-step-open">
+                <div class="step-meta-row">
+                  <span class="step-dot" aria-hidden="true"></span>
+                  <span class="step-index">{no}</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+                <span class="stage-outcome">{processOutcomes[i]}</span>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      </div>
+      <!-- 4. Selected Work：吸顶光学检视台（Sticky Optical Inspection Stage） -->
+      <section class="work section" id="work" aria-labelledby="work-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <h2 id="work-title">MADE FOR<br/>A REASON.</h2>
+            <p class="heading-note">Every project has its own story, audience and details. Explore examples of what custom metalwork can become.</p>
+          </div>
 
-      <!-- 客户证言：先给证据，再进联系区 -->
+          <div class="opt-layout" data-optical-stage>
+            <aside class="opt-sticky" aria-label="Optical specimen viewport">
+              <div class="opt-bar">
+                <span class="opt-cam" data-opt-cam>CAM-01 // {workCases[0]?.tag}</span>
+                <div class="opt-picks" role="group" aria-label="Select specimen in viewport">
+                  {workCases.map((item, i) => (
+                    <button
+                      type="button"
+                      class:list={['opt-pick', i === 0 && 'is-active']}
+                      data-opt-pick={i}
+                      aria-pressed={i === 0}
+                      aria-label={`View ${item.workOrderId} ${item.tag}`}
+                    >
+                      0{i + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="opt-window" data-opt-window>
+                {workCases.map((item, i) => (
+                  <figure class:list={['opt-slide', i === 0 && 'is-active']} data-opt-slide={i}>
+                    <img src={item.image} alt={`${item.tag}: ${item.title}`} loading={i === 0 ? 'eager' : 'lazy'} />
+                  </figure>
+                ))}
+
+                <div class="opt-reticle" aria-hidden="true">
+                  <span class="ret-ruler top"></span>
+                  <span class="ret-ruler left"></span>
+                  <span class="ret-cross"></span>
+                  <span class="ret-corner tl"></span>
+                  <span class="ret-corner tr"></span>
+                  <span class="ret-corner bl"></span>
+                  <span class="ret-corner br"></span>
+                </div>
+                <div class="opt-blade" aria-hidden="true"></div>
+              </div>
+
+              <div class="opt-readout">
+                <span class="opt-result" data-opt-result>{workCases[0]?.result}</span>
+                <span class="opt-tol">TOL ±0.05 MM</span>
+              </div>
+            </aside>
+
+            <div class="opt-list">
+              {workCases.map((item, i) => (
+                <article
+                  class:list={['opt-item', i === 0 && 'is-active']}
+                  data-opt-item={i}
+                >
+                  <div class="opt-mobile-media">
+                    <img src={item.image} alt={`${item.tag}: ${item.title}`} loading="lazy" />
+                    <span class="opt-mobile-tag">{item.workOrderId} · {item.tag}</span>
+                  </div>
+
+                  <p class="opt-meta">{item.workOrderId} // {item.tag}</p>
+                  <h3>{item.title}</h3>
+                  <p class="opt-detail">{item.detail}</p>
+
+                  <dl class="opt-specs">
+                    {item.specs.map(([label, spec]) => (
+                      <div class="opt-spec-row">
+                        <dt>{label}</dt>
+                        <dd>{spec}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <a href="#contact" class="editorial-link">
+                    <span>DISCUSS THIS SPEC</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Proof：客户证言控制台 -->
       <TestimonialConsole />
 
-      <!-- 联系区（可复用组件） -->
+      <!-- 6. Contact：高意向转化收口 -->
       <ContactSection />
     </SiteChrome>
   </main>
 </BaseLayout>
 
+<style>
+  /* ========================================================================
+     SELECTED WORK — 吸顶光学检视台（左侧视窗与右侧单卡等高、紧凑排布）
+     ======================================================================== */
+  .opt-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .opt-sticky {
+    position: sticky;
+    top: 108px;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-dark-ink);
+  }
+
+  .opt-sticky :focus-visible {
+    outline-color: var(--color-accent-light);
+  }
+
+  .opt-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--palette-a-ffffff-18);
+  }
+
+  .opt-cam {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-accent-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .opt-picks {
+    display: inline-flex;
+    gap: 6px;
+    flex: none;
+  }
+
+  .opt-pick {
+    appearance: none;
+    min-width: 32px;
+    height: 26px;
+    padding: 0 7px;
+    border: 1px solid var(--palette-a-ffffff-18);
+    background: transparent;
+    color: var(--color-dark-muted);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+
+  .opt-pick:hover {
+    border-color: var(--color-accent-light);
+    color: var(--color-dark-ink);
+  }
+
+  .opt-pick.is-active {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent-light);
+    color: var(--color-foundry);
+  }
+
+  .opt-window {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-foundry);
+  }
+
+  .opt-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 0 0);
+  }
+
+  .opt-slide.is-prev {
+    z-index: 1;
+    opacity: 1;
+  }
+
+  .opt-slide.is-active {
+    z-index: 2;
+    opacity: 1;
+  }
+
+  .opt-slide.is-entering {
+    animation: shutterWipe .55s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .opt-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @keyframes shutterWipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  /* 机械光圈扫描锋线 */
+  .opt-blade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background: var(--color-accent-light);
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .opt-window.is-wiping .opt-blade {
+    animation: bladeSweep .55s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  @keyframes bladeSweep {
+    0% { left: 0%; opacity: .95; }
+    92% { left: 100%; opacity: .95; }
+    100% { left: 100%; opacity: 0; }
+  }
+
+  /* 光学标尺与中心十字准星 */
+  .opt-reticle {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .ret-ruler.top {
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--palette-a-ffffff-22) 0 1px,
+      transparent 1px 16px
+    );
+  }
+
+  .ret-ruler.left {
+    position: absolute;
+    left: 0;
+    top: 24px;
+    bottom: 24px;
+    width: 8px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--palette-a-ffffff-22) 0 1px,
+      transparent 1px 16px
+    );
+  }
+
+  .ret-cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    transform: translate(-50%, -50%);
+  }
+
+  .ret-cross::before,
+  .ret-cross::after {
+    content: "";
+    position: absolute;
+    background: var(--palette-a-ffffff-32);
+  }
+
+  .ret-cross::before {
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+
+  .ret-cross::after {
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  .ret-corner {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+  }
+
+  .ret-corner.tl { top: 12px; left: 12px; border-top: 1.5px solid var(--color-accent-light); border-left: 1.5px solid var(--color-accent-light); }
+  .ret-corner.tr { top: 12px; right: 12px; border-top: 1.5px solid var(--color-accent-light); border-right: 1.5px solid var(--color-accent-light); }
+  .ret-corner.bl { bottom: 12px; left: 12px; border-bottom: 1.5px solid var(--color-accent-light); border-left: 1.5px solid var(--color-accent-light); }
+  .ret-corner.br { bottom: 12px; right: 12px; border-bottom: 1.5px solid var(--color-accent-light); border-right: 1.5px solid var(--color-accent-light); }
+
+  .opt-readout {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--palette-a-ffffff-18);
+    background: var(--palette-a-111419-92);
+    font: 500 var(--type-meta)/1.25 var(--font-mono);
+    letter-spacing: .05em;
+  }
+
+  .opt-result {
+    color: var(--color-dark-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .opt-tol {
+    color: var(--color-accent-light);
+    flex: none;
+  }
+
+  /* 右侧 3 份紧凑工程规格卡（单卡高度与左侧光学视窗对齐） */
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .opt-item {
+    min-height: 344px;
+    padding: 24px 0 24px 26px;
+    border-left: 2px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    opacity: .56;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity .26s ease, border-left-color .26s ease;
+  }
+
+  .opt-item:first-child {
+    padding-top: 16px;
+  }
+
+  .opt-item:hover,
+  .opt-item.is-active {
+    opacity: 1;
+  }
+
+  .opt-item.is-active {
+    border-left-color: var(--color-accent);
+  }
+
+  .opt-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 16px;
+  }
+
+  .opt-mobile-media {
+    display: none;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-foundry);
+    margin-bottom: 16px;
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .opt-mobile-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .opt-mobile-tag {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 9px;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-dark-ink);
+  }
+
+  .opt-meta {
+    margin: 0 0 8px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent);
+  }
+
+  .opt-item h3 {
+    margin: 0 0 6px;
+    font: 600 var(--type-subtitle-sm)/1.2 var(--font-display);
+    letter-spacing: -.018em;
+    color: var(--color-ink);
+  }
+
+  .opt-detail {
+    margin: 0 0 14px;
+    font: 400 var(--type-body)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .opt-specs {
+    margin: 0 0 8px;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .opt-spec-row {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--color-hairline);
+    align-items: baseline;
+  }
+
+  .opt-spec-row dt {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-ink-meta);
+  }
+
+  .opt-spec-row dd {
+    margin: 0;
+    font: 400 var(--type-body)/1.45 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 1120px) {
+    .opt-layout {
+      grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+    }
+    .opt-item {
+      min-height: 316px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .opt-layout {
+      grid-template-columns: 1fr;
+    }
+    .opt-sticky {
+      display: none;
+    }
+    .opt-item {
+      min-height: 0;
+      opacity: 1;
+      padding: 20px 0 24px 18px;
+      cursor: default;
+    }
+    .opt-item:first-child {
+      padding-top: 0;
+    }
+    .opt-mobile-media {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .opt-spec-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opt-slide.is-entering,
+    .opt-window.is-wiping .opt-blade {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
 <script>
-  type HeroSlide = { eyebrow: string; titleTop: string; titleBottom: string; image: string };
+  type HeroSlide = { titleTop: string; titleBottom: string; image: string };
 
   const SLIDE_DURATION = 5200;
   const ANIM_DURATION = 1200;
   const VIDEO_SLIDE = 0;
   let active = 0;
-  let frontLayerIndex = 0; // 当前可见的媒体层（0 或 1），与 slide 索引解耦
+  let frontLayerIndex = 0;
   let timer: number | undefined;
   let animToken = 0;
 
   const hero = document.querySelector<HTMLElement>('.hero');
-  const eyebrow = document.querySelector('.hero-eyebrow');
   const titleTop = document.querySelector('.hero-title-top');
   const titleBottom = document.querySelector('.hero-title-bottom');
   const dots = [...document.querySelectorAll<HTMLButtonElement>('.hero-dots .dot')];
@@ -199,17 +655,16 @@ const tickerRuns = [0, 1];
     slides = [];
   }
 
-  const gradient = (image: string) => `linear-gradient(90deg, var(--palette-a-080a0e-84) 0%, var(--palette-a-080a0e-48) 44%, var(--palette-a-080a0e-08) 100%), linear-gradient(0deg, var(--palette-a-080a0e-52), transparent 34%), url('${image}')`;
+  const gradient = (image: string) =>
+    `linear-gradient(90deg, var(--palette-a-1c2026-84) 0%, var(--palette-a-1c2026-44) 44%, var(--palette-a-1c2026-08) 100%), linear-gradient(0deg, var(--palette-a-1c2026-56), transparent 34%), url('${image}')`;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function applyContent(slide: HeroSlide) {
-    if (eyebrow) eyebrow.textContent = slide.eyebrow;
     if (titleTop) titleTop.textContent = slide.titleTop;
     if (titleBottom) titleBottom.textContent = slide.titleBottom;
     dots.forEach((dot, i) => dot.classList.toggle('active', i === active));
   }
 
-  // 每次切换重新播放标题入场动画（移除类 → 强制回流 → 重新添加）。
   function replayTextAnimation() {
     if (!heroContent || reducedMotion) return;
     heroContent.classList.remove('is-text-in');
@@ -217,8 +672,6 @@ const tickerRuns = [0, 1];
     heroContent.classList.add('is-text-in');
   }
 
-  // 底衬原图初始透明（.is-underlay-pending），确保首页加载时视频与遮罩最先呈现；
-  // 等视频真正出画并开始播放后，再把底衬图淡入到半透明视频下方。
   let underlayRevealed = false;
   function revealUnderlay() {
     if (underlayRevealed) return;
@@ -239,8 +692,6 @@ const tickerRuns = [0, 1];
     }
   }
 
-  // 旧层向左淡出，新层从右淡入；动画结束后交换层的角色。
-  // 每次切换都会立即重置上一层动画并重放，避免中途切换时标题跳过动画。
   function showSlide(next: number, animate = true) {
     const target = (next + slides.length) % slides.length;
     const slide = slides[target];
@@ -250,9 +701,7 @@ const tickerRuns = [0, 1];
     const outgoing = layers[frontLayerIndex];
     const incoming = layers[1 - frontLayerIndex];
 
-    // 强制清理上一层可能残留的动画类，保证新动画从头开始。
     layers.forEach((layer) => layer.classList.remove('is-entering', 'is-leaving'));
-    // 层角色立即翻转：incoming 成为新的前台层，动画中途再切换也能选对。
     frontLayerIndex = 1 - frontLayerIndex;
 
     const mediaBg = target === VIDEO_SLIDE ? `url('${slide.image}')` : gradient(slide.image);
@@ -275,14 +724,11 @@ const tickerRuns = [0, 1];
     incoming.classList.add('is-entering');
     outgoing.classList.add('is-leaving');
 
-    // 图片屏：从 1.06 缓慢缩到 1（7s）。用独立的 scale 属性，避开 transform 滑动动画。
-    // 视频屏不缩放；强制回流让起点立即生效，再移除类触发过渡。
     if (target !== VIDEO_SLIDE) {
       incoming.classList.add('is-zoom-start');
       void incoming.offsetWidth;
       incoming.classList.remove('is-zoom-start');
     }
-    // 切到图片屏时先隐藏视频；切回视频屏时立即显示，无需等动画结束。
     if (video && target !== VIDEO_SLIDE) video.classList.add('is-hidden');
 
     active = target;
@@ -291,7 +737,7 @@ const tickerRuns = [0, 1];
     if (target === VIDEO_SLIDE) applyVideo();
 
     window.setTimeout(() => {
-      if (token !== animToken) return; // 已有更新的切换，放弃本次收尾
+      if (token !== animToken) return;
       incoming.classList.remove('is-entering');
       outgoing.classList.remove('is-leaving', 'is-underlay-pending');
       outgoing.style.backgroundImage = '';
@@ -299,7 +745,6 @@ const tickerRuns = [0, 1];
     }, ANIM_DURATION);
   }
 
-  // 计时：视频由其 ended 事件推进；图片屏每 5 秒一次。手动操作会重置。
   function scheduleNext() {
     if (timer !== undefined) window.clearTimeout(timer);
     if (active !== VIDEO_SLIDE) {
@@ -317,97 +762,33 @@ const tickerRuns = [0, 1];
   });
   dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
 
-  // 初始化：视频与遮罩先呈现，等视频真正开始播放后再淡入底层半透明底衬图。
   video?.addEventListener('playing', revealUnderlay);
   if (video && video.readyState >= 3 && !video.paused) revealUnderlay();
   void video?.play().catch(() => {
-    // 自动播放被浏览器拦截时回退展示底衬图
     revealUnderlay();
   });
   video?.addEventListener('error', () => {
     if (active === VIDEO_SLIDE) goTo(1);
   }, true);
 
-  // 滚动渐显：仅对标记元素启用轻量位移与透明度过渡，并尊重系统降动效设置。
-  const revealTargets = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
-  if (reducedMotion || !('IntersectionObserver' in window)) {
-    revealTargets.forEach((el) => el.classList.add('is-visible'));
-  } else {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-    );
-    revealTargets.forEach((el) => observer.observe(el));
-  }
-
-  // ===== 首页视差引擎：上半部分图片层与下方 sticky 舞台共用同一滚动节拍 =====
-  // 一个 scroll 事件 → 一个 rAF → 依次更新两层。上下共用 clamp01/smooth 与同一个调度器，
-  // 才不会出现「下半部分在动、上半部分像一块板子跟着页速走」的割裂感。
+  // 关于区图片视差
   const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
   const smooth = (t: number) => t * t * (3 - 2 * t);
-  const narrow = window.matchMedia('(max-width: 980px)');
+  const narrow = window.matchMedia('(max-width: 900px)');
 
   const aboutFrame = document.querySelector<HTMLElement>('#home .about-image.image-frame');
   const aboutLayer = document.querySelector<HTMLElement>('#home .about-image .image-parallax');
 
-  // 流程区层叠视差：进场(背景钉住视口 / 文字快速上升) → 吸顶(背景慢移 / 文字快移) → 离场(work 覆盖)。
-  // 关键 1：用「文档绝对滚动量 travel」驱动，sticky 吸顶后 rect.top 恒为 0 会锁死进度，不能再用它。
-  // 关键 2：入场阶段本区块仍在文档流里，整块以 1:1 页速上移。只要背景跟着一起走，就永远是「一块板子滑上来」，
-  //         淡入和缩放都救不回来。视差的本体是「背景几乎不动、框子在它上面滑过去」——所以背景必须相对舞台
-  //         反向补偿掉大部分页速（净 0.28×），文字再略微超速（净 1.06×），三层速度差才立得住。
-  //         补偿量由 CSS 里 inset:-6% 0 预留的 12% 高度吸收，任何进度都不会露底。
-  const storySection = document.querySelector<HTMLElement>('#process');
-  const storyStage = document.querySelector<HTMLElement>('#home .process-stage');
-  const storyBackdrop = document.querySelector<HTMLElement>('#home .process-backdrop');
-  const storyForeground = document.querySelector<HTMLElement>('#home .process-foreground');
-  const hasStory = Boolean(storySection && storyStage && storyBackdrop && storyForeground);
-
-  if (!reducedMotion && ((aboutFrame && aboutLayer) || hasStory)) {
-    const storyItems = storyForeground
-      ? [...storyForeground.querySelectorAll<HTMLElement>('.section-heading, .process-step, .process-caption')]
-      : [];
-    // 进度尺必须取流程区的「文档绝对位置」，不能用 sticky 元素自身的 rect.top + scrollY：
-    // sticky 脱粘后会跟着 .story-wrap 一起上移，此时 rect.top+scrollY 得到的是脱粘起点
-    // （约 4102）而非真实文档位置（约 2984）。刷新若恢复到底部，初始化就会用错值 → 进度错位。
-    // .story-wrap 不 sticky，它的 rect.top + scrollY 恒等于流程区的文档位置。
-    const storyWrap = storySection?.parentElement;
-    let sectionTop = storyWrap
-      ? storyWrap.getBoundingClientRect().top + window.scrollY
-      : (storySection ? storySection.getBoundingClientRect().top + window.scrollY : 0);
-    // 入场动画只播放一次：文字完整浮现后锁定为可见。
-    // 否则向上滑离场时 enter 倒放，文字淡出到 0 而 veil 始终不透明 → 只剩暗照片，像被遮罩盖住。
-    let storyRevealed = false;
+  if (!reducedMotion && aboutFrame && aboutLayer) {
     let ticking = false;
 
-    const resetStory = () => {
-      if (!storyBackdrop || !storyForeground) return;
-      storyBackdrop.style.opacity = '';
-      storyBackdrop.style.transform = '';
-      storyForeground.style.opacity = '';
-      storyForeground.style.transform = '';
-      storyItems.forEach((el) => { el.style.opacity = ''; el.style.transform = ''; });
-      storyRevealed = false;
-    };
-
-    // 上半部分：about 图片层相对框子慢移。
-    // 框子随页面 1× 上移；图片滞后于框子，净速度明显低于 1×，与下方背景慢移同向。
-    // 进度尺用「框子中心相对视口中心的偏移」归一化：从视口下方进入时 p≈0.6，离开时 p≈0.1，
-    // p 随滚动减小，所以位移取 (0.5 - smooth(p))——图片相对框子向下滞后，而不是反向超速。
     const updateAbout = () => {
-      if (!aboutFrame || !aboutLayer) return;
       if (narrow.matches) { aboutLayer.style.transform = ''; return; }
       const rect = aboutFrame.getBoundingClientRect();
       const vh = window.innerHeight;
       const frameH = aboutFrame.clientHeight || 1;
       const pad = (aboutLayer.clientHeight - frameH) / 2;
       if (pad <= 0) return;
-      // 留 8% 安全余量：任何滚动位置都不会露出框子底色。
       const maxShift = pad * 0.92;
       const centerOffset = rect.top + rect.height / 2 - vh / 2;
       const p = clamp01((centerOffset + vh) / (vh * 2));
@@ -415,66 +796,92 @@ const tickerRuns = [0, 1];
       aboutLayer.style.transform = `translate3d(0,${shift.toFixed(1)}px,0)`;
     };
 
-    const updateStory = () => {
-      if (!hasStory || !storySection || !storyStage || !storyBackdrop || !storyForeground) return;
-      if (narrow.matches) { resetStory(); return; }
-
-      // 用 story-wrap 更新进度尺：它不 sticky，top+scrollY 恒为流程区文档位置。
-      if (storyWrap) sectionTop = storyWrap.getBoundingClientRect().top + window.scrollY;
-      const rect = storySection.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const travel = window.scrollY - sectionTop;       // -vh(进场) → 0(吸顶) → +vh(离场)
-      const enter = clamp01((travel + vh) / vh);        // 进场 0→1，吸顶后恒为 1
-      const hold = clamp01(travel / vh);                // 吸顶期间 0→1
-      const holdEase = smooth(hold);
-
-      // 背景淡入同样只走一次：一旦到位就锁定，避免反向滚动时照片跟着文字一起淡出。
-      if (enter >= 1) storyRevealed = true;
-
-      // 安全位移预算：背景层比舞台高出 12%（inset:-6% 0），滞后量始终落在预留范围内。
-      const stageH = storyStage.clientHeight || vh;
-      // T = 舞台顶边在视口中的偏移：入场时 100vh → 0，吸顶后恒为 0。它才是入场进度尺。
-      const T = Math.min(Math.max(rect.top, 0), stageH);
-
-      // 背景「钉住视口」：舞台每上移 1px，背景只上移 0.28px（净速度 ≈ 0.28× 页速）。
-      // 这就是视差的本体——画面几乎不动，框子在它上面滑过去。滞后量 0.72T 由 CSS 里
-      // inset:-6% 0 预留的 12% 高度吸收（0.72T ≤ 0.72H 时底部仍被覆盖，顶边恒在舞台之上），
-      // 所以任何进度都不会露出区块底色。
-      const bgShift = -0.72 * T - 0.045 * stageH * holdEase;
-      const bgOpacity = storyRevealed ? 1 : smooth(clamp01(enter / 0.34));
-      storyBackdrop.style.opacity = bgOpacity.toFixed(3);
-      storyBackdrop.style.transform = `translate3d(0,${bgShift.toFixed(1)}px,0)`;
-
-      // 前景：净速度 1.06× 页速——起始位置比终位更低，所以比舞台走得更多、更快，
-      // 与 0.28× 的背景形成约 0.78× 舞台高的位移差，三层纵深才成立。
-      // 吸顶后继续上浮 9%，仍快于背景。离场交给 work 覆盖，不主动淡出。
-      const fgShift = 0.06 * T - 0.09 * stageH * holdEase;
-      const fgOpacity = storyRevealed ? 1 : smooth(clamp01((enter - 0.04) / 0.52));
-      storyForeground.style.opacity = fgOpacity.toFixed(3);
-      storyForeground.style.transform = `translate3d(0,${fgShift.toFixed(1)}px,0)`;
-
-      // 逐条错峰浮现：标题 → 5 个步骤 → 标注，自顶部往下依次出现，吸顶前全部到位。
-      // storyRevealed 后锁定，向上滑离场时不再倒放淡出。
-      storyItems.forEach((el, i) => {
-        const local = storyRevealed ? 1 : smooth(clamp01((enter - 0.14 - i * 0.07) / 0.42));
-        el.style.opacity = local.toFixed(3);
-        el.style.transform = `translate3d(0,${((1 - local) * 40).toFixed(1)}px,0)`;
-      });
-    };
-
-    const update = () => {
-      ticking = false;
-      updateAbout();
-      updateStory();
-    };
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
-      requestAnimationFrame(update);
+      requestAnimationFrame(() => {
+        ticking = false;
+        updateAbout();
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     narrow.addEventListener('change', onScroll);
-    update();
+    updateAbout();
+  }
+
+  // SELECTED WORK：吸顶光学检视台
+  const opticalStage = document.querySelector<HTMLElement>('#work [data-optical-stage]');
+  if (opticalStage) {
+    const slides3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-slide]')];
+    const picks3B = [...opticalStage.querySelectorAll<HTMLButtonElement>('[data-opt-pick]')];
+    const items3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-item]')];
+    const optWindow = opticalStage.querySelector<HTMLElement>('[data-opt-window]');
+    const camReadout = opticalStage.querySelector<HTMLElement>('[data-opt-cam]');
+    const resultReadout = opticalStage.querySelector<HTMLElement>('[data-opt-result]');
+    const optData = [
+      { cam: 'CAM-01 // CHALLENGE COIN', result: '3D DIE-STRUCK · ANTIQUE BRASS · REEDED EDGE' },
+      { cam: 'CAM-02 // COMMEMORATIVE MEDAL', result: 'CUSTOM SILHOUETTE · HIGH RELIEF · WOVEN RIBBON' },
+      { cam: 'CAM-03 // ENAMEL BADGE', result: 'SOFT ENAMEL · POLISHED PLATING · CLUTCH BACK' },
+    ];
+
+    let activeOpt = 0;
+    let wipeTimer: number | undefined;
+
+    const activateOptical = (nextIdx: number) => {
+      if (nextIdx === activeOpt || nextIdx < 0 || nextIdx >= slides3B.length) return;
+      const prevIdx = activeOpt;
+      activeOpt = nextIdx;
+
+      slides3B.forEach((s, si) => {
+        s.classList.remove('is-prev', 'is-entering');
+        s.classList.toggle('is-active', si === nextIdx);
+        if (si === prevIdx) s.classList.add('is-prev');
+        if (si === nextIdx && !reducedMotion) {
+          void s.offsetWidth;
+          s.classList.add('is-entering');
+        }
+      });
+
+      if (optWindow && !reducedMotion) {
+        optWindow.classList.remove('is-wiping');
+        void optWindow.offsetWidth;
+        optWindow.classList.add('is-wiping');
+        if (wipeTimer) window.clearTimeout(wipeTimer);
+        wipeTimer = window.setTimeout(() => optWindow.classList.remove('is-wiping'), 560);
+      }
+
+      picks3B.forEach((p, pi) => {
+        const selected = pi === nextIdx;
+        p.classList.toggle('is-active', selected);
+        p.setAttribute('aria-pressed', String(selected));
+      });
+
+      items3B.forEach((item, ii) => item.classList.toggle('is-active', ii === nextIdx));
+
+      const meta = optData[nextIdx];
+      if (meta) {
+        if (camReadout) camReadout.textContent = meta.cam;
+        if (resultReadout) resultReadout.textContent = meta.result;
+      }
+    };
+
+    picks3B.forEach((btn, idx) => btn.addEventListener('click', () => activateOptical(idx)));
+    items3B.forEach((item, idx) => item.addEventListener('click', () => activateOptical(idx)));
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (narrow.matches) return;
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const idx = Number((entry.target as HTMLElement).dataset.optItem ?? -1);
+            if (idx >= 0) activateOptical(idx);
+          });
+        },
+        { rootMargin: '-22% 0px -52% 0px', threshold: 0.01 },
+      );
+      items3B.forEach((item) => observer.observe(item));
+    }
   }
 </script>

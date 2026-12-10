@@ -1,9 +1,7 @@
 ---
 /**
- * 首页评价控制台（参考稿 MODULE 01 的适配版）。
- * 放在联系区上方，形成「证明 → 行动」的收尾节奏。
- * 适配取舍：去掉橙色点缀与 // 装饰；用 tablist 语义 + 键盘导航替代纯 click；
- * 不做位移动画，因此无需 prefers-reduced-motion 分支。
+ * 首页评价控制台（Proof in Production）。
+ * 放在联系区上方，形成「证明 → 行动」的收尾节奏；保留 tablist 语义与键盘导航。
  */
 import { testimonials } from '../data/site';
 
@@ -12,11 +10,8 @@ const [first] = testimonials;
 
 <section class="testimonials section" id="testimonials" aria-labelledby="testimonials-title">
   <div class="wrap">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow"><span></span>WHAT CLIENTS SAY</p>
-        <h2 id="testimonials-title">PROOF IN<br/><em>PRODUCTION.</em></h2>
-      </div>
+    <div class="section-heading is-stacked">
+      <h2 id="testimonials-title">PROOF IN PRODUCTION.</h2>
       <p class="heading-note">Real orders, real tolerances. Select a client below to read what mattered most in their project.</p>
     </div>
 
@@ -56,19 +51,17 @@ const [first] = testimonials;
 </section>
 
 <style>
-  /* 区块不设底色：文字与框体直接摆在整页画布上。
-     sticky 已被 story-wrap 限制在流程+案例区内，不会再透出来。 */
   .console {
     display: grid;
     grid-template-columns: 1.3fr .7fr;
-    border: 1px solid var(--palette-a-ffffff-09);
-    background: var(--hm-card);
+    border: 1px solid var(--color-hairline);
+    background: var(--color-plate);
     min-height: 440px;
   }
 
   .quote-pane {
     padding: 48px 52px;
-    border-right: 1px solid var(--palette-a-ffffff-09);
+    border-right: 1px solid var(--color-hairline);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -76,17 +69,18 @@ const [first] = testimonials;
   }
 
   .verified-tag {
-    margin: 0 0 24px;
+    margin: 0 0 22px;
     font: 500 var(--type-meta)/1.4 var(--font-mono);
-    letter-spacing: .12em;
-    color: var(--hm-decor);
+    letter-spacing: .09em;
+    color: var(--color-accent);
   }
 
   .quote-text {
     margin: 0;
-    font: 400 var(--type-quote)/1.55 var(--font-mono);
-    letter-spacing: -.015em;
-    color: var(--hm-ink);
+    font: 400 var(--type-quote)/1.55 var(--font-body);
+    letter-spacing: -.012em;
+    color: var(--color-ink);
+    max-width: 54ch;
   }
 
   .author-bar {
@@ -94,20 +88,20 @@ const [first] = testimonials;
     justify-content: space-between;
     align-items: flex-end;
     gap: 24px;
-    border-top: 1px solid var(--palette-a-ffffff-09);
+    border-top: 1px solid var(--color-hairline);
     padding-top: 20px;
   }
 
   .author-name {
     margin: 0 0 5px;
-    font: 600 var(--type-subtitle)/1.3 var(--font-body);
-    color: var(--hm-ink);
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-ink);
   }
 
   .author-role {
     margin: 0;
-    font: 400 var(--type-meta)/1.5 var(--font-mono);
-    color: var(--hm-muted);
+    font: 400 var(--type-caption)/1.5 var(--font-body);
+    color: var(--color-ink-muted);
   }
 
   .order-spec {
@@ -115,8 +109,9 @@ const [first] = testimonials;
     white-space: pre-line;
     text-align: right;
     font: 400 var(--type-meta)/1.6 var(--font-mono);
+    font-variant-numeric: tabular-nums;
     letter-spacing: .04em;
-    color: var(--hm-decor);
+    color: var(--color-ink-meta);
   }
 
   .select-list {
@@ -128,66 +123,92 @@ const [first] = testimonials;
     flex: 1;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--palette-a-ffffff-09);
+    border-bottom: 1px solid var(--color-hairline);
     padding: 22px 26px;
     text-align: left;
     cursor: pointer;
-    color: var(--hm-muted);
+    color: var(--color-ink-muted);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 5px;
-    transition: background-color .2s, color .2s, box-shadow .2s;
+    gap: 6px;
+    transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
   }
 
-  .select-btn:last-child { border-bottom: 0; }
+  .select-btn:last-child {
+    border-bottom: 0;
+  }
 
   .select-btn:hover,
   .select-btn.is-active {
-    background: var(--hm-card-hover);
-    color: var(--hm-ink);
-    box-shadow: inset 3px 0 0 var(--hm-accent);
+    background: var(--color-plate-hover);
+    color: var(--color-ink);
+    box-shadow: inset 3px 0 0 var(--color-accent);
   }
 
   .org {
-    font: 600 var(--type-lead)/1.3 var(--font-body);
+    font: 600 var(--type-lead)/1.3 var(--font-display);
   }
 
   .meta {
-    font: 400 var(--type-meta)/1.5 var(--font-mono);
+    font: 400 var(--type-meta)/1.45 var(--font-mono);
+    font-variant-numeric: tabular-nums;
     letter-spacing: .04em;
-    color: var(--hm-decor);
+    color: var(--color-ink-meta);
   }
 
-  @media(max-width: 980px) {
-    .console { grid-template-columns: 1fr; }
+  @media (max-width: 980px) {
+    .console {
+      grid-template-columns: 1fr;
+    }
     .quote-pane {
       border-right: 0;
-      border-bottom: 1px solid var(--palette-a-ffffff-09);
+      border-bottom: 1px solid var(--color-hairline);
       padding: 36px 32px;
     }
-    .select-list { flex-direction: row; flex-wrap: wrap; }
+    .select-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
     .select-btn {
       flex: 1 1 50%;
-      border-bottom: 1px solid var(--palette-a-ffffff-09);
-      border-right: 1px solid var(--palette-a-ffffff-09);
+      border-bottom: 1px solid var(--color-hairline);
+      border-right: 1px solid var(--color-hairline);
     }
-    .select-btn:nth-child(2n) { border-right: 0; }
-    .select-btn:nth-last-child(-n+2) { border-bottom: 0; }
+    .select-btn:nth-child(2n) {
+      border-right: 0;
+    }
+    .select-btn:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
   }
 
-  @media(max-width: 640px) {
-    .quote-pane { padding: 28px 20px; gap: 28px; }
-    .author-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
-    .order-spec { text-align: left; }
-    .select-list { flex-direction: column; flex-wrap: nowrap; }
+  @media (max-width: 640px) {
+    .quote-pane {
+      padding: 28px 20px;
+      gap: 28px;
+    }
+    .author-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .order-spec {
+      text-align: left;
+    }
+    .select-list {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
     .select-btn {
       flex: none;
       border-right: 0;
-      border-bottom: 1px solid var(--palette-a-ffffff-09);
-      padding: 16px 20px;
+      border-bottom: 1px solid var(--color-hairline);
+      padding: 18px 20px;
     }
-    .select-btn:last-child { border-bottom: 0; }
+    .select-btn:last-child {
+      border-bottom: 0;
+    }
   }
 </style>
 
