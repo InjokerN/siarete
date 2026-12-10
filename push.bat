@@ -136,6 +136,9 @@ ping -n 3 127.0.0.1 >nul
 goto :push_retry
 :push_done
 
+rem 用 URL 推送不会更新本地 remote-tracking 引用，补一次 fetch 保持状态一致。
+git %GITOPT% fetch origin v3
+
 echo.
 echo ============================================
 echo  成功：源码已推送到 GitHub v3 分支。
