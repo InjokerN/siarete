@@ -1,829 +1,1394 @@
 ---
+/*
+  PAGE: /about/
+  FILE: src/pages/about.astro
+  ROLE: 关于我们（无传统 Hero）— 一镜到底贯穿式暗房工坊底片 + 滚动驱动光学镜头推拉/聚光位移 + 交互式车间工序与十年轨迹
+*/
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
+import { factoryStats, siteMeta, withBase } from '../data/site';
+import { productCatalog } from '../data/products';
+import { MEDIA } from '../data/media';
+
+const telemetryDetails = [
+  {
+    ...factoryStats[0],
+    coord: 'EST. 2015 · ZHONGSHAN',
+    note: 'Started with regional die-struck sports medals; now exporting bespoke metalwork worldwide.',
+    panX: '-2%',
+    panY: '-2%',
+    scale: '1.05',
+  },
+  {
+    ...factoryStats[1],
+    coord: 'ONE ROOF · ZERO BROKERS',
+    note: 'CNC die engraving, stamping, die-casting, enamel coloring, electroplating and packing.',
+    panX: '3%',
+    panY: '-1%',
+    scale: '1.08',
+  },
+  {
+    ...factoryStats[2],
+    coord: 'DEDICATED CRAFTSMEN',
+    note: 'Toolmakers, colorists, plating technicians and piece-by-piece QC inspectors on one team.',
+    panX: '-3%',
+    panY: '2%',
+    scale: '1.09',
+  },
+  {
+    ...factoryStats[3],
+    coord: 'DHL · FEDEX · AIR & SEA',
+    note: 'Direct factory dispatch to North America, Europe, Asia-Pacific and the Middle East.',
+    panX: '2%',
+    panY: '3%',
+    scale: '1.06',
+  },
+];
+
+const commitments = [
+  {
+    no: '01',
+    title: 'We design with you, not for you.',
+    body: 'You receive a free digital artwork proof and revise it until the layout, line weights and colors are right. Nothing is cut in steel before you sign off.',
+    linkHref: withBase('/products/#how-to-order'),
+    linkLabel: 'See how ordering works',
+  },
+  {
+    no: '02',
+    title: 'We quote honestly.',
+    body: 'Unit price, custom tooling cost and lead time are quoted as separate, itemized lines — so you can see exactly what each decision costs.',
+  },
+  {
+    no: '03',
+    title: 'We ship on time.',
+    body: 'We confirm your target delivery window before you commit to production, and alert you immediately if any finishing step threatens the schedule.',
+  },
+  {
+    no: '04',
+    title: 'Your design stays yours.',
+    body: 'An NDA is available before any files are shared. Molds are stored free for 3–5 years for effortless reorders — or destroyed on written request.',
+  },
+];
+
+const floorStages = [
+  {
+    no: '01',
+    code: 'BAY A · CNC & FORMING',
+    title: 'Production',
+    metric: '7-DAY T1 SAMPLE',
+    body: 'Your design enters our Zhongshan line directly. One coordinated team owns your order end to end — artwork proof, CNC steel die cutting, hydraulic stamping or zinc-alloy casting, and enamel fill.',
+    panX: '-4%',
+    panY: '-2%',
+    scale: '1.11',
+  },
+  {
+    no: '02',
+    code: 'BAY B · D65 LIGHT & GAUGE',
+    title: '100% Inspection',
+    metric: 'EVERY PIECE CHECKED',
+    body: 'Every finished piece is checked for relief sharpness, plating tone, Pantone enamel fill and clutch or ring tension before moving on. Not a random lot pull — every single piece.',
+    panX: '3%',
+    panY: '-3%',
+    scale: '1.14',
+  },
+  {
+    no: '03',
+    code: 'BAY C · PACK & CUSHION',
+    title: 'Warehouse',
+    metric: 'RETAIL & CEREMONY READY',
+    body: 'Counted, paired with individual OPP bags, printed retail backing cards, acrylic capsules or rigid velvet boxes, and foam-cushioned inside export cartons.',
+    panX: '4%',
+    panY: '2%',
+    scale: '1.09',
+  },
+  {
+    no: '04',
+    code: 'BAY D · GLOBAL DISPATCH',
+    title: 'Shipping',
+    metric: '7–10 DAYS EXPRESS',
+    body: 'Dispatched via DHL, FedEx, dedicated air freight or sea cargo to 50+ countries — with tracking and customs documentation handled directly from our desk.',
+    panX: '-2%',
+    panY: '3%',
+    scale: '1.06',
+  },
+];
+
+const timeline = [
+  {
+    year: '2015',
+    title: 'Founded in Zhongshan, China',
+    body: 'Started with die-struck medals and woven ribbons for regional sports organizers in Guangdong.',
+  },
+  {
+    year: '2017',
+    title: 'First direct export orders',
+    body: 'Opened direct factory shipments to Europe and North America — reaching 15 countries in our first export year.',
+  },
+  {
+    year: '2019',
+    title: 'ISO 9001:2015 certified',
+    body: 'Formalized our 3-stage quality gate across blank forming, post-plating color check and pre-carton packing.',
+  },
+  {
+    year: '2021',
+    title: 'Tooling brought 100% in-house',
+    body: 'Built CNC file-to-die engraving and hardened mold maintenance inside our workshop, cutting physical sampling to ~7 days.',
+  },
+  {
+    year: '2023',
+    title: '80,000-piece single order',
+    body: 'Completed our largest single-brief custom run to date — piece-by-piece inspected and delivered on schedule.',
+  },
+  {
+    year: '2025',
+    title: '50+ countries shipped',
+    body: 'Expanded to a 30+ specialist team across 2,000+ m², serving race directors, units, clubs and retail brands worldwide.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Do you sign NDAs?',
+    a: 'Yes. We sign an NDA whenever a client asks, before any artwork or CAD files are shared. Your design, files and custom mold remain yours.',
+  },
+  {
+    q: 'Can I visit the factory?',
+    a: `Yes. We welcome buyer and third-party audits at our facility (${siteMeta.address}). Contact us ahead of your trip and we will arrange everything.`,
+  },
+  {
+    q: 'What if there is a quality issue?',
+    a: 'We remake or refund. Every order passes piece-by-piece QC before shipment so defects are rare — if anything falls short of the signed sample, we fix it.',
+  },
+  {
+    q: 'Do you keep my mold after production?',
+    a: 'Molds are stored free of charge in our tooling archive for 3–5 years so repeat orders need no new mold fee. If your program is confidential, we destroy the mold on written request.',
+  },
+  {
+    q: 'Can you handle rush orders?',
+    a: 'Yes. Tell us your fixed event date and quantity first — we calculate backward from delivery and confirm honestly whether we can hit it before you commit.',
+  },
+];
 ---
 
-<BaseLayout surface="pewter" title="About Us | SIARETE" description="AUREL Metal Works — a specialist manufacturing partner for custom coins, medals, badges and enamel pins.">
-  <SiteChrome>
-    <main class="about-page">
-<section class="hero">
-      <div class="hero-image" role="img" aria-label="Dark, atmospheric close-up of a creative workshop"></div>
-      <div class="hero-content">
-        <div class="hero-kicker">AUREL METAL WORKS &nbsp; / &nbsp; WHO WE ARE</div>
-        <h1>Made with<br><span>intention.</span></h1>
-        <div class="hero-bottom">
-          <p>We turn ideas into objects with presence — custom metal pieces made to be held, remembered and kept.</p>
-          <span class="hero-index">01 — THE COMPANY</span>
-        </div>
-      </div>
-      <div class="scroll-cue">SCROLL TO DISCOVER</div>
-    </section>
+<BaseLayout
+  surface="pewter"
+  title="About CM Crafts & Gifts | SIARETE — Custom Metal Manufacturer Since 2015"
+  description="Custom metal crafts manufacturer since 2015 — ISO 9001:2015 certified and BSCI audited. Step inside our 2,000+ m² Zhongshan workshop: tooling, production, 100% QC and worldwide shipping."
+>
+  <SiteChrome chromeMode="dark-canvas">
+    <main class="about-immersion" id="about-immersion">
+      <!-- 贯穿顶底的全视口暗房工坊底片层（随滚动与悬停驱动平滑镜头推拉与聚光位移） -->
+      <div
+        class="ab-canvas"
+        aria-hidden="true"
+        style={`--ab-bg-primary:url('${MEDIA.about.artisanBench}'); --ab-bg-secondary:url('${MEDIA.heroes.about}')`}
+      >
+        <div class="ab-canvas-photo ab-photo-main"></div>
+        <div class="ab-canvas-photo ab-photo-alt"></div>
+        <div class="ab-canvas-spotlight"></div>
+        <div class="ab-canvas-gridlines"></div>
 
-    <section class="section manifesto">
-      <div class="shell manifesto-grid">
-        <div class="manifesto-side reveal">
-          <div class="eyebrow">Our point of view</div>
-          <div class="side-note">Not simply made.<br>Considered, refined<br>and made to matter.</div>
-        </div>
-        <div class="manifesto-main reveal">
-          <h2>Metal is our medium.<br><em>Meaning is our material.</em></h2>
-          <div class="manifesto-copy">
-            <p>Some objects mark a moment. Others represent a team, a promise, a milestone or a story worth carrying forward. We believe those objects deserve more than a production line. They deserve attention at every stage.</p>
-            <p>AUREL is a specialist manufacturing partner for custom metal products. We bring design thinking and production knowledge together to help brands, organisations and creators make pieces that feel as considered as the ideas behind them.</p>
+        <!-- 光学取景器准星与实时工坊视窗 HUD（桌面端悬浮在留白视窗侧） -->
+        <div class="ab-hud" id="ab-hud">
+          <div class="ab-reticle">
+            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
+              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
+              <circle cx="60" cy="60" r="22" />
+              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
+            </svg>
+            <span class="ab-hud-code" id="ab-hud-code">VIEWPORT 01 / 05</span>
+          </div>
+          <div class="ab-hud-meta">
+            <strong id="ab-hud-label">ZHONGSHAN FOUNDRY · EST. 2015</strong>
+            <span id="ab-hud-coord">22°38′N · 113°15′E · 2,000+ M² IN-HOUSE</span>
           </div>
         </div>
       </div>
-    </section>
 
-    <section class="section story">
-      <div class="shell">
-        <div class="story-top reveal">
-          <div>
-            <div class="eyebrow">The AUREL approach</div>
-            <h2>Built on craft.<br>Driven by detail.</h2>
+      <!-- 侧边 5 段章节快速锚点轨 -->
+      <nav class="ab-rail" aria-label="Factory chapters">
+        <a href="#stage-origin" class="is-active" data-rail-link="01"><span>01</span><small>Origin</small></a>
+        <a href="#stage-pledge" data-rail-link="02"><span>02</span><small>Pledge</small></a>
+        <a href="#stage-floor" data-rail-link="03"><span>03</span><small>Floor</small></a>
+        <a href="#stage-decade" data-rail-link="04"><span>04</span><small>Decade</small></a>
+        <a href="#stage-lines" data-rail-link="05"><span>05</span><small>Lines &amp; FAQ</small></a>
+      </nav>
+
+      <!-- STAGE 01: 无 Hero 边界框 · 空间开场与交互遥测矩阵 -->
+      <section
+        class="ab-stage ab-stage-opening"
+        id="stage-origin"
+        data-ab-stage="01"
+        data-hud-title="ZHONGSHAN FOUNDRY · EST. 2015"
+        data-hud-sub="22°38′N · 113°15′E · ISO 9001:2015 & BSCI"
+        data-pan-x="0%"
+        data-pan-y="0%"
+        data-scale="1.04"
+        data-spot-x="68%"
+        data-spot-y="42%"
+        data-alt-mix="0"
+      >
+        <div class="wrap ab-open-layout">
+          <div class="ab-open-copy">
+            <p class="ab-coord-stamp">
+              <span class="ab-pulse" aria-hidden="true"></span>
+              22°38′N · 113°15′E &nbsp;/&nbsp; CM CRAFTS &amp; GIFTS · XIAOLAN, ZHONGSHAN
+            </p>
+            <h1>
+              Made in-house.
+              <span class="ab-stroke-line">Made to be kept.</span>
+            </h1>
+            <p class="ab-open-lead">
+              No trading middlemen and no blind subcontracting. Every custom medal, challenge coin, enamel pin and metal gift moves from steel die engraving to final piece-by-piece inspection under our own roof — shipped directly to buyers in 50+ countries.
+            </p>
+            <div class="ab-open-badges">
+              <span>ISO 9001:2015 CERTIFIED</span>
+              <span>BSCI AUDITED FLOOR</span>
+              <span>FREE 3–5 YR MOLD ARCHIVE</span>
+            </div>
           </div>
-          <p>From the first sketch to the final finish, good work is a sequence of thoughtful decisions. We look beyond the shape of a product to understand how it should feel, function and represent the people behind it.</p>
-        </div>
-        <div class="story-image reveal">
-          <img src="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=2000&q=85" alt="Artisan workspace with carefully arranged materials and tools" loading="lazy">
-          <span class="image-count">FIG. 01 / THE MAKING MINDSET</span>
-          <span class="image-caption">A considered process, from concept to completion</span>
-        </div>
-        <div class="story-foot reveal">
-          <span>OUR ROLE</span>
-          <p>We connect creative ambition with manufacturing reality. That means asking the right questions early, advising on materials and finishes, and keeping the details aligned as a project moves from concept into production.</p>
-        </div>
-      </div>
-    </section>
 
-    <section class="section capabilities">
-      <div class="shell">
-        <div class="cap-head reveal">
-          <div>
-            <div class="eyebrow">What we make</div>
-            <h2>One medium.<br>Many ways to express it.</h2>
+          <!-- 错落悬浮工坊遥测模块（鼠标移入驱动背景镜头微推拉并展开实证说明） -->
+          <div class="ab-telemetry-cluster" role="list" aria-label="Factory capacity telemetry">
+            {telemetryDetails.map((item, idx) => (
+              <article
+                class:list={['ab-tele-card', { 'is-offset': idx % 2 === 1 }]}
+                role="listitem"
+                tabindex="0"
+                data-focus-pan-x={item.panX}
+                data-focus-pan-y={item.panY}
+                data-focus-scale={item.scale}
+              >
+                <span class="ab-tele-coord">{item.coord}</span>
+                <strong>{item.value}</strong>
+                <span class="ab-tele-label">{item.label}</span>
+                <p>{item.note}</p>
+              </article>
+            ))}
           </div>
-          <p>Different forms. Different purposes. The same commitment to precision and character.</p>
         </div>
-        <div class="cap-list">
-          <a class="cap-row reveal" href={import.meta.env.BASE_URL + '/products/#coins'}>
-            <span class="cap-no">01</span><h3>Challenge Coins</h3>
-            <p>Custom two-sided pieces with depth, symbolism and a strong sense of identity.</p><span class="cap-arrow">↗</span>
-          </a>
-          <a class="cap-row reveal" href={import.meta.env.BASE_URL + '/products/#medals'}>
-            <span class="cap-no">02</span><h3>Medals & Awards</h3>
-            <p>Made to recognise achievement, commemorate milestones and honour effort.</p><span class="cap-arrow">↗</span>
-          </a>
-          <a class="cap-row reveal" href={import.meta.env.BASE_URL + '/products/#badges'}>
-            <span class="cap-no">03</span><h3>Metal Badges</h3>
-            <p>Distinctive emblems for organisations, teams, institutions and brands.</p><span class="cap-arrow">↗</span>
-          </a>
-          <a class="cap-row reveal" href={import.meta.env.BASE_URL + '/products/#pins'}>
-            <span class="cap-no">04</span><h3>Enamel Pins</h3>
-            <p>Colour, line and metal brought together in a compact, expressive format.</p><span class="cap-arrow">↗</span>
-          </a>
-          <a class="cap-row reveal" href={import.meta.env.BASE_URL + '/products/#accessories'}>
-            <span class="cap-no">05</span><h3>Custom Metal Pieces</h3>
-            <p>Special formats and finishing details shaped around a specific brief.</p><span class="cap-arrow">↗</span>
-          </a>
+      </section>
+
+      <!-- STAGE 02: 右侧悬浮暗钢叙事舱（左侧留出 40% 透视空窗欣赏贯穿工坊底片） -->
+      <section
+        class="ab-stage"
+        id="stage-pledge"
+        data-ab-stage="02"
+        data-hud-title="FOUR COMMITMENTS BEFORE STEEL IS CUT"
+        data-hud-sub="ITEMIZED QUOTES · SIGNED PROOF · NDA PROTECTION"
+        data-pan-x="-3.5%"
+        data-pan-y="-1.5%"
+        data-scale="1.1"
+        data-spot-x="26%"
+        data-spot-y="48%"
+        data-alt-mix="0"
+      >
+        <div class="wrap ab-asymmetric is-right">
+          <div class="ab-chamber">
+            <header class="ab-chamber-head">
+              <h2>Four commitments before any tool is cut.</h2>
+              <p>
+                Custom manufacturing goes wrong when details are assumed. We separate pricing lines, lock artwork before cutting steel, and hold every batch to the approved sample.
+              </p>
+            </header>
+
+            <div class="ab-pledge-list">
+              {commitments.map((c) => (
+                <article class="ab-pledge-item">
+                  <span class="ab-idx">{c.no}</span>
+                  <div>
+                    <h3>{c.title}</h3>
+                    <p>{c.body}</p>
+                    {c.linkHref && (
+                      <a class="ab-text-link" href={c.linkHref}>
+                        {c.linkLabel}
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section numbers">
-      <div class="shell numbers-grid">
-        <div class="number-item reveal"><strong>01</strong><span>Clear point of contact</span><small>One coordinated project conversation</small></div>
-        <div class="number-item reveal"><strong>02</strong><span>Design to production</span><small>Creative intent meets practical execution</small></div>
-        <div class="number-item reveal"><strong>03</strong><span>Detail-led review</span><small>Attention to finish, form and consistency</small></div>
-        <div class="number-item reveal"><strong>∞</strong><span>Room to customise</span><small>Materials, dimensions and finishes to brief</small></div>
-      </div>
-    </section>
+      <!-- STAGE 03: 左侧交互式车间四工序检视舱（点击/悬停切换工位镜头与现场状态） -->
+      <section
+        class="ab-stage"
+        id="stage-floor"
+        data-ab-stage="03"
+        data-hud-title="FROM FILE TO FREIGHT · ONE WORKSHOP"
+        data-hud-sub="10 INDUSTRIAL AVENUE · XIAOLAN TOWN, ZHONGSHAN"
+        data-pan-x="3.5%"
+        data-pan-y="-2%"
+        data-scale="1.12"
+        data-spot-x="74%"
+        data-spot-y="52%"
+        data-alt-mix="1"
+      >
+        <div class="wrap ab-asymmetric is-left">
+          <div class="ab-chamber ab-chamber-wide">
+            <header class="ab-chamber-head">
+              <h2>One workshop. Every step from file to freight.</h2>
+              <p>
+                Keeping CNC die engraving, forming, enamel coloring and export packing under one roof eliminates hand-off delays. Select any station below to inspect how an order moves across our floor.
+              </p>
+            </header>
 
-    <section class="section standards">
-      <div class="shell standards-grid">
-        <div class="standards-title reveal">
-          <div class="eyebrow">What we stand for</div>
-          <h2>Good work<br>is never an<br>accident.</h2>
-          <span class="vertical">THE STANDARD WE WORK TOWARDS</span>
+            <div class="ab-bay-tabs" role="tablist" aria-label="Workshop stations">
+              {floorStages.map((st, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class:list={['ab-bay-tab', { 'is-active': idx === 0 }]}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-bay-index={idx}
+                  data-focus-pan-x={st.panX}
+                  data-focus-pan-y={st.panY}
+                  data-focus-scale={st.scale}
+                >
+                  <span class="ab-bay-no">{st.no}</span>
+                  <strong>{st.title}</strong>
+                  <small>{st.metric}</small>
+                </button>
+              ))}
+            </div>
+
+            <div class="ab-bay-readout">
+              {floorStages.map((st, idx) => (
+                <div
+                  class:list={['ab-bay-panel', { 'is-active': idx === 0 }]}
+                  role="tabpanel"
+                  data-bay-panel={idx}
+                  hidden={idx !== 0}
+                >
+                  <div class="ab-bay-panel-top">
+                    <span>{st.code}</span>
+                    <b>{st.metric}</b>
+                  </div>
+                  <h3>{st.no} — {st.title}</h3>
+                  <p>{st.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-        <div class="standards-content">
-          <article class="standard reveal">
-            <span class="standard-no">A / 01</span>
-            <div><h3>Clarity before production</h3><p>We believe a strong result starts with a clear brief. We work to align artwork, dimensions, materials, finishes and intended use before a project moves forward.</p></div>
-          </article>
-          <article class="standard reveal">
-            <span class="standard-no">A / 02</span>
-            <div><h3>Respect for the details</h3><p>Relief, edge treatment, colour separation and surface finish all shape the final object. Small decisions deserve proper consideration.</p></div>
-          </article>
-          <article class="standard reveal">
-            <span class="standard-no">A / 03</span>
-            <div><h3>Partnership, not hand-off</h3><p>We aim to make collaboration straightforward, responsive and transparent — from early questions through production coordination.</p></div>
-          </article>
-          <article class="standard reveal">
-            <span class="standard-no">A / 04</span>
-            <div><h3>Consistency that earns trust</h3><p>For custom work, quality is more than a single good sample. It is the discipline of carrying agreed details through the finished order.</p></div>
-          </article>
+      </section>
+
+      <!-- STAGE 04: 十年光学轨迹轴（2015–2025）+ ISO / BSCI 认证铭牌 -->
+      <section
+        class="ab-stage"
+        id="stage-decade"
+        data-ab-stage="04"
+        data-hud-title="2015–2025 · A DECADE OF IN-HOUSE TOOLING"
+        data-hud-sub="80,000-PC SINGLE BRIEF RECORD · 50+ COUNTRIES"
+        data-pan-x="-2.5%"
+        data-pan-y="2.5%"
+        data-scale="1.08"
+        data-spot-x="28%"
+        data-spot-y="44%"
+        data-alt-mix="0"
+      >
+        <div class="wrap ab-asymmetric is-right">
+          <div class="ab-chamber ab-chamber-wide">
+            <header class="ab-chamber-head">
+              <h2>A decade of building this floor.</h2>
+              <p>
+                From regional race medals in 2015 to in-house CNC die engraving and 80,000-piece international briefs.
+              </p>
+            </header>
+
+            <ol class="ab-decade-track">
+              {timeline.map((item) => (
+                <li class="ab-decade-node">
+                  <span class="ab-decade-year">{item.year}</span>
+                  <div class="ab-decade-body">
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div class="ab-audit-seal">
+              <div>
+                <strong>ISO 9001:2015 Certified · BSCI Audited</strong>
+                <p>
+                  Every run passes three documented QC checkpoints — blank geometry, post-plating D65 color check and pre-carton count — before dispatch.
+                </p>
+              </div>
+              <a class="ab-ghost-btn" href={withBase('/resources/metal-craft-guide/quality-control-tolerances/')}>
+                Inspect QC Standards
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="quote-band">
-      <div class="quote-bg"></div>
-      <div class="quote-content reveal">
-        <div class="eyebrow">A simple belief</div>
-        <blockquote>“The smallest object can carry a <span>remarkable amount of meaning.</span>”</blockquote>
-        <div class="quote-credit">AUREL METAL WORKS / OUR PHILOSOPHY</div>
-      </div>
-    </section>
+      <!-- STAGE 05: 8 大产线直跳 + 验厂 FAQ + 直联工坊收口 -->
+      <section
+        class="ab-stage ab-stage-closing"
+        id="stage-lines"
+        data-ab-stage="05"
+        data-hud-title="08 IN-HOUSE LINES · DIRECT FACTORY DESK"
+        data-hud-sub="REPLY WITHIN 1 BUSINESS HOUR · NDA AVAILABLE"
+        data-pan-x="0%"
+        data-pan-y="1%"
+        data-scale="1.05"
+        data-spot-x="50%"
+        data-spot-y="50%"
+        data-alt-mix="1"
+      >
+        <div class="wrap ab-closing-grid">
+          <!-- 左舱：8 大自有产品线 -->
+          <div class="ab-chamber">
+            <header class="ab-chamber-head">
+              <h2>Eight product lines from one floor.</h2>
+              <p>Select any category to inspect dimensions, forming routes and engineering FAQs.</p>
+            </header>
 
-    <section class="cta">
-      <div class="shell cta-inner reveal">
-        <div>
-          <div class="eyebrow">Have an idea in mind?</div>
-          <h2>Let's make<br>it mean something.</h2>
+            <div class="ab-line-list">
+              {productCatalog.map((prod) => (
+                <a class="ab-line-row" href={withBase(`/products/${prod.slug}/`)}>
+                  <span class="ab-idx">{prod.no}</span>
+                  <div>
+                    <strong>{prod.title}</strong>
+                    <small>{prod.mobileDesc}</small>
+                  </div>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <!-- 右舱：工厂合作 FAQ + 直接对话入口 -->
+          <div class="ab-chamber">
+            <header class="ab-chamber-head">
+              <h2>Working with our factory.</h2>
+              <p>Direct answers on NDAs, on-site audits, mold storage and tight event deadlines.</p>
+            </header>
+
+            <div class="ab-faq-stack">
+              {faqs.map((f, idx) => (
+                <details class="ab-faq-item" open={idx === 0}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+
+            <div class="ab-direct-cta">
+              <div>
+                <strong>Planning a custom run or prototype?</strong>
+                <p>No middlemen — talk directly with our Zhongshan tooling &amp; production desk.</p>
+              </div>
+              <a class="ab-solid-btn" href={withBase('/contact/')}>
+                Start a Conversation
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
-        <a class="cta-link" href={import.meta.env.BASE_URL + '/contact/'}>Tell us about your project <b>↗</b></a>
-      </div>
-    </section>
-
+      </section>
     </main>
   </SiteChrome>
 </BaseLayout>
 
 <style>
-  .about-page {
-    background: var(--color-bg-warm);
-    color: var(--color-text-warm);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
+  .about-immersion {
     position: relative;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    isolation: isolate;
+    --pan-x: 0%;
+    --pan-y: 0%;
+    --cam-scale: 1.04;
+    --spot-x: 68%;
+    --spot-y: 42%;
+    --alt-opacity: 0;
   }
-  .about-page::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 20;
-    opacity: .055;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-  }
-  .shell {
-    width: min(100%, var(--layout-max));
-    margin: 0 auto;
-  }
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .17em;
-    text-transform: uppercase;
-  }
-  .eyebrow::before {
-    content: "";
-    width: 28px;
-    height: 1px;
-    background: var(--color-gold-warm);
-  }
-  .hero {
-    min-height: min(920px, 100svh);
-    position: relative;
-    display: flex;
-    align-items: flex-end;
+
+  /* 贯穿全页的吸顶全视口工坊底片层（自然停在页脚上方，不侵入浅色页脚） */
+  .ab-canvas {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    margin-bottom: -100vh;
+    margin-bottom: -100dvh;
+    z-index: 0;
     overflow: hidden;
-    background: var(--palette-17191c);
+    pointer-events: none;
+    background: var(--color-foundry);
   }
-  .hero-image {
+
+  .ab-canvas-photo {
+    position: absolute;
+    inset: -7%;
+    background-size: cover;
+    background-position: center 48%;
+    transform: translate3d(var(--pan-x), var(--pan-y), 0) scale(var(--cam-scale));
+    transition:
+      transform 1.15s cubic-bezier(.22, 1, .36, 1),
+      opacity .9s ease;
+    will-change: transform, opacity;
+  }
+
+  .ab-photo-main {
+    background-image: var(--ab-bg-primary);
+    filter: contrast(1.06) saturate(.84);
+  }
+
+  .ab-photo-alt {
+    background-image: var(--ab-bg-secondary);
+    filter: contrast(1.08) saturate(.82);
+    opacity: var(--alt-opacity);
+  }
+
+  /* 动态暗房聚光遮罩：随章节在左右留白视窗间平滑移位，既保阅读对比度又照亮工坊细节 */
+  .ab-canvas-spotlight {
     position: absolute;
     inset: 0;
     background:
-    linear-gradient(90deg, var(--palette-a-0c0d0e-92) 0%, var(--palette-a-0c0d0e-72) 39%, var(--palette-a-0c0d0e-20) 100%),
-    linear-gradient(0deg, var(--palette-a-0c0d0e-82), transparent 58%),
-    url("https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=2200&q=85") center 48%/cover;
-    transform: scale(1.035);
-    animation: heroSettle 1.8s cubic-bezier(.2,.7,.2,1) both;
+      radial-gradient(
+        circle 560px at var(--spot-x) var(--spot-y),
+        var(--palette-a-0b0e12-30) 0%,
+        var(--palette-a-0c0d0e-72) 54%,
+        var(--palette-a-0c0d0e-92) 100%
+      ),
+      linear-gradient(180deg, var(--palette-a-0c0d0e-82) 0%, transparent 24%, transparent 78%, var(--palette-a-0c0d0e-90) 100%);
+    transition: background .6s ease;
   }
-  @keyframes heroSettle {
-    from {
-      transform: scale(1.11);
-      opacity: .45;
-    }
-    to {
-      transform: scale(1.035);
-      opacity: 1;
-    }
-  }
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    width: min(100%,var(--layout-max));
-    margin: 0 auto;
-    padding: 190px var(--layout-gutter) 92px;
-  }
-  .hero-kicker {
-    color: var(--color-gold-warm-light);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    margin-bottom: 30px;
-  }
-  .hero h1 {
-    max-width: 1000px;
-    margin: 0;
-    font: 600 var(--type-display)/.91 var(--font-display);
-    letter-spacing: -.075em;
-    text-transform: uppercase;
-  }
-  .hero h1 span {
-    display: block;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--palette-a-eeeae2-72);
-  }
-  .hero-bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 30px;
-    margin-top: 55px;
-  }
-  .hero-bottom p {
-    max-width: 410px;
-    margin: 0;
-    color: var(--palette-c3c0b9);
-    font-size: var(--type-lead);
-    line-height: 1.8;
-  }
-  .hero-index {
-    color: var(--palette-a-eeeae2-65);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .16em;
-  }
-  .scroll-cue {
+
+  /* 极克制的精密光学坐标细线基准网 */
+  .ab-canvas-gridlines {
     position: absolute;
-    right: var(--layout-gutter);
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    color: var(--palette-aaa69e);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .16em;
-    writing-mode: vertical-rl;
+    inset: 82px var(--layout-edge) 36px;
+    border-left: 1px solid var(--palette-a-ffffff-06);
+    border-right: 1px solid var(--palette-a-ffffff-06);
   }
-  .scroll-cue::after {
+
+  .ab-canvas-gridlines::before {
     content: "";
-    height: 70px;
-    width: 1px;
-    background: linear-gradient(var(--color-gold-warm),transparent);
-  }
-  .section {
-    padding: clamp(92px,12vw,180px) var(--layout-gutter);
-  }
-  .manifesto {
-    background: var(--color-bg-warm);
-  }
-  .manifesto-grid {
-    display: grid;
-    grid-template-columns: .7fr 2fr;
-    gap: 7vw;
-  }
-  .manifesto-side {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 350px;
-  }
-  .side-note {
-    max-width: 170px;
-    color: var(--color-dim-warm);
-    font: var(--type-meta)/1.8 var(--font-mono);
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-  .manifesto-main h2 {
-    margin: 0;
-    max-width: 1050px;
-    font: 500 var(--type-section-title)/1.08 var(--font-display);
-    letter-spacing: -.06em;
-  }
-  .manifesto-main h2 em {
-    color: var(--color-gold-warm-light);
-    font-style: normal;
-  }
-  .manifesto-copy {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
-    margin-top: 58px;
-    padding-top: 28px;
-    border-top: 1px solid var(--color-line-warm);
-  }
-  .manifesto-copy p {
-    max-width: 420px;
-    margin: 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-lead);
-    line-height: 1.95;
-  }
-  .story {
-    background: var(--color-panel-warm);
-    padding-top: 0;
-  }
-  .story-top {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8vw;
-    align-items: end;
-    padding: clamp(90px,11vw,155px) 0 65px;
-  }
-  .story-top h2 {
-    margin: 20px 0 0;
-    font: 600 var(--type-section-title)/.98 var(--font-display);
-    letter-spacing: -.07em;
-    text-transform: uppercase;
-  }
-  .story-top p {
-    max-width: 430px;
-    margin: 0 0 6px;
-    color: var(--color-muted-warm);
-    font-size: var(--type-lead);
-    line-height: 1.9;
-  }
-  .story-image {
-    position: relative;
-    height: clamp(340px,54vw,760px);
-    overflow: hidden;
-    background: var(--palette-242629);
-  }
-  .story-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: saturate(.62) brightness(.75);
-    transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter .8s;
-  }
-  .story-image:hover img {
-    transform: scale(1.035);
-    filter: saturate(.85) brightness(.88);
-  }
-  .image-caption {
-    position: absolute;
-    left: 28px;
-    bottom: 25px;
-    color: var(--palette-d7dce1);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
-  .image-count {
-    position: absolute;
-    right: 28px;
-    top: 25px;
-    color: var(--palette-d7dce1);
-    font: var(--type-meta) var(--font-mono);
-  }
-  .story-foot {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 7vw;
-    padding-top: 36px;
-  }
-  .story-foot span {
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .15em;
-  }
-  .story-foot p {
-    max-width: 700px;
-    margin: 0;
-    color: var(--palette-aaa69e);
-    font-size: var(--type-lead);
-    line-height: 1.9;
-  }
-  .capabilities {
-    background: var(--palette-101113);
-  }
-  .cap-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 30px;
-    margin-bottom: 70px;
-  }
-  .cap-head h2 {
-    max-width: 760px;
-    margin: 18px 0 0;
-    font: 600 var(--type-section-title)/.98 var(--font-display);
-    letter-spacing: -.07em;
-    text-transform: uppercase;
-  }
-  .cap-head p {
-    max-width: 270px;
-    margin: 0 0 6px;
-    color: var(--color-muted-warm);
-    font-size: var(--type-body);
-    line-height: 1.8;
-  }
-  .cap-list {
-    border-top: 1px solid var(--color-line-warm);
-  }
-  .cap-row {
-    display: grid;
-    grid-template-columns: 80px 1.1fr 1fr 40px;
-    align-items: center;
-    gap: 24px;
-    min-height: 112px;
-    border-bottom: 1px solid var(--color-line-warm);
-    transition: padding .35s, background .35s;
-  }
-  .cap-row:hover {
-    padding: 0 22px;
-    background: var(--palette-a-ffffff-03);
-  }
-  .cap-no {
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
-  }
-  .cap-row h3 {
-    margin: 0;
-    font: 600 var(--type-subtitle-sm) var(--font-display);
-    letter-spacing: -.04em;
-  }
-  .cap-row p {
-    max-width: 410px;
-    margin: 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-caption);
-    line-height: 1.75;
-  }
-  .cap-arrow {
-    color: var(--color-gold-warm);
-    font-size: var(--type-subtitle);
-    text-align: right;
-    transition: transform .3s;
-  }
-  .cap-row:hover .cap-arrow {
-    transform: translate(4px,-4px);
-  }
-  .numbers {
-    background: var(--color-panel-2-warm);
-    padding-top: 85px;
-    padding-bottom: 85px;
-  }
-  .numbers-grid {
-    display: grid;
-    grid-template-columns: repeat(4,1fr);
-  }
-  .number-item {
-    padding: 8px 28px;
-    border-left: 1px solid var(--color-line-warm);
-  }
-  .number-item:first-child {
-    border-left: 0;
-    padding-left: 0;
-  }
-  .number-item strong {
-    display: block;
-    color: var(--color-text-warm);
-    font: 500 var(--type-stat)/1 var(--font-display);
-    letter-spacing: -.07em;
-  }
-  .number-item span {
-    display: block;
-    margin-top: 16px;
-    color: var(--color-muted-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-  }
-  .number-item small {
-    display: block;
-    margin-top: 8px;
-    color: var(--color-dim-warm);
-    font-size: var(--type-meta);
-  }
-  .standards {
-    background: var(--color-bg-warm);
-  }
-  .standards-grid {
-    display: grid;
-    grid-template-columns: .9fr 1.1fr;
-    gap: 10vw;
-  }
-  .standards-title {
-    position: relative;
-  }
-  .standards-title h2 {
-    margin: 20px 0 0;
-    font: 600 var(--type-section-title)/.96 var(--font-display);
-    letter-spacing: -.075em;
-    text-transform: uppercase;
-  }
-  .standards-title .vertical {
     position: absolute;
     left: 0;
+    right: 0;
     bottom: 0;
-    color: var(--color-dim-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .15em;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
+    border-bottom: 1px solid var(--palette-a-ffffff-09);
   }
-  .standards-content {
-    padding-top: 12px;
-  }
-  .standard {
-    display: grid;
-    grid-template-columns: 54px 1fr;
-    gap: 24px;
-    padding: 27px 0;
-    border-top: 1px solid var(--color-line-warm);
-  }
-  .standard:last-child {
-    border-bottom: 1px solid var(--color-line-warm);
-  }
-  .standard-no {
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
-    padding-top: 4px;
-  }
-  .standard h3 {
-    margin: 0 0 10px;
-    font: 600 var(--type-subtitle) var(--font-display);
-    letter-spacing: -.03em;
-  }
-  .standard p {
-    max-width: 480px;
-    margin: 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-body);
-    line-height: 1.85;
-  }
-  .quote-band {
-    position: relative;
-    min-height: 590px;
+
+  /* 光学取景器 HUD */
+  .ab-hud {
+    position: absolute;
+    left: var(--layout-edge);
+    bottom: 36px;
     display: flex;
     align-items: center;
-    overflow: hidden;
-    background: var(--palette-17191c);
+    gap: 16px;
+    padding: 10px 16px 10px 12px;
+    background: var(--color-foundry-glass-soft);
+    border: 1px solid var(--color-dark-hairline);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
-  .quote-bg {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg,var(--palette-a-0c0d0e-92),var(--palette-a-0c0d0e-55)),url("https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=2000&q=85") center/cover;
-    filter: grayscale(.45);
+
+  .ab-reticle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-  .quote-content {
+
+  .ab-reticle-svg {
+    width: 34px;
+    height: 34px;
+    stroke: var(--color-accent-light);
+    stroke-width: 1.3;
+    animation: reticleSpin 28s linear infinite;
+  }
+
+  @keyframes reticleSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .ab-hud-code {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent-light);
+  }
+
+  .ab-hud-meta {
+    padding-left: 14px;
+    border-left: 1px solid var(--color-dark-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ab-hud-meta strong {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-hud-meta span {
+    font: 400 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-dark-muted);
+  }
+
+  /* 右侧悬浮章节导航轨 */
+  .ab-rail {
+    position: fixed;
+    right: max(16px, calc(var(--layout-edge) * .45));
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ab-rail a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 6px 8px;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    color: var(--color-dark-muted);
+    opacity: .62;
+    transition: opacity .2s ease, color .2s ease;
+  }
+
+  .ab-rail a small {
+    font: inherit;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+
+  .ab-rail a:hover,
+  .ab-rail a.is-active {
+    opacity: 1;
+    color: var(--color-accent-light);
+  }
+
+  .ab-rail a:hover small,
+  .ab-rail a.is-active small {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .ab-rail a span {
+    padding-bottom: 3px;
+    border-bottom: 2px solid transparent;
+  }
+
+  .ab-rail a.is-active span {
+    border-bottom-color: var(--color-accent-light);
+  }
+
+  /* 舞台章节通用节奏 */
+  .ab-stage {
     position: relative;
-    width: min(100%,var(--layout-max));
-    margin: auto;
-    padding: 110px var(--layout-gutter);
+    z-index: 2;
+    padding: clamp(76px, 10vh, 132px) 0;
   }
-  .quote-content blockquote {
-    max-width: 1000px;
-    margin: 35px 0 32px;
-    font: 500 var(--type-quote-lg)/1.08 var(--font-display);
-    letter-spacing: -.06em;
+
+  .ab-stage-opening {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: clamp(132px, 17vh, 184px);
+    padding-bottom: clamp(72px, 10vh, 120px);
+    display: flex;
+    align-items: center;
   }
-  .quote-content blockquote span {
-    color: var(--color-gold-warm-light);
-  }
-  .quote-credit {
-    color: var(--palette-aaa69e);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .16em;
-    text-transform: uppercase;
-  }
-  .cta {
-    background: var(--color-gold-warm);
-    color: var(--palette-17191c);
-    padding: clamp(80px,10vw,145px) var(--layout-gutter);
-  }
-  .cta-inner {
+
+  .ab-open-layout {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    gap: 35px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+    gap: clamp(36px, 5vw, 76px);
+    align-items: start;
   }
-  .cta .eyebrow {
-    color: var(--palette-433b2d);
-  }
-  .cta .eyebrow::before {
-    background: var(--palette-433b2d);
-  }
-  .cta h2 {
-    max-width: 900px;
-    margin: 25px 0 0;
-    font: 700 var(--type-display)/.91 var(--font-display);
-    letter-spacing: -.08em;
-    text-transform: uppercase;
-  }
-  .cta-link {
+
+  .ab-coord-stamp {
+    margin: 0 0 22px;
     display: inline-flex;
     align-items: center;
-    gap: 25px;
-    border-bottom: 1px solid var(--palette-a-141414-55);
-    padding: 0 0 14px;
-    color: var(--palette-17191c);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .14em;
+    gap: 10px;
+    padding: 7px 14px;
+    background: var(--color-foundry-glass-soft);
+    border: 1px solid var(--color-dark-hairline);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent-light);
+  }
+
+  .ab-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-accent-light);
+    box-shadow: 0 0 0 4px var(--color-accent-glow);
+  }
+
+  .ab-open-copy h1 {
+    margin: 0;
+    font: 700 var(--type-display)/.92 var(--font-display);
+    letter-spacing: -.038em;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-stroke-line {
+    display: block;
+    margin-top: .06em;
+    color: transparent;
+    -webkit-text-stroke: 1.25px var(--color-accent-light);
+  }
+
+  .ab-open-lead {
+    margin: 28px 0 0;
+    max-width: 56ch;
+    font: 400 var(--type-lead)/1.7 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-open-badges {
+    margin-top: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .ab-open-badges span {
+    padding: 7px 12px;
+    border: 1px solid var(--color-dark-hairline);
+    background: var(--color-foundry-glass-soft);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-dark-ink);
+  }
+
+  /* 错落 2×2 遥测卡片群 */
+  .ab-telemetry-cluster {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ab-tele-card {
+    padding: 22px 20px;
+    background: var(--color-foundry-glass);
+    border: 1px solid var(--color-dark-hairline);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: border-color .24s ease, transform .28s ease, background-color .24s ease;
+    cursor: default;
+  }
+
+  .ab-tele-card.is-offset {
+    transform: translateY(24px);
+  }
+
+  .ab-tele-card:hover,
+  .ab-tele-card:focus-visible {
+    border-color: var(--color-accent-light);
+    background: var(--color-foundry-glass-strong);
+  }
+
+  .ab-tele-coord {
+    display: block;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent-light);
+  }
+
+  .ab-tele-card strong {
+    display: block;
+    margin-top: 12px;
+    font: 600 var(--type-stat)/1.02 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-tele-label {
+    display: block;
+    margin-top: 6px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-tele-card p {
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-dark-hairline);
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  /* 左右交替非对称透视舱布局 */
+  .ab-asymmetric {
+    display: flex;
+  }
+
+  .ab-asymmetric.is-right {
+    justify-content: flex-end;
+  }
+
+  .ab-asymmetric.is-left {
+    justify-content: flex-start;
+  }
+
+  .ab-chamber {
+    width: min(100%, 720px);
+    padding: clamp(28px, 4vw, 48px);
+    background: var(--color-foundry-glass-strong);
+    border: 1px solid var(--color-dark-hairline);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 20px 48px var(--palette-a-000000-45);
+  }
+
+  .ab-chamber-wide {
+    width: min(100%, 790px);
+  }
+
+  .ab-chamber-head {
+    padding-bottom: 24px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--color-dark-hairline);
+  }
+
+  .ab-chamber-head h2 {
+    margin: 0;
+    font: 600 var(--type-section-title)/1.08 var(--font-display);
+    letter-spacing: -.028em;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-chamber-head p {
+    margin: 14px 0 0;
+    max-width: 60ch;
+    font: 400 var(--type-body)/1.68 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  /* 02 · 四项承诺列表 */
+  .ab-pledge-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ab-pledge-item {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--color-dark-hairline);
+  }
+
+  .ab-pledge-item:first-child {
+    padding-top: 0;
+  }
+
+  .ab-pledge-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .ab-idx {
+    font: 500 var(--type-meta)/1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .08em;
+    color: var(--color-accent-light);
+  }
+
+  .ab-pledge-item h3 {
+    margin: 0 0 8px;
+    font: 600 var(--type-subtitle)/1.24 var(--font-display);
+    letter-spacing: -.015em;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-pledge-item p {
+    margin: 0;
+    max-width: 58ch;
+    font: 400 var(--type-body)/1.68 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-text-link {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-accent-light);
+    border-bottom: 1px solid var(--color-accent-ring);
+    padding-bottom: 3px;
+  }
+
+  .ab-text-link:hover {
+    border-bottom-color: var(--color-accent-light);
+  }
+
+  /* 03 · 车间四工位切换控制台 */
+  .ab-bay-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .ab-bay-tab {
+    padding: 14px 12px;
+    text-align: left;
+    background: var(--palette-a-ffffff-03);
+    border: 1px solid var(--color-dark-hairline);
+    color: var(--color-dark-ink);
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+
+  .ab-bay-tab:hover,
+  .ab-bay-tab.is-active {
+    border-color: var(--color-accent-light);
+    background: var(--color-accent-glow);
+  }
+
+  .ab-bay-no {
+    display: block;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    color: var(--color-accent-light);
+  }
+
+  .ab-bay-tab strong {
+    display: block;
+    margin-top: 8px;
+    font: 600 var(--type-body)/1.25 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-bay-tab small {
+    display: block;
+    margin-top: 4px;
+    font: 400 var(--type-meta)/1.25 var(--font-mono);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-bay-readout {
+    padding: 24px;
+    border: 1px solid var(--color-dark-hairline-strong);
+    background: var(--palette-a-ffffff-03);
+  }
+
+  .ab-bay-panel-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent-light);
+  }
+
+  .ab-bay-panel-top b {
+    font-weight: 500;
+    color: var(--color-dark-ink);
+  }
+
+  .ab-bay-panel h3 {
+    margin: 0 0 10px;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-bay-panel p {
+    margin: 0;
+    max-width: 62ch;
+    font: 400 var(--type-body)/1.7 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  /* 04 · 十年轨迹轴 */
+  .ab-decade-track {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  .ab-decade-node {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--color-dark-hairline);
+    transition: padding-left .2s ease, background-color .2s ease;
+  }
+
+  .ab-decade-node:hover {
+    padding-left: 10px;
+    background: var(--palette-a-ffffff-03);
+  }
+
+  .ab-decade-year {
+    font: 500 var(--type-lead)/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent-light);
+  }
+
+  .ab-decade-body h3 {
+    margin: 0 0 6px;
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-decade-body p {
+    margin: 0;
+    font: 400 var(--type-body)/1.62 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-audit-seal {
+    margin-top: 26px;
+    padding: 22px 24px;
+    border: 1px solid var(--color-accent-ring);
+    background: var(--color-accent-glow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .ab-audit-seal strong {
+    display: block;
+    margin-bottom: 6px;
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-audit-seal p {
+    margin: 0;
+    max-width: 52ch;
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-ghost-btn,
+  .ab-solid-btn {
+    min-height: 46px;
+    padding: 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
     text-transform: uppercase;
     white-space: nowrap;
-    transition: gap .3s;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
   }
-  .cta-link:hover {
-    gap: 38px;
+
+  .ab-ghost-btn {
+    border: 1px solid var(--color-accent-light);
+    color: var(--color-dark-ink);
+    background: transparent;
   }
-  .cta-link b {
-    font-size: var(--type-subtitle);
-    font-weight: 400;
+
+  .ab-ghost-btn:hover {
+    background: var(--color-accent-light);
+    color: var(--color-ink);
   }
-  .reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+
+  .ab-solid-btn {
+    border: 1px solid var(--color-accent-light);
+    background: var(--color-accent-light);
+    color: var(--color-ink);
   }
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
+
+  .ab-solid-btn:hover {
+    background: var(--color-dark-ink);
+    border-color: var(--color-dark-ink);
+    color: var(--color-ink);
   }
-  @media (max-width:900px) {
-    .hero {
-      min-height: 780px;
-    }
-    .hero-content {
-      padding-bottom: 100px;
-    }
-    .manifesto-grid, .standards-grid {
-      grid-template-columns: 1fr;
-      gap: 55px;
-    }
-    .manifesto-side {
-      min-height: auto;
-      gap: 24px;
-    }
-    .side-note {
-      max-width: 300px;
-    }
-    .story-top {
-      grid-template-columns: 1fr;
-      gap: 25px;
-    }
-    .story-foot {
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-    .cap-head {
-      display: block;
-    }
-    .cap-head p {
-      margin-top: 25px;
-    }
-    .numbers-grid {
-      grid-template-columns: repeat(2,1fr);
-      row-gap: 45px;
-    }
-    .number-item:nth-child(3) {
-      border-left: 0;
-      padding-left: 0;
-    }
-    .standards-title .vertical {
-      display: none;
-    }
-    .cta-inner {
-      grid-template-columns: 1fr;
-    }
-    .cta-link {
-      justify-self: start;
-      margin-top: 15px;
-    }
+
+  /* 05 · 收口双舱（8 大产线 + FAQ） */
+  .ab-stage-closing {
+    padding-bottom: clamp(104px, 13vh, 160px);
   }
-  @media (max-width:600px) {
-    .hero {
-      min-height: 720px;
-    }
-    .hero-image {
-      background-position: 58% center;
-    }
-    .hero-content {
-      padding-top: 150px;
-      padding-bottom: 90px;
-    }
-    .hero h1 {
-      font-size: var(--type-hero);
-    }
-    .hero-bottom {
-      display: block;
-      margin-top: 35px;
-    }
-    .hero-bottom p {
-      font-size: var(--type-body);
-    }
-    .hero-index {
-      display: block;
-      margin-top: 25px;
-    }
-    .scroll-cue {
-      display: none;
-    }
-    .manifesto-copy {
-      grid-template-columns: 1fr;
-      gap: 22px;
-      margin-top: 38px;
-    }
-    .story-image {
-      height: 430px;
-    }
-    .cap-row {
-      grid-template-columns: 35px 1fr 24px;
-      gap: 12px;
-      padding: 22px 0;
-    }
-    .cap-row p {
-      grid-column: 2 / 3;
-    }
-    .cap-arrow {
-      grid-column: 3;
-      grid-row: 1;
-    }
-    .numbers {
-      padding-top: 65px;
-      padding-bottom: 65px;
-    }
-    .number-item {
-      padding: 0 15px;
-    }
-    .number-item strong {
-      font-size: var(--type-stat);
-    }
-    .number-item span {
-      font-size: var(--type-meta);
-      line-height: 1.6;
-    }
-    .standard {
-      grid-template-columns: 35px 1fr;
-      gap: 14px;
-    }
-    .quote-band {
-      min-height: 500px;
-    }
+
+  .ab-closing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    align-items: start;
   }
+
+  .ab-closing-grid .ab-chamber {
+    width: 100%;
+  }
+
+  .ab-line-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ab-line-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 20px;
+    gap: 14px;
+    align-items: center;
+    padding: 15px 8px;
+    border-bottom: 1px solid var(--color-dark-hairline);
+    transition: background-color .2s ease, padding-left .2s ease;
+  }
+
+  .ab-line-row:hover {
+    background: var(--palette-a-ffffff-06);
+    padding-left: 16px;
+  }
+
+  .ab-line-row strong {
+    display: block;
+    font: 600 var(--type-lead)/1.25 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-line-row small {
+    display: block;
+    margin-top: 3px;
+    font: 400 var(--type-caption)/1.45 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-line-row svg {
+    color: var(--color-accent-light);
+  }
+
+  .ab-faq-stack {
+    border-top: 1px solid var(--color-dark-hairline);
+  }
+
+  .ab-faq-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-dark-hairline);
+  }
+
+  .ab-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    font: 600 var(--type-body)/1.4 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ab-faq-item summary::after {
+    content: "+";
+    font: 400 var(--type-subtitle)/1 var(--font-mono);
+    color: var(--color-accent-light);
+  }
+
+  .ab-faq-item[open] summary::after {
+    content: "−";
+  }
+
+  .ab-faq-item p {
+    margin: 10px 0 0;
+    font: 400 var(--type-caption)/1.68 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .ab-direct-cta {
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-dark-hairline-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .ab-direct-cta strong {
+    display: block;
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .ab-direct-cta p {
+    margin: 4px 0 0;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      scroll-behavior: auto!important;
-      animation-duration: .01ms!important;
-      transition-duration: .01ms!important;
+    .ab-canvas-photo,
+    .ab-reticle-svg {
+      transition: none;
+      animation: none;
     }
-    .reveal {
-      opacity: 1;
+  }
+
+  @media (max-width: 1120px) {
+    .ab-rail {
+      display: none;
+    }
+    .ab-open-layout,
+    .ab-closing-grid {
+      grid-template-columns: 1fr;
+    }
+    .ab-tele-card.is-offset {
       transform: none;
     }
   }
 
-  /* ===== Phase 2 · 对齐首页工业浅锡灰设计规范（覆盖层，不改上方布局与交互） ===== */
-  .about-page { font-family: var(--font-body); }
-  h1, h2, h3, blockquote { font-family: var(--font-display); }
-  .eyebrow { color: var(--color-accent); letter-spacing: .08em; }
-  .eyebrow::before { display: none; }
-  .manifesto-main h2, .story-top h2, .cap-head h2, .standards-title h2 { letter-spacing: -.028em; }
-  .hero h1 { letter-spacing: -.035em; }
-
-  /* Hero 保留暗调序幕，内部文字回归浅色 */
-  .hero { background: var(--color-foundry); color: var(--color-dark-ink); }
-  .hero-kicker { color: var(--color-accent-light); }
-  .hero h1 span { -webkit-text-stroke-color: var(--color-accent-light); }
-  .hero-bottom p { color: var(--color-dark-muted); }
-  .hero-index, .scroll-cue { color: var(--color-accent-light); }
-  .scroll-cue::after { background: var(--color-accent-light); }
-
-  /* 图片暗底上的说明文字保持浅金 */
-  .image-caption, .image-count { color: var(--color-dark-ink); }
-
-  /* quote-band 为图片暗带，正文与 credit 用浅色 */
-  .quote-content blockquote { color: var(--color-dark-ink); letter-spacing: -.028em; }
-  .quote-content blockquote span { color: var(--color-accent-light); }
-  .quote-credit { color: var(--color-dark-muted); }
-
-  /* CTA 浅色收口：首页卡片面 + 墨黑链接 */
-  .cta { background: var(--color-band); color: var(--color-ink); }
-  .cta .eyebrow { color: var(--color-ink); }
-  .cta h2 { letter-spacing: -.028em; }
-  .cta-link { color: var(--color-ink); border-bottom-color: var(--color-hairline-strong); }
-  .cta-link:hover { color: var(--color-accent); border-bottom-color: var(--color-accent); }
-  </style>
+  @media (max-width: 760px) {
+    .ab-hud,
+    .ab-canvas-gridlines {
+      display: none;
+    }
+    .ab-telemetry-cluster {
+      grid-template-columns: 1fr;
+    }
+    .ab-bay-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ab-audit-seal,
+    .ab-direct-cta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .ab-decade-node {
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+</style>
 
 <script>
-const yearEl = document.getElementById('year');
-    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  const root = document.getElementById('about-immersion');
+  const stages = [...document.querySelectorAll<HTMLElement>('[data-ab-stage]')];
+  const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
+  const hudCode = document.getElementById('ab-hud-code');
+  const hudLabel = document.getElementById('ab-hud-label');
+  const hudCoord = document.getElementById('ab-hud-coord');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  let activeStageState = {
+    panX: '0%',
+    panY: '0%',
+    scale: '1.04',
+  };
+
+  function applyCamera(panX: string, panY: string, scale: string) {
+    if (!root || reduceMotion) return;
+    root.style.setProperty('--pan-x', panX);
+    root.style.setProperty('--pan-y', panY);
+    root.style.setProperty('--cam-scale', scale);
+  }
+
+  // 1) 滚动章节监听：驱动贯穿底片镜头位移、暗房聚光灯横移、背景双底片叠化与光学 HUD 更新
+  if (root && stages.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          const no = el.dataset.abStage ?? '01';
+          const panX = el.dataset.panX ?? '0%';
+          const panY = el.dataset.panY ?? '0%';
+          const scale = el.dataset.scale ?? '1.05';
+          const spotX = el.dataset.spotX ?? '68%';
+          const spotY = el.dataset.spotY ?? '45%';
+          const altMix = el.dataset.altMix ?? '0';
+
+          activeStageState = { panX, panY, scale };
+          applyCamera(panX, panY, scale);
+          root.style.setProperty('--spot-x', spotX);
+          root.style.setProperty('--spot-y', spotY);
+          root.style.setProperty('--alt-opacity', altMix);
+
+          if (hudCode) hudCode.textContent = `VIEWPORT ${no} / 05`;
+          if (hudLabel && el.dataset.hudTitle) hudLabel.textContent = el.dataset.hudTitle;
+          if (hudCoord && el.dataset.hudSub) hudCoord.textContent = el.dataset.hudSub;
+
+          railLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.railLink === no);
+          });
+        });
+      },
+      { rootMargin: '-32% 0px -38% 0px', threshold: 0.05 }
+    );
+
+    stages.forEach((st) => observer.observe(st));
+  }
+
+  // 2) 遥测卡片与车间工位悬停局部推镜反馈
+  document.querySelectorAll<HTMLElement>('[data-focus-pan-x]').forEach((node) => {
+    node.addEventListener('mouseenter', () => {
+      applyCamera(
+        node.dataset.focusPanX ?? activeStageState.panX,
+        node.dataset.focusPanY ?? activeStageState.panY,
+        node.dataset.focusScale ?? activeStageState.scale
+      );
+    });
+    node.addEventListener('mouseleave', () => {
+      applyCamera(activeStageState.panX, activeStageState.panY, activeStageState.scale);
+    });
+  });
+
+  // 3) 车间四道工序 Tab 切换（支持点击与键盘左右键）
+  const bayTabs = [...document.querySelectorAll<HTMLButtonElement>('[data-bay-index]')];
+  const bayPanels = [...document.querySelectorAll<HTMLElement>('[data-bay-panel]')];
+
+  function activateBay(index: number) {
+    bayTabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      if (active) {
+        applyCamera(
+          tab.dataset.focusPanX ?? activeStageState.panX,
+          tab.dataset.focusPanY ?? activeStageState.panY,
+          tab.dataset.focusScale ?? activeStageState.scale
+        );
+      }
+    });
+    bayPanels.forEach((panel, i) => {
+      const active = i === index;
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+  }
+
+  bayTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateBay(idx));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const next =
+        event.key === 'ArrowRight'
+          ? (idx + 1) % bayTabs.length
+          : (idx - 1 + bayTabs.length) % bayTabs.length;
+      bayTabs[next]?.focus();
+      activateBay(next);
+    });
+  });
 </script>

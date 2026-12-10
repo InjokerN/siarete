@@ -1,0 +1,295 @@
+---
+/*
+  PAGE: /projects/keychain/
+  FILE: src/pages/projects/keychain.astro
+  ROLE: 案例详情页 03 — Etched Metal Bookmark Collection（5,000 枚 / 45×1mm / 5 款高密多色蚀刻 + UV 印 + 吊坠）
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const briefPoints = [
+  ['01 · Five Designs, One Collection', 'The client supplied five finished traditional illustrations — each with its own cultural motif — to ship together as one cohesive retail collection.'],
+  ['02 · Intricate Multi-Color Palettes', 'Every artwork combined dozens of fine lines and closely packed colors that had to match the original illustration palette faithfully.'],
+  ['03 · Zero Cross-Boundary Bleed', 'With adjacent color zones separated only by hairline metal walls, UV registration had to hold cleanly across all 5,000 pieces without bridging.'],
+];
+
+const craftPillars = [
+  {
+    no: '01 · PHOTO-ETCHED WALLS',
+    title: 'Fine lines hold the artwork together',
+    body: 'Chemical photo-etching cut crisp recessed cells and delicate through-cut windows into 1.0 mm thin metal — finer than standard stamping dies allow.',
+  },
+  {
+    no: '02 · CALIBRATED UV COLOR',
+    title: 'Many colors, each in its own cell',
+    body: 'High-precision UV direct printing deposited each hue squarely inside its etched boundary, matching the client’s traditional palette across five patterns.',
+  },
+  {
+    no: '03 · CHAIN & HANGING CHARM',
+    title: 'Movement that completes the object',
+    body: 'A fine metal chain and themed miniature charm were fitted to the top eyelet of every bookmark, turning a flat 1 mm plate into a tactile keepsake.',
+  },
+];
+
+const buildSpecs = [
+  ['Material', 'Photo-etched solid metal sheet'],
+  ['Dimensions', '45 mm length × 1.0 mm slim profile'],
+  ['Color Method', 'High-registration Multi-Color UV Print'],
+  ['Hardware', 'Fine link chain + themed hanging charm'],
+  ['Series Scope', '5 Distinct Illustrated Variants'],
+  ['Packaging', 'Individual heat-sealed OPP bag'],
+  ['Run Quantity', '5,000 pcs total (1,000 per pattern)'],
+  ['QC Focus', 'UV registration & zero cross-line bleed'],
+];
+
+const seriesVariants = [
+  ['PATTERN 01', 'Featured Botanical & Classical Motif', 'Etched & Multi-Color UV'],
+  ['PATTERN 02', 'Panda & Peony', 'Etched & Multi-Color UV'],
+  ['PATTERN 03', 'Nine-Colored Deer', 'Etched & Multi-Color UV'],
+  ['PATTERN 04', 'Dragon & Pavilion', 'Etched & Multi-Color UV'],
+  ['PATTERN 05', 'Nine-Tailed Fox', 'Etched & Multi-Color UV'],
+];
+---
+
+<BaseLayout
+  surface="pewter"
+  title="Etched Metal Bookmark Collection — Case Study | SIARETE"
+  description="Five intricate photo-etched metal bookmarks with multi-color UV printing and hanging charms — 5,000 pieces at 45 × 1.0 mm produced with tight registration control."
+>
+  <SiteChrome>
+    <main class="cs-page">
+      <section class="hero cs-hero">
+        <div class="wrap cs-hero-grid">
+          <div>
+            <nav class="cs-crumb" aria-label="Breadcrumb">
+              <a href={withBase('/#work')}>← Back to Selected Work</a>
+              <span>/</span>
+              <span>Case Study 03</span>
+            </nav>
+            <p class="cs-kicker">CUSTOM BOOKMARK &amp; CHARM CASE STUDY</p>
+            <h1>Five intricate bookmarks, one precise finish.</h1>
+            <p class="cs-intro">
+              A 5,000-piece collection of photo-etched 1.0 mm metal keepsakes built around dense multi-color traditional artwork — holding every color fill cleanly inside hairline etched walls and finished with hanging charms.
+            </p>
+            <div class="cs-metrics">
+              <div><strong>5,000</strong><span>Pieces Produced</span></div>
+              <div><strong>5</strong><span>Illustrated Designs</span></div>
+              <div><strong>45 mm</strong><span>Compact Body</span></div>
+              <div><strong>1.0 mm</strong><span>Etched Metal</span></div>
+            </div>
+          </div>
+
+          <figure class="cs-hero-fig">
+            <img src={MEDIA.projects.bookmarkMain} alt="Etched multi-color metal bookmark collection with hanging charm" width="960" height="640" loading="eager" />
+            <figcaption>ETCHED METAL KEEPSAKE — MULTI-COLOR UV DETAIL · HANGING CHARM</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 01 · THE BRIEF -->
+      <section class="cs-sec">
+        <div class="wrap cs-split">
+          <div>
+            <p class="cs-eyebrow">01 · THE BRIEF</p>
+            <h2>Five dense illustrations, zero margin for color drift.</h2>
+          </div>
+          <div class="cs-timeline">
+            {briefPoints.map(([title, body]) => (
+              <article class="cs-step">
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · THE DESIGN -->
+      <section class="cs-sec cs-band">
+        <div class="wrap">
+          <div class="cs-head">
+            <div>
+              <p class="cs-eyebrow">02 · THE DESIGN</p>
+              <h2>Photo-etching, UV registration and a hanging charm.</h2>
+            </div>
+            <p class="cs-note">
+              Separating each illustration into etched metal outlines and calibrated UV fields kept fine lines legible at 45 mm.
+            </p>
+          </div>
+
+          <div class="cs-cards-3">
+            {craftPillars.map((p) => (
+              <article class="cs-card">
+                <span class="cs-tag">{p.no}</span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · THE BUILD -->
+      <section class="cs-sec">
+        <div class="wrap cs-split">
+          <div>
+            <p class="cs-eyebrow">03 · THE BUILD</p>
+            <h2>A 1.0 mm metal sheet with an unusually demanding spec.</h2>
+            <dl class="cs-spec-dl">
+              {buildSpecs.map(([dt, dd]) => (
+                <div class="cs-spec-row">
+                  <dt>{dt}</dt>
+                  <dd>{dd}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div>
+            <p class="cs-eyebrow">FIVE DESIGNS · ONE COLLECTION</p>
+            <div class="cs-variants">
+              {seriesVariants.map(([code, name, craft]) => (
+                <div class="cs-var-row">
+                  <span class="cs-var-code">{code}</span>
+                  <strong>{name}</strong>
+                  <span class="cs-var-craft">{craft}</span>
+                </div>
+              ))}
+            </div>
+            <div class="cs-pair-figs">
+              <figure>
+                <img src={MEDIA.projects.bookmarkSetA} alt="Multi-color UV detail on etched metal" width="600" height="400" loading="lazy" />
+                <figcaption>ETCHED CELL &amp; UV REGISTRATION</figcaption>
+              </figure>
+              <figure>
+                <img src={MEDIA.projects.bookmarkSetB} alt="Fine metal border and charm assembly" width="600" height="400" loading="lazy" />
+                <figcaption>CHAIN &amp; HANGING CHARM FITTING</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · THE OUTCOME -->
+      <section class="cs-sec cs-band">
+        <div class="wrap">
+          <div class="cs-head">
+            <div>
+              <p class="cs-eyebrow">04 · THE OUTCOME</p>
+              <h2>5,000 bookmarks matched in color and fine line work.</h2>
+            </div>
+            <p class="cs-note">
+              Every pattern passed registration checks against the client’s original digital files and shipped ready for retail distribution.
+            </p>
+          </div>
+
+          <blockquote class="cs-quote">
+            <p>
+              “Our illustrations packed dozens of shades right next to one another, and every single color landed squarely in its place — the etched hairlines stayed clean across all five designs with zero color bleeding into neighboring cells.”
+            </p>
+            <footer>CLIENT FEEDBACK · DESIGN LEAD, BOOKMARK COLLECTION</footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- NEXT STEP -->
+      <section class="cs-next">
+        <div class="wrap cs-next-inner">
+          <div>
+            <p class="cs-eyebrow">NEXT STEP</p>
+            <h2>Have a complex, multi-color illustration in mind?</h2>
+            <p>
+              Send your artwork and target quantity — we will advise how fine line work translates into photo-etched metal, UV print and charm hardware before tooling begins.
+            </p>
+            <div class="cs-siblings">
+              <span>More projects:</span>
+              <a href={withBase('/projects/medal/')}>Long March Hike Medals →</a>
+              <a href={withBase('/projects/challenge-coin/')}>Oceanic Exploration Coin →</a>
+            </div>
+          </div>
+          <div class="cs-next-actions">
+            <a class="cs-btn-primary" href={withBase('/contact/?product=keychains')} data-open-quote data-quote-product="Keychains">
+              Request a Quote →
+            </a>
+            <a class="cs-btn-outline" href={withBase('/products/keychains/')}>
+              See Product Family: Custom Keychains &amp; Charms
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .cs-hero.hero { height: auto; min-height: 520px; padding: 136px 0 64px; background: var(--color-foundry); color: var(--color-dark-ink); }
+  .cs-hero-grid { position: relative; z-index: 4; display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(32px, 4.5vw, 60px); align-items: center; }
+  .cs-crumb { display: flex; gap: 10px; margin-bottom: 20px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-muted); }
+  .cs-crumb a:hover { color: var(--color-accent-light); }
+  .cs-kicker { margin: 0 0 14px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .14em; color: var(--color-accent-light); }
+  .cs-hero h1 { margin: 0 0 18px; font: 700 var(--type-hero)/.98 var(--font-display); letter-spacing: -.035em; color: var(--color-dark-ink); }
+  .cs-intro { margin: 0 0 28px; max-width: 58ch; font: 400 var(--type-lead)/1.65 var(--font-body); color: var(--color-dark-muted); }
+  .cs-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 20px; border-top: 1px solid var(--palette-a-ffffff-18); }
+  .cs-metrics strong { display: block; font: 600 var(--type-subtitle)/1.15 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-accent-light); }
+  .cs-metrics span { display: block; margin-top: 4px; font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .05em; color: var(--color-dark-muted); }
+  .cs-hero-fig { position: relative; margin: 0; aspect-ratio: 16 / 11; overflow: hidden; border: 1px solid var(--palette-a-ffffff-18); background: var(--palette-a-111419-92); }
+  .cs-hero-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-hero-fig figcaption { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 6px 10px; background: var(--palette-a-111419-92); font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-ink); }
+  .cs-sec { padding: var(--section-space) 0; }
+  .cs-band { background: var(--color-band); border-top: 1px solid var(--color-hairline); border-bottom: 1px solid var(--color-hairline); }
+  .cs-eyebrow { margin: 0 0 12px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-accent); }
+  .cs-split { display: grid; grid-template-columns: .92fr 1.08fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .cs-split h2, .cs-head h2, .cs-next h2 { margin: 0; font: 600 var(--type-section-title)/1.08 var(--font-display); letter-spacing: -.028em; color: var(--color-ink); }
+  .cs-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 36px; }
+  .cs-note { margin: 0; max-width: 44ch; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .cs-card { padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); }
+  .cs-tag { display: block; margin-bottom: 10px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; color: var(--color-accent); }
+  .cs-card h3 { margin: 0 0 8px; font: 600 var(--type-subtitle)/1.22 var(--font-display); color: var(--color-ink); }
+  .cs-card p { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-spec-dl { margin: 24px 0 0; background: var(--color-plate); border: 1px solid var(--color-hairline); }
+  .cs-spec-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--color-hairline); }
+  .cs-spec-row:last-child { border-bottom: 0; }
+  .cs-spec-row dt { font: 500 var(--type-meta)/1.35 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-ink-meta); }
+  .cs-spec-row dd { margin: 0; font: 400 var(--type-body)/1.5 var(--font-body); color: var(--color-ink); }
+  .cs-timeline { display: flex; flex-direction: column; gap: 14px; }
+  .cs-step { padding: 22px 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-left: 3px solid var(--color-ink); }
+  .cs-step h3 { margin: 0 0 8px; font: 600 var(--type-lead)/1.3 var(--font-display); color: var(--color-ink); }
+  .cs-step p { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-variants { background: var(--color-plate); border: 1px solid var(--color-hairline); margin-bottom: 18px; }
+  .cs-var-row { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--color-hairline); }
+  .cs-var-row:last-child { border-bottom: 0; }
+  .cs-var-code { font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .08em; color: var(--color-accent); }
+  .cs-var-row strong { font: 600 var(--type-body)/1.3 var(--font-display); color: var(--color-ink); }
+  .cs-var-craft { font: 400 var(--type-meta)/1.2 var(--font-mono); color: var(--color-ink-meta); }
+  .cs-pair-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cs-pair-figs figure { position: relative; margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--color-foundry); border: 1px solid var(--color-hairline-strong); }
+  .cs-pair-figs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-pair-figs figcaption { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; background: var(--palette-a-111419-92); font: 500 var(--type-meta)/1.2 var(--font-mono); color: var(--color-dark-ink); }
+  .cs-quote { margin: 8px 0 0; padding: 28px 32px; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); border-left: 3px solid var(--color-accent); }
+  .cs-quote p { margin: 0 0 14px; max-width: 68ch; font: 400 var(--type-quote)/1.55 var(--font-body); color: var(--color-ink); }
+  .cs-quote footer { font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .08em; color: var(--color-ink-meta); }
+  .cs-next { padding: clamp(64px, 8vw, 104px) 0; background: var(--color-plate); }
+  .cs-next-inner { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+  .cs-next p:not(.cs-eyebrow) { margin: 14px 0 18px; max-width: 56ch; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-siblings { display: flex; flex-wrap: wrap; gap: 14px; font: 500 var(--type-meta)/1.4 var(--font-mono); letter-spacing: .05em; color: var(--color-ink-meta); }
+  .cs-siblings a { color: var(--color-accent); border-bottom: 1px solid var(--color-accent); }
+  .cs-next-actions { display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .cs-btn-primary, .cs-btn-outline { min-height: 46px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+  .cs-btn-primary { background: var(--color-ink); border: 1px solid var(--color-ink); color: var(--color-dark-ink); }
+  .cs-btn-primary:hover { background: var(--color-accent); border-color: var(--color-accent); }
+  .cs-btn-outline { background: transparent; border: 1px solid var(--color-hairline-strong); color: var(--color-ink); }
+  .cs-btn-outline:hover { border-color: var(--color-ink); background: var(--color-band); }
+
+  @media (max-width: 980px) {
+    .cs-hero-grid, .cs-split, .cs-cards-3 { grid-template-columns: 1fr; }
+    .cs-head, .cs-next-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .cs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-spec-row, .cs-pair-figs, .cs-var-row { grid-template-columns: 1fr; }
+    .cs-next-actions { width: 100%; }
+  }
+</style>

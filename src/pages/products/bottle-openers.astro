@@ -1,0 +1,212 @@
+---
+/*
+  PAGE: /products/bottle-openers/
+  FILE: src/pages/products/bottle-openers.astro
+  ROLE: 开瓶器产品详情页 — 钩型几何三参数（6–8mm / 15–20° / 2.0–3.0mm）、三大形态对比表、26/29mm 皇冠盖实测矩阵与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { standardProductionSixSteps } from '../../data/manufacturing-process';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'formats-proof', label: 'Formats & Proof' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'production', label: 'Production & Quality' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['Target Closure', 'Standard 26 mm steel crown cap; 29 mm & specialty crowns on request'],
+  ['Typical Dimensions', 'Bar blade 180 × 40 mm · Keychain opener 60–80 mm · Magnetic plate 70–100 mm'],
+  ['Hook Thickness', '2.0–3.0 mm hardened hook lip; 3.0–4.0 mm full-tang bar blades'],
+  ['MOQ', 'No MOQ — mixed plating finishes can share one die'],
+  ['Base Material', 'Stainless steel, heavy-gauge zinc alloy, solid brass; optional wood or leather handles'],
+  ['Branding Craft', 'Die-struck 3D relief, deep engraving, laser etching, soft/hard enamel fill'],
+  ['Plating & Finish', 'Brushed stainless, antique bronze, matte black nickel, satin gold, antique silver'],
+  ['Fittings', 'Tempered split ring, leather strap, recessed fridge magnet, wall-mount screw holes'],
+  ['Quality Control', 'Functional cap-pop test on real 26 mm crown caps per batch + 100% visual QC'],
+];
+
+const hookGeometry = [
+  ['HOOK DEPTH · 6–8 MM', 'Seats squarely over the 26 mm crown crimp without overshooting the glass lip.'],
+  ['LIFT ANGLE · 15–20°', 'Pops the seal in a single wrist motion without slipping off wet caps.'],
+  ['EDGE GAUGE · 2.0–3.0 MM', 'Stiff enough never to roll, dent or mushrooms after thousands of bottles.'],
+];
+
+const formatRows = [
+  ['Bar Blade (Speed Opener)', '180 × 40 mm', '3.0–4.0 mm', '90–120 g', 'One-motion professional lever', '3 / 3 · Effortless', 'Breweries, bartenders & taproom merch'],
+  ['Keychain Opener', '60–80 mm', '2.0–2.5 mm', '18–32 g', 'Compact pocket leverage', '3 / 3 · Clean pop', 'Fan clubs, festivals & daily-carry promos'],
+  ['Magnetic Fridge Opener', '70–100 mm', '2.5–3.0 mm', '45–65 g', 'Wide flat thumb lever + magnet back', '3 / 3 · Always in reach', 'Kitchen gifts, craft beer packs & retail sets'],
+];
+
+const applications = [
+  ['Breweries & Taprooms', 'Branded stainless bar blades and collector coin-openers sold over the counter or issued to cellar staff.', 'BAR RAIL'],
+  ['Hospitality & Restaurants', 'Engraved stainless or leather-wrapped openers built to live inside a server’s apron every shift.', 'SERVER APRON'],
+  ['Corporate & Client Gifting', 'Heavy brass or hardwood-inlaid openers boxed for onboarding kits and holiday hampers with real utility.', 'DESK & HOME BAR'],
+  ['Sports & Supporter Clubs', 'Crest keychain openers and matchday collector pieces carried on supporter keyrings year-round.', 'SUPPORTER KEYRING'],
+  ['Festivals & Trade Shows', 'High-retention metal giveaways that outlast plastic swag because attendees actually use them.', 'EVENT KIT'],
+  ['Beverage Promotions', 'On-pack distributor premiums and seasonal gift-with-purchase runs.', 'DISTRIBUTOR PACK'],
+];
+
+const faqs = [
+  {
+    q: 'What is the minimum order quantity for custom bottle openers?',
+    a: 'There is no minimum order quantity. Bar blades, keychain openers and magnetic openers use separate tooling — higher quantities simply spread the one-time mold cost further.',
+  },
+  {
+    q: 'Do you actually test-open bottles before shipping?',
+    a: 'Yes. Every production batch is functionally test-opened on standard 26 mm crimped glass crown caps before packing to verify hook engagement and plating adhesion at the contact lip.',
+  },
+  {
+    q: 'Can the hook geometry be changed to match our mascot silhouette?',
+    a: 'The outer handle can take almost any custom shape, while the inner opening throat (6–8 mm depth, 15–20° angle) stays locked to standard 26 mm crown geometry so it works reliably every time.',
+  },
+  {
+    q: 'Which metal lasts longest under heavy bar use?',
+    a: 'Stamped stainless steel and solid brass hold their opening lip longest in commercial bar service. Heavy-gauge zinc alloy (≥3.0 mm at the throat) is ideal when sculpted 3D mascots or antique relief are part of the brief.',
+  },
+  {
+    q: 'Can one body serve as both a keychain and a fridge magnet?',
+    a: 'Yes. Many flat-back die-cast designs can be fitted with either a 30 mm split ring lug or recessed neodymium magnets so you can offer two retail SKUs from a single face design.',
+  },
+  {
+    q: 'Will a crown-cap opener open pull-tab cans or twist-offs?',
+    a: 'It lifts crimped steel 26 mm crown caps (and 29 mm champagne/craft crowns when specified). If your beverage program includes cans, we can integrate a front can-tab slot into the same tool.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Metal Bottle Openers — Die-Struck & Cap-Tested | SIARETE"
+  description="Custom metal bottle openers — bar blades, keychain openers and magnetic openers with 2.0–3.0 mm hardened hooks test-opened on real 26 mm crown caps. No MOQ."
+  productName="Bottle Openers"
+  kicker="CUSTOM BOTTLE OPENERS"
+  headline="Your logo, on the tool they reach for."
+  intro="A branded gift people actually keep within arm’s reach. We pair your emblem with a hardened working hook — die-struck or heavy-cast, engraved or enamel-filled, and test-opened on real 26 mm crown caps before packing."
+  statements={['Opens the cap, every time.', 'Carries the mark, for years.', 'Tested on real caps before dispatch.']}
+  quickFacts={['No MOQ', '2.0–3.0 mm hardened hook', 'Tested on 26 mm crown caps']}
+  heroImages={[
+    { src: MEDIA.products.bottleOpeners, alt: 'Custom metal bottle opener detail', caption: 'Hardened opening throat & custom metal body' },
+    { src: MEDIA.crafts.dieStruck, alt: 'Die-struck engraved metal texture', caption: 'Deep relief & wear-resistant antique finish' },
+    { src: MEDIA.products.keychains, alt: 'Keychain hardware attachment', caption: 'Available as bar blade, keyring or magnet' },
+  ]}
+  sections={sections}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Hook geometry first, branding second.</h2>
+    <p class="pdl-lead">
+      The opening throat decides whether the tool works; alloy thickness, grip and finish decide whether someone keeps it for ten years.
+    </p>
+
+    <div class="pdl-grid-3" style="margin-bottom:22px">
+      {hookGeometry.map(([tag, desc]) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{tag}</span>
+          <p>{desc}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>26 mm</strong>
+        <span>CROWN CAP STANDARD · 100% BATCH TESTED</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · FORMATS & PROOF -->
+  <section class="pdl-sec" id="formats-proof">
+    <p class="pdl-kicker">II · FORMATS &amp; PROOF</p>
+    <h2 class="pdl-h2">Three formats, three leverage profiles.</h2>
+    <p class="pdl-lead">
+      A bartender’s speed blade, a pocket keychain and a fridge-mounted opener differ in leverage, mass and unit cost. Compare them side by side.
+    </p>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Format</th>
+            <th>Typical Size</th>
+            <th>Thickness</th>
+            <th>Mass</th>
+            <th>Leverage</th>
+            <th>26 mm Cap Test</th>
+            <th>Best For</th>
+          </tr>
+        </thead>
+        <tbody>
+          {formatRows.map(([fmt, sz, thk, wt, lev, score, best]) => (
+            <tr>
+              <td><strong>{fmt}</strong></td>
+              <td>{sz}</td>
+              <td>{thk}</td>
+              <td>{wt}</td>
+              <td>{lev}</td>
+              <td><strong>{score}</strong></td>
+              <td>{best}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- III · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">III · APPLICATIONS</p>
+    <h2 class="pdl-h2">Where every gathering needs a pop.</h2>
+    <div class="pdl-grid-3">
+      {applications.map(([title, desc, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span class="pdl-card-meta">LIVES ON: {meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · PRODUCTION & QUALITY -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">IV · PRODUCTION &amp; QUALITY</p>
+    <h2 class="pdl-h2">Six steps ending with a real bottle cap.</h2>
+    <div class="pdl-steps">
+      {standardProductionSixSteps.map((st) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{st.no}</span>
+          <h3>{st.title}</h3>
+          <p>{st.summary}</p>
+          <span class="pdl-step-gate">{st.checkpoint}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- V · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">V · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>

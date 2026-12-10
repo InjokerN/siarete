@@ -1,165 +1,141 @@
 ---
 /**
- * 首页产品橱窗：建筑画廊铭牌展陈（Option A 定版）。
- * - 4 大旗舰品类均置于统一 16:10 浅铝装裱画框内，各自采用差异化的 2–3 图组合版式：
- *   01 Challenge Coins：主图打底 + 右下角双联细节镶嵌窗（3 图）
- *   02 Custom Medals：左主图 + 右侧双层纵排细节框（3 图）
- *   03 Metal Badges：非对称双联对比画框（2 图）
- *   04 Enamel Pins：顶部全景主图 + 底部双联工艺细节栏（3 图）
- * - 零图片压字、零圆角、零图片缩放，底部以通栏 8+ 全品类细线索引带收口引流至 /products/。
+ * 首页产品橱窗：8 大定制金属品类全直达架构（方案 A）。
+ * - 上半区：4 大核心品类（Medals / Challenge Coins / Enamel Pins / Keychains）2×2 多图浅铝装裱画廊铭牌；
+ * - 下半区：4 项延伸品类（Cufflinks & Tie Clips / Bottle Openers / Fridge Magnets / Button Badges）4 列紧凑图文标本卡；
+ * - 全部 8 张卡片一键直达各自的 /products/<slug>/ 详情页；底部辅以工厂信任背书与全目录入口。
  */
 import { getImage } from 'astro:assets';
-import { products } from '../data/site';
-import { homeImg } from '../data/media';
+import { productCatalog } from '../data/products';
+import { withBase } from '../data/site';
+import { MEDIA } from '../data/media';
 import homeHero1 from '../assets/Home/home-hero-1.jpg';
 import homeHero2 from '../assets/Home/home-hero-2.jpg';
-
-const base = import.meta.env.BASE_URL;
 
 const [heroImg1, heroImg2] = await Promise.all([
   getImage({ src: homeHero1, format: 'jpg', quality: 80 }),
   getImage({ src: homeHero2, format: 'jpg', quality: 80 }),
 ]);
 
-type CardLayoutKind = 'inset-pair' | 'split-stack' | 'diptych' | 'top-strip';
+type CardLayoutKind = 'split-stack' | 'inset-pair' | 'top-strip' | 'diptych';
 
-type SpecimenPlate = {
-  no: string;
-  name: string;
-  desc: string;
-  craftLine: string;
-  layout: CardLayoutKind;
-  images: Array<{ src: string; alt: string }>;
-};
+const primarySlugs = ['medals', 'challenge-coins', 'enamel-pins', 'keychains'] as const;
+const secondarySlugs = ['cufflinks', 'bottle-openers', 'fridge-magnets', 'button-badges'] as const;
 
-const plateConfigs: Record<string, { craftLine: string; layout: CardLayoutKind; images: Array<{ src: string; alt: string }> }> = {
-  '01': {
-    craftLine: 'SOLID BRASS · 3D RELIEF',
-    layout: 'inset-pair',
-    images: [
-      { src: homeImg('productChallengeCoins'), alt: 'Custom challenge coins primary showcase' },
-      { src: homeImg('workCoin'), alt: 'Antique relief challenge coin detail' },
-      { src: heroImg1.src, alt: 'Precision die-struck metal edge detail' },
-    ],
-  },
-  '02': {
-    craftLine: 'HEAVY ZINC · WOVEN RIBBON',
+const layoutBySlug: Record<string, { layout: CardLayoutKind; images: Array<{ src: string; alt: string }> }> = {
+  medals: {
     layout: 'split-stack',
     images: [
-      { src: homeImg('productMedals'), alt: 'Custom commemorative medals primary showcase' },
-      { src: homeImg('workMedal'), alt: 'High-relief medal finish detail' },
-      { src: heroImg2.src, alt: 'Metallic luster and surface plating closeup' },
+      { src: MEDIA.products.medals, alt: 'Custom race and award medals showcase' },
+      { src: MEDIA.products.medalsDetail, alt: 'High-relief commemorative medal finish' },
+      { src: heroImg2.src, alt: 'Sublimated ribbon and metallic plating detail' },
     ],
   },
-  '03': {
-    craftLine: 'DIE-STRUCK · OFFSET & UV',
-    layout: 'diptych',
+  'challenge-coins': {
+    layout: 'inset-pair',
     images: [
-      { src: homeImg('productBadges'), alt: 'Custom metal badges primary showcase' },
-      { src: homeImg('workBadge'), alt: 'Enamel and polished plating badge detail' },
+      { src: MEDIA.products.challengeCoins, alt: 'Custom 3D relief challenge coins showcase' },
+      { src: MEDIA.projects.coinMain, alt: 'Dual-tone antique bronze and silver coin' },
+      { src: heroImg1.src, alt: 'Diamond-cut reeded coin edge detail' },
     ],
   },
-  '04': {
-    craftLine: 'CLOISONNÉ · PANTONE ENAMEL',
+  'enamel-pins': {
     layout: 'top-strip',
     images: [
-      { src: homeImg('productPins'), alt: 'Custom enamel pins primary showcase' },
-      { src: homeImg('aboutWorkshop'), alt: 'Hand-finishing enamel craft workshop' },
-      { src: homeImg('processManufacturing'), alt: 'Precision metal tooling detail' },
+      { src: MEDIA.products.enamelPins, alt: 'Custom soft and hard enamel pins showcase' },
+      { src: MEDIA.crafts.hardEnamel, alt: 'Stone-polished hard enamel surface' },
+      { src: MEDIA.crafts.softEnamel, alt: 'Raised metal lines on soft enamel pin' },
+    ],
+  },
+  keychains: {
+    layout: 'diptych',
+    images: [
+      { src: MEDIA.products.keychains, alt: 'Custom metal keychains and split-ring hardware' },
+      { src: MEDIA.products.keychainsDetail, alt: 'Plating-matched swivel clasp detail' },
     ],
   },
 };
 
-const plates: SpecimenPlate[] = products.map((p) => {
-  const cfg = plateConfigs[p.no];
-  return {
-    no: p.no,
-    name: p.name,
-    desc: p.desc,
-    craftLine: cfg?.craftLine ?? p.detail.toUpperCase(),
-    layout: cfg?.layout ?? 'diptych',
-    images: cfg?.images ?? [{ src: p.image, alt: p.name }],
-  };
-});
+const primaryPlates = primarySlugs
+  .map((slug) => productCatalog.find((p) => p.slug === slug)!)
+  .filter(Boolean)
+  .map((p) => ({
+    ...p,
+    layout: layoutBySlug[p.slug]?.layout ?? 'diptych',
+    images: layoutBySlug[p.slug]?.images ?? [{ src: p.image, alt: p.title }],
+  }));
 
-const secondaryCategories = [
-  'Keychains',
-  'Bottle Openers',
-  'Fridge Magnets',
-  'Cufflinks & Tie Clips',
-  'Soft PVC Series',
-  'Bespoke OEM Tooling',
-] as const;
+const secondaryCards = secondarySlugs
+  .map((slug) => productCatalog.find((p) => p.slug === slug)!)
+  .filter(Boolean);
 ---
 
 <section class="products section" id="products" aria-labelledby="products-title">
   <div class="wrap">
     <div class="section-heading">
-      <h2 id="products-title">OBJECTS WITH<br/>MEANING.</h2>
-      <p class="heading-note">Four flagship metalwork lines presented cleanly on entry—paired with custom tooling across our full catalog.</p>
+      <h2 id="products-title">FIND THE PIECE<br/>THAT FITS.</h2>
+      <p class="heading-note">
+        One production floor, one QC standard. Every category below is tooled, finished and inspected in-house — select any product to view its specifications.
+      </p>
     </div>
 
     <div class="pa-grid">
-      {plates.map((item, i) => (
-        <a href={`${base}/products/`} class="pa-plate">
+      {primaryPlates.map((item, i) => (
+        <a href={withBase(`/products/${item.slug}/`)} class="pa-plate">
           <div class="pa-mat">
-            {/* 版式 1：主图打底 + 右下角双联细节镶嵌窗（3 图） */}
             {item.layout === 'inset-pair' && (
               <div class="pa-stage stage-inset">
-                <img class="stage-bg" src={item.images[0]?.src} alt={item.images[0]?.alt} loading={i < 2 ? 'eager' : 'lazy'} />
+                <img class="stage-bg" src={item.images[0]?.src} alt={item.images[0]?.alt} width="960" height="600" loading={i < 2 ? 'eager' : 'lazy'} />
                 <div class="inset-tray" aria-hidden="true">
                   <figure class="inset-tile">
-                    <img src={item.images[1]?.src} alt="" loading="lazy" />
+                    <img src={item.images[1]?.src} alt="" width="320" height="240" loading="lazy" />
                   </figure>
                   <figure class="inset-tile">
-                    <img src={item.images[2]?.src} alt="" loading="lazy" />
+                    <img src={item.images[2]?.src} alt="" width="320" height="240" loading="lazy" />
                   </figure>
                 </div>
               </div>
             )}
 
-            {/* 版式 2：左主图 + 右侧双层纵排细节框（3 图） */}
             {item.layout === 'split-stack' && (
               <div class="pa-stage stage-split-stack">
                 <figure class="stage-pane pane-main">
-                  <img src={item.images[0]?.src} alt={item.images[0]?.alt} loading={i < 2 ? 'eager' : 'lazy'} />
+                  <img src={item.images[0]?.src} alt={item.images[0]?.alt} width="720" height="600" loading={i < 2 ? 'eager' : 'lazy'} />
                 </figure>
                 <div class="pane-stack">
                   <figure class="stage-pane">
-                    <img src={item.images[1]?.src} alt={item.images[1]?.alt} loading="lazy" />
+                    <img src={item.images[1]?.src} alt={item.images[1]?.alt} width="420" height="300" loading="lazy" />
                   </figure>
                   <figure class="stage-pane">
-                    <img src={item.images[2]?.src} alt={item.images[2]?.alt} loading="lazy" />
+                    <img src={item.images[2]?.src} alt={item.images[2]?.alt} width="420" height="300" loading="lazy" />
                   </figure>
                 </div>
               </div>
             )}
 
-            {/* 版式 3：非对称双联对比画框（2 图） */}
             {item.layout === 'diptych' && (
               <div class="pa-stage stage-diptych">
                 <figure class="stage-pane pane-primary">
-                  <img src={item.images[0]?.src} alt={item.images[0]?.alt} loading="lazy" />
+                  <img src={item.images[0]?.src} alt={item.images[0]?.alt} width="680" height="600" loading="lazy" />
                 </figure>
                 <figure class="stage-pane pane-secondary">
-                  <img src={item.images[1]?.src} alt={item.images[1]?.alt} loading="lazy" />
+                  <img src={item.images[1]?.src} alt={item.images[1]?.alt} width="380" height="600" loading="lazy" />
                   <span class="pane-sheen" aria-hidden="true"></span>
                 </figure>
               </div>
             )}
 
-            {/* 版式 4：顶部全景主图 + 底部双联工艺细节栏（3 图） */}
             {item.layout === 'top-strip' && (
               <div class="pa-stage stage-top-strip">
                 <figure class="stage-pane pane-top">
-                  <img src={item.images[0]?.src} alt={item.images[0]?.alt} loading="lazy" />
+                  <img src={item.images[0]?.src} alt={item.images[0]?.alt} width="960" height="420" loading="lazy" />
                 </figure>
                 <div class="pane-bottom-row">
                   <figure class="stage-pane">
-                    <img src={item.images[1]?.src} alt={item.images[1]?.alt} loading="lazy" />
+                    <img src={item.images[1]?.src} alt={item.images[1]?.alt} width="480" height="260" loading="lazy" />
                   </figure>
                   <figure class="stage-pane">
-                    <img src={item.images[2]?.src} alt={item.images[2]?.alt} loading="lazy" />
+                    <img src={item.images[2]?.src} alt={item.images[2]?.alt} width="480" height="260" loading="lazy" />
                   </figure>
                 </div>
               </div>
@@ -170,14 +146,15 @@ const secondaryCategories = [
 
           <div class="pa-info">
             <div class="pa-copy">
-              <h3>{item.name}</h3>
-              <p>{item.desc}</p>
+              <h3>{item.title}</h3>
+              <p class="desc-desktop">{item.desc}</p>
+              <p class="desc-mobile">{item.mobileDesc}</p>
             </div>
             <div class="pa-meta-slot" aria-hidden="true">
               <div class="pa-meta-track">
                 <span class="pa-spec">{item.craftLine}</span>
                 <span class="pa-action">
-                  <span>EXPLORE SPECS</span>
+                  <span>VIEW DETAILS</span>
                   <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>
                 </span>
               </div>
@@ -187,15 +164,37 @@ const secondaryCategories = [
       ))}
     </div>
 
-    <div class="pa-index" aria-label="Additional custom product categories">
-      <span class="pa-index-label">MORE CUSTOM LINES · 08+</span>
+    <!-- 下半区：其余 4 个独立品类标本卡（全部带图、双端描述并直达各自详情页） -->
+    <div class="pa-subgrid" aria-label="More custom metal categories">
+      {secondaryCards.map((item) => (
+        <a href={withBase(`/products/${item.slug}/`)} class="pa-subcard">
+          <div class="pa-submedia">
+            <img src={item.image} alt={item.title} width="640" height="400" loading="lazy" />
+          </div>
+          <div class="pa-subbody">
+            <span class="pa-subno">{item.no}</span>
+            <h3>{item.title}</h3>
+            <p class="desc-desktop">{item.mobileDesc}</p>
+            <p class="desc-mobile">{item.mobileDesc}</p>
+            <div class="pa-subfoot">
+              <span>{item.tags[0]} · {item.tags[1]}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="pa-index" aria-label="Manufacturing standards and full catalog">
+      <span class="pa-index-label">WORKSHOP STANDARD</span>
       <ul class="pa-index-tags">
-        {secondaryCategories.map((label) => (
-          <li>{label}</li>
-        ))}
+        <li>ISO 9001:2015 Certified</li>
+        <li>Free Design &amp; Proof</li>
+        <li>No MOQ</li>
+        <li>7-Day Physical Sample</li>
       </ul>
-      <a href={`${base}/products/`} class="pa-index-btn">
-        <span>ALL PRODUCTS</span>
+      <a href={withBase('/products/')} class="pa-index-btn">
+        <span>FULL CATALOG</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
@@ -206,10 +205,9 @@ const secondaryCategories = [
   .pa-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(32px, 3.6vw, 44px) clamp(24px, 2.8vw, 36px);
+    gap: clamp(28px, 3.2vw, 40px) clamp(24px, 2.8vw, 36px);
   }
 
-  /* 浅铝抬升装裱展板 */
   .pa-plate {
     display: flex;
     flex-direction: column;
@@ -260,7 +258,6 @@ const secondaryCategories = [
     object-fit: cover;
   }
 
-  /* 版式 1：大图打底 + 右下角双联细节镶嵌窗 */
   .stage-inset {
     background: var(--color-foundry);
   }
@@ -297,7 +294,6 @@ const secondaryCategories = [
     background: var(--color-foundry);
   }
 
-  /* 版式 2：左主图 + 右侧双层纵排细节框 */
   .stage-split-stack {
     display: grid;
     grid-template-columns: 1.56fr 1fr;
@@ -311,7 +307,6 @@ const secondaryCategories = [
     min-height: 0;
   }
 
-  /* 版式 3：非对称双联对比画框 */
   .stage-diptych {
     display: grid;
     grid-template-columns: 1.32fr .68fr;
@@ -338,7 +333,6 @@ const secondaryCategories = [
     transform: translateX(120%);
   }
 
-  /* 版式 4：顶部全景主图 + 底部双联工艺细节栏 */
   .stage-top-strip {
     display: grid;
     grid-template-rows: 1.52fr 1fr;
@@ -352,7 +346,6 @@ const secondaryCategories = [
     min-height: 0;
   }
 
-  /* 装裱底缘 2px 古铜游标扫描线 */
   .pa-rule {
     position: absolute;
     left: 12px;
@@ -370,7 +363,6 @@ const secondaryCategories = [
     transform: scaleX(1);
   }
 
-  /* 下方铭牌区 */
   .pa-info {
     display: flex;
     justify-content: space-between;
@@ -400,10 +392,13 @@ const secondaryCategories = [
     margin: 0;
     font: 400 var(--type-body)/1.55 var(--font-body);
     color: var(--color-ink-muted);
-    max-width: 42ch;
+    max-width: 46ch;
   }
 
-  /* 右侧固定高度单行工艺铭牌 ↔ EXPLORE SPECS 无抖动滑切 */
+  .desc-mobile {
+    display: none;
+  }
+
   .pa-meta-slot {
     flex: none;
     height: 22px;
@@ -442,9 +437,106 @@ const secondaryCategories = [
     color: var(--color-accent);
   }
 
-  /* 底部全宽延伸品类索引带 */
+  /* 下半区 4 列紧凑图文标本卡 */
+  .pa-subgrid {
+    margin-top: clamp(24px, 2.8vw, 34px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .pa-subcard {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    color: var(--color-ink);
+    transition: background-color .24s ease, border-color .24s ease, box-shadow .28s ease;
+  }
+
+  .pa-subcard:hover,
+  .pa-subcard:focus-visible {
+    background: var(--color-plate-hover);
+    border-color: var(--color-accent);
+    box-shadow: 0 10px 24px var(--palette-a-141619-13);
+  }
+
+  .pa-submedia {
+    aspect-ratio: 16 / 10;
+    margin: 10px 10px 0;
+    overflow: hidden;
+    background: var(--color-foundry);
+  }
+
+  .pa-submedia img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pa-subbody {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px 16px;
+  }
+
+  .pa-subno {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
+    margin-bottom: 6px;
+  }
+
+  .pa-subbody h3 {
+    margin: 0 0 6px;
+    font: 600 var(--type-lead)/1.28 var(--font-display);
+    letter-spacing: -.012em;
+    color: var(--color-ink);
+    transition: color .2s ease;
+  }
+
+  .pa-subcard:hover .pa-subbody h3,
+  .pa-subcard:focus-visible .pa-subbody h3 {
+    color: var(--color-accent);
+  }
+
+  .pa-subbody p {
+    margin: 0 0 14px;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pa-subfoot {
+    margin-top: auto;
+    padding-top: 11px;
+    border-top: 1px solid var(--color-hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-ink-meta);
+  }
+
+  .pa-subfoot svg {
+    width: 14px;
+    height: 14px;
+    color: var(--color-ink-meta);
+    transition: transform .22s ease, color .22s ease;
+  }
+
+  .pa-subcard:hover .pa-subfoot svg,
+  .pa-subcard:focus-visible .pa-subfoot svg {
+    transform: translate(2px, -2px);
+    color: var(--color-accent);
+  }
+
+  /* 底部全宽信任与目录入口带 */
   .pa-index {
-    margin-top: clamp(32px, 3.6vw, 44px);
+    margin-top: clamp(28px, 3.2vw, 40px);
     padding: 18px 0;
     border-top: 1px solid var(--color-hairline-strong);
     border-bottom: 1px solid var(--color-hairline-strong);
@@ -454,7 +546,6 @@ const secondaryCategories = [
     gap: 14px 32px;
   }
 
-  /* 分区注记：从强调古铜降为中性小标，去"数字英雄"式重音 */
   .pa-index-label {
     font: 500 var(--type-meta)/1.2 var(--font-mono);
     letter-spacing: .08em;
@@ -462,7 +553,6 @@ const secondaryCategories = [
     white-space: nowrap;
   }
 
-  /* 品类是主体内容：提升到正文级字号与正文墨色，信息不再像脚注 */
   .pa-index-tags {
     list-style: none;
     margin: 0;
@@ -492,7 +582,7 @@ const secondaryCategories = [
     justify-content: center;
     gap: 10px;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 18px;
     background: transparent;
     border: 1px solid var(--color-hairline-strong);
     color: var(--color-ink);
@@ -532,6 +622,9 @@ const secondaryCategories = [
     .pa-action {
       justify-content: flex-start;
     }
+    .pa-subgrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .pa-index {
       grid-template-columns: 1fr;
       gap: 14px;
@@ -549,6 +642,12 @@ const secondaryCategories = [
   }
 
   @media (max-width: 640px) {
+    .desc-desktop {
+      display: none;
+    }
+    .desc-mobile {
+      display: block;
+    }
     .pa-mat {
       padding: 10px 10px 0;
     }
@@ -561,6 +660,9 @@ const secondaryCategories = [
       bottom: 10px;
       grid-template-columns: repeat(2, 58px);
     }
+    .pa-subgrid {
+      grid-template-columns: 1fr;
+    }
     .pa-index-tags {
       gap: 6px 18px;
     }
@@ -571,6 +673,7 @@ const secondaryCategories = [
 
   @media (prefers-reduced-motion: reduce) {
     .pa-plate,
+    .pa-subcard,
     .pa-rule,
     .pa-meta-track,
     .inset-tray,

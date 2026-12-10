@@ -1,0 +1,155 @@
+---
+/*
+  PAGE: /resources/metal-craft-guide/quality-control-tolerances/
+  FILE: src/pages/resources/metal-craft-guide/quality-control-tolerances.astro
+  ROLE: 指南 06 — Quality Control & Tolerances（公差物理来源、三级缺陷分类、AQL 抽样规则、四道质检门禁、批次漂移与异常处置）
+*/
+import GuideDetailLayout from '../../../components/GuideDetailLayout.astro';
+
+const sections = [
+  { id: 'system-not-effort', number: '01', title: 'Checking is not a system' },
+  { id: 'tolerances', number: '02', title: 'What a tolerance can promise' },
+  { id: 'defect-classes', number: '03', title: 'Defects have three weights' },
+  { id: 'aql-rule', number: '04', title: 'AQL: from sample to decision' },
+  { id: 'four-gates', number: '05', title: 'The four inspection gates' },
+  { id: 'inspection-report', number: '06', title: 'What a useful QC report contains' },
+  { id: 'batch-drift', number: '07', title: 'Consistency is not conformance' },
+  { id: 'batch-failure', number: '08', title: 'When a batch fails' },
+];
+
+const defectClasses = [
+  ['01 · Critical Defect', 'Unsafe to handle or regulatory breach: sharp metal burr, pin stem detaching under pull, restricted substance violation.', 'ZERO ACCEPTED (Ac = 0 across entire lot)'],
+  ['02 · Major Defect', 'Unsellable or fails primary function: wrong Pantone fill, missing enamel cell, plating breakthrough, wrong clutch or misspelled text.', 'Judged strictly against agreed Major AQL (or sorted 100%)'],
+  ['03 · Minor Defect', 'Slight cosmetic trace invisible at arm’s length (30–45 cm): faint reverse buffing mark or micro-variation in antique hand relief.', 'Judged against agreed Minor AQL & sealed golden sample'],
+];
+
+const fourGates = [
+  ['Gate 01 · Incoming Material', 'Alloy composition, raw pigment batch and plating bath chemistry verified before cutting or casting — bad inputs cannot be polished out later.'],
+  ['Gate 02 · First Article (T1 / Golden Sample)', 'Measured against 1:1 drawing dimensions and Pantone legend. Two identical approved samples are sealed: one shipped to you, one locked at our QC bench.'],
+  ['Gate 03 · In-Process Line Checks', 'Scheduled interval checks after forming, after plating and after kiln baking — catching tool wear or color drift before 5,000 units accumulate.'],
+  ['Gate 04 · Pre-Shipment 100% Visual + AQL Gate', 'Piece-by-piece visual/clutch check before bagging, followed by final lot verification against PO count, barcode and packaging spec.'],
+];
+---
+
+<GuideDetailLayout
+  slug="quality-control-tolerances"
+  excerpt="A batch is not good because someone glanced at it. It is good because defect classes, tolerances, sealed reference samples and inspection gates were locked before piece one was struck."
+  caveat="The sixth and final deep dive. Where guides 01–05 explain how custom metalwork is engineered, this guide defines how a shipment is verified and accepted."
+  shortAnswer="Reliable manufacturing rests on four pillars: realistic physical tolerances separated into functional vs. cosmetic dimensions, written Critical / Major / Minor defect definitions, four upstream inspection gates (not just an end-of-line glance), and a sealed physical golden sample kept on the bench to prevent multi-batch drift."
+  sections={sections}
+  decisionItems={[
+    ['Separate functional tolerances from cosmetic ones', 'Call out critical fit dimensions (shaft length, card hole, overall diameter) explicitly so QC focuses measurement where assembly depends on it.'],
+    ['Keep a sealed golden sample on both ends', 'Approve a production-line sample before bulk and keep its twin sealed at our bench — eliminating memory disputes on reorders a year later.'],
+    ['Have a third-party inspection protocol or AQL target?', 'Share your ISO 2859-1 level and defect sheet with your RFQ — we welcome buyer and third-party pre-shipment audits in Zhongshan.'],
+  ]}
+  practiceLinks={[
+    { label: 'About Our ISO 9001 & BSCI Factory', href: '/about/' },
+    { label: 'Browse All 8 Product Lines', href: '/products/' },
+    { label: 'Start an Inquiry', href: '/contact/' },
+  ]}
+>
+  <section class="gd-chap" id="system-not-effort">
+    <p class="gd-chap-tag">01 · PRINCIPLE</p>
+    <h2>Checking is effort; quality control is a repeatable rule</h2>
+    <p>
+      Saying “we check everything” describes effort, not method. Without written defect classes and a sealed reference sample alongside the tray, two inspectors on two shifts apply different standards. A true QC system lets two people in two countries inspect the same carton and arrive at the exact same count.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="tolerances">
+    <p class="gd-chap-tag">02 · PHYSICAL ALLOWANCE</p>
+    <h2>What a dimensional tolerance actually covers</h2>
+    <p>
+      Zinc alloy shrinks slightly as it solidifies; hard-enamel belt grinding removes top microns; electroplating adds micron thickness to every outer edge. Typical outer dimensions on custom medals and pins hold within <strong>±0.15–0.30 mm</strong> depending on forming path, while functional hardware fits (cufflink shafts, post holes) are gauged specifically for mating clearance.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="defect-classes">
+    <p class="gd-chap-tag">03 · CLASSIFICATION</p>
+    <h2>Defects carry three distinct weights</h2>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Defect Class</th>
+            <th>Definition &amp; Examples</th>
+            <th>Decision Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          {defectClasses.map(([c, d, r]) => (
+            <tr>
+              <td><strong>{c}</strong></td>
+              <td>{d}</td>
+              <td><strong>{r}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="aql-rule">
+    <p class="gd-chap-tag">04 · SAMPLING LOGIC</p>
+    <h2>How ISO 2859-1 / ANSI Z1.4 AQL turns a sample into a verdict</h2>
+    <p>
+      In our workshop, every finished piece passes 100% hand sorting before bagging, and final cartons are audited against AQL gates (typically General Inspection Level II: <strong>Critical 0 / Major 1.5–2.5 / Minor 4.0</strong>, or tailored to your corporate QC manual): Lot Size → Sample Code Letter → Random Multi-Carton Draw → Class Defect Count vs. Acceptance Threshold.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="four-gates">
+    <p class="gd-chap-tag">05 · UPSTREAM GATES</p>
+    <h2>Four inspection points — catching faults while they are free to fix</h2>
+    <div class="gd-cards-2">
+      {fourGates.map(([title, body]) => (
+        <div class="gd-card">
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="gd-chap" id="inspection-report">
+    <p class="gd-chap-tag">06 · DOCUMENTATION</p>
+    <h2>Seven lines every useful inspection record includes</h2>
+    <p>
+      <strong>1. PO &amp; Batch ID</strong> tied to physical cartons ·
+      <strong>2. Sampling standard &amp; level</strong> ·
+      <strong>3. Exact sample count drawn</strong> ·
+      <strong>4. Critical / Major / Minor counts separated</strong> ·
+      <strong>5. Caliper readings vs. drawing spec</strong> ·
+      <strong>6. Macro photos of both passing parts and any rejected defects</strong> ·
+      <strong>7. Signed verdict &amp; date</strong>.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="batch-drift">
+    <p class="gd-chap-tag">07 · MULTI-BATCH CONSISTENCY</p>
+    <h2>Conformance vs. consistency across repeat orders</h2>
+    <div class="gd-diagram" role="img" aria-label="Lot-to-lot drift vs sealed golden sample control">
+      <p class="gd-diag-head">WHY ORDER #4 CAN DRIFT EVEN WHEN EVERY LOT “PASSES”</p>
+      <div class="gd-diag-cols">
+        <div class="gd-diag-box">
+          <strong>UNANCHORED DRIFT</strong>
+          <p>Comparing Order #2 to Order #1, Order #3 to Order #2 lets plating bath age and die polish walk slowly toward the upper tolerance edge.</p>
+        </div>
+        <div class="gd-diag-box">
+          <strong>SEALED GOLDEN SAMPLE ANCHOR</strong>
+          <p>Every reorder is checked directly against the original T1 approved golden sample and archived gram pigment formula — locking zero cumulative drift.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="batch-failure">
+    <p class="gd-chap-tag">08 · CORRECTIVE ACTION</p>
+    <h2>Four steps in strict order when a lot fails</h2>
+    <p>
+      <strong>01 Contain</strong> (quarantine cartons immediately away from dispatch) →
+      <strong>02 Establish extent</strong> (100% sort to isolate single tray vs. full bath fault) →
+      <strong>03 Remake or rework transparently</strong> (we remake fresh parts whenever stripping/replating would soften relief, backed by our remake-or-refund guarantee) →
+      <strong>04 Log root cause</strong> into the tool &amp; formula archive so the next run never repeats it.
+    </p>
+  </section>
+</GuideDetailLayout>

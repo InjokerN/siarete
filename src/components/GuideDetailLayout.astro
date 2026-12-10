@@ -1,0 +1,431 @@
+---
+/**
+ * 6 篇深度制造工艺指南共用阅读外壳（GuideDetailLayout）
+ * - 统一暗调技术手册序幕、左侧吸顶章节目录（IntersectionObserver 联动）、顶部 The Short Answer 速读板
+ * - 统一技术对照表、截面示意框、The Decision 决策收口与上下篇无缝串联
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteChrome from './SiteChrome.astro';
+import { getGuideNeighbors } from '../data/resources';
+import { withBase } from '../data/site';
+
+export interface GuideSectionItem {
+  id: string;
+  number: string;
+  title: string;
+}
+
+interface Props {
+  slug: string;
+  excerpt: string;
+  caveat: string;
+  shortAnswer: string;
+  sections: GuideSectionItem[];
+  decisionItems: Array<[string, string]>;
+  practiceLinks: Array<{ label: string; href: string }>;
+}
+
+const {
+  slug,
+  excerpt,
+  caveat,
+  shortAnswer,
+  sections,
+  decisionItems,
+  practiceLinks,
+} = Astro.props;
+
+const { current, prev, next } = getGuideNeighbors(slug);
+---
+
+<BaseLayout
+  surface="pewter"
+  title={`${current.title} — Manufacturing Guide | SIARETE`}
+  description={excerpt}
+>
+  <SiteChrome>
+    <main class="gd-page">
+      <section class="hero gd-hero">
+        <div class="wrap gd-hero-inner">
+          <nav class="gd-crumb" aria-label="Breadcrumb">
+            <a href={withBase('/resources/')}>Resources</a>
+            <span>/</span>
+            <a href={withBase('/resources/metal-craft-guide/')}>Manufacturing Guide</a>
+            <span>/</span>
+            <span>Deep Dive {current.no}</span>
+          </nav>
+
+          <p class="gd-kicker">DEEP DIVE · {current.no} OF 06 · {current.domainTag.replace(/^\d+\s*·\s*/, '')}</p>
+          <h1>{current.title}</h1>
+          <p class="gd-subtitle">{current.subtitle}</p>
+          <p class="gd-excerpt">{excerpt}</p>
+          <p class="gd-caveat">{caveat}</p>
+        </div>
+      </section>
+
+      <div class="wrap gd-shell">
+        <aside class="gd-sidebar" aria-label="Guide table of contents">
+          <div class="gd-toc-box">
+            <a class="gd-back" href={withBase('/resources/metal-craft-guide/')}>← Full Manufacturing Guide</a>
+            <p class="gd-toc-title">IN THIS DEEP DIVE</p>
+            <nav class="gd-toc">
+              {sections.map((sec, idx) => (
+                <a href={`#${sec.id}`} class:list={[idx === 0 && 'is-current']} data-gd-link={sec.id}>
+                  <span class="gd-sec-no">{sec.number}</span>
+                  <span>{sec.title}</span>
+                </a>
+              ))}
+              <a href="#the-decision" data-gd-link="the-decision">
+                <span class="gd-sec-no">→</span>
+                <span>The Decision</span>
+              </a>
+            </nav>
+            <a class="gd-toc-cta" href={withBase('/contact/')} data-open-quote>Ask an Engineer →</a>
+          </div>
+        </aside>
+
+        <article class="gd-body">
+          <!-- The Short Answer -->
+          <div class="gd-short">
+            <p class="gd-short-tag">THE SHORT ANSWER</p>
+            <p>{shortAnswer}</p>
+          </div>
+
+          <slot />
+
+          <!-- The Decision -->
+          <section class="gd-decision" id="the-decision">
+            <p class="gd-kicker-ink">THE DECISION</p>
+            <h2>How to apply this on your brief.</h2>
+            <div class="gd-dec-list">
+              {decisionItems.map(([cond, rule]) => (
+                <div class="gd-dec-row">
+                  <strong>{cond}</strong>
+                  <p>{rule}</p>
+                </div>
+              ))}
+            </div>
+
+            {practiceLinks.length > 0 && (
+              <div class="gd-practice">
+                <span>PUT THIS INTO PRACTICE:</span>
+                {practiceLinks.map((pl) => (
+                  <a href={withBase(pl.href)}>{pl.label} ↗</a>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <!-- Prev / Next Deep Dive Pager -->
+          <nav class="gd-pager" aria-label="Manufacturing guide pagination">
+            {prev ? (
+              <a class="gd-page-card" href={withBase(prev.href)}>
+                <span>← PREVIOUS DEEP DIVE ({prev.no})</span>
+                <strong>{prev.title}</strong>
+              </a>
+            ) : (
+              <a class="gd-page-card" href={withBase('/resources/metal-craft-guide/')}>
+                <span>← BACK TO OVERVIEW</span>
+                <strong>Manufacturing Guide Map</strong>
+              </a>
+            )}
+
+            {next ? (
+              <a class="gd-page-card gd-next" href={withBase(next.href)}>
+                <span>NEXT DEEP DIVE ({next.no}) →</span>
+                <strong>{next.title}</strong>
+              </a>
+            ) : (
+              <a class="gd-page-card gd-next" href={withBase('/resources/metal-craft-guide/')}>
+                <span>COMPLETED ALL 06 →</span>
+                <strong>Return to Full Manufacturing Guide</strong>
+              </a>
+            )}
+          </nav>
+        </article>
+      </div>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .gd-hero.hero {
+    height: auto;
+    min-height: 460px;
+    padding: 148px 0 60px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+  .gd-hero-inner { position: relative; z-index: 4; max-width: 920px; }
+  .gd-crumb { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-muted); }
+  .gd-crumb a:hover { color: var(--color-accent-light); }
+  .gd-kicker { margin: 0 0 14px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .14em; color: var(--color-accent-light); text-transform: uppercase; }
+  .gd-hero h1 { margin: 0 0 10px; font: 700 var(--type-hero)/.98 var(--font-display); letter-spacing: -.035em; color: var(--color-dark-ink); }
+  .gd-subtitle { margin: 0 0 18px; font: 500 var(--type-subtitle)/1.3 var(--font-display); color: var(--color-accent-light); }
+  .gd-excerpt { margin: 0 0 22px; max-width: 64ch; font: 400 var(--type-lead)/1.65 var(--font-body); color: var(--color-dark-muted); }
+  .gd-caveat { margin: 0; padding-top: 16px; border-top: 1px solid var(--palette-a-ffffff-18); font: 400 var(--type-meta)/1.5 var(--font-mono); color: var(--color-dark-muted); }
+
+  .gd-shell {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    padding: clamp(56px, 7vw, 92px) 0 var(--section-space);
+    align-items: start;
+  }
+  .gd-sidebar { position: sticky; top: 104px; }
+  .gd-toc-box { padding: 22px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-top: 2px solid var(--color-ink); }
+  .gd-back { display: inline-block; margin-bottom: 14px; font: 500 var(--type-meta)/1.3 var(--font-mono); color: var(--color-ink-muted); }
+  .gd-back:hover { color: var(--color-accent); }
+  .gd-toc-title { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px solid var(--color-hairline); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-ink-meta); }
+  .gd-toc { display: flex; flex-direction: column; margin-bottom: 18px; }
+  .gd-toc a { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; padding: 8px 6px; border-left: 2px solid transparent; font: 500 var(--type-caption)/1.35 var(--font-body); color: var(--color-ink-muted); }
+  .gd-toc a:hover, .gd-toc a.is-current { color: var(--color-ink); background: var(--color-plate-hover); border-left-color: var(--color-accent); }
+  .gd-sec-no { font: 500 var(--type-meta)/1.3 var(--font-mono); color: var(--color-ink-meta); }
+  .gd-toc a.is-current .gd-sec-no { color: var(--color-accent); }
+  .gd-toc-cta { display: flex; align-items: center; justify-content: center; min-height: 42px; background: var(--color-ink); color: var(--color-dark-ink); font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .gd-toc-cta:hover { background: var(--color-accent); }
+
+  .gd-body { min-width: 0; max-width: 78ch; }
+  .gd-short { padding: 26px 28px; margin-bottom: 44px; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); border-left: 3px solid var(--color-accent); }
+  .gd-short-tag, .gd-kicker-ink { margin: 0 0 10px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-accent); }
+  .gd-short p:last-child { margin: 0; font: 400 var(--type-lead)/1.68 var(--font-body); color: var(--color-ink); }
+
+  /* Shared Chapter & Diagram Utilities for All 6 Deep Dives */
+  .gd-body :global(.gd-chap) {
+    padding-bottom: 44px;
+    margin-bottom: 44px;
+    border-bottom: 1px solid var(--color-hairline);
+    scroll-margin-top: 104px;
+  }
+  .gd-body :global(.gd-chap-tag) {
+    margin: 0 0 8px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .gd-body :global(.gd-chap h2) {
+    margin: 0 0 16px;
+    font: 600 var(--type-subtitle-sm)/1.2 var(--font-display);
+    letter-spacing: -.02em;
+    color: var(--color-ink);
+  }
+  .gd-body :global(.gd-chap p) {
+    margin: 0 0 16px;
+    font: 400 var(--type-body)/1.78 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .gd-body :global(.gd-chap p:last-child) { margin-bottom: 0; }
+  .gd-body :global(.gd-chap strong) { color: var(--color-ink); font-weight: 600; }
+
+  .gd-body :global(.gd-diagram) {
+    margin: 24px 0;
+    padding: 22px 24px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    border: 1px solid var(--color-hairline-strong);
+  }
+  .gd-body :global(.gd-diag-head) {
+    margin: 0 0 14px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-accent-light);
+  }
+  .gd-body :global(.gd-diag-cols) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gd-body :global(.gd-diag-box) {
+    padding: 16px;
+    border: 1px solid var(--palette-a-ffffff-18);
+    background: var(--palette-a-111419-92);
+  }
+  .gd-body :global(.gd-diag-box strong) {
+    display: block;
+    margin-bottom: 6px;
+    font: 600 var(--type-body)/1.3 var(--font-mono);
+    color: var(--color-accent-light);
+  }
+  .gd-body :global(.gd-diag-box p) {
+    margin: 0;
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+  .gd-body :global(.gd-diag-note) {
+    margin: 12px 0 0 !important;
+    font: 400 var(--type-meta)/1.5 var(--font-mono) !important;
+    color: var(--color-dark-muted) !important;
+  }
+
+  .gd-body :global(.gd-table-wrap) {
+    overflow-x: auto;
+    margin: 22px 0;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-plate);
+  }
+  .gd-body :global(.gd-table) {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font: 400 var(--type-table)/1.55 var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .gd-body :global(.gd-table th) {
+    padding: 12px 15px;
+    background: var(--color-band);
+    border-bottom: 1px solid var(--color-hairline-strong);
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+  .gd-body :global(.gd-table td) {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-ink-muted);
+    vertical-align: top;
+  }
+  .gd-body :global(.gd-table tr:last-child td) { border-bottom: 0; }
+
+  .gd-body :global(.gd-cards-2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .gd-body :global(.gd-card) {
+    padding: 20px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+  }
+  .gd-body :global(.gd-card h3) {
+    margin: 0 0 8px;
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-ink);
+  }
+  .gd-body :global(.gd-card p) {
+    margin: 0;
+    font: 400 var(--type-caption)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .gd-decision {
+    padding: 28px 30px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    border-top: 2px solid var(--color-ink);
+    scroll-margin-top: 104px;
+  }
+  .gd-decision h2 {
+    margin: 0 0 18px;
+    font: 600 var(--type-subtitle-sm)/1.2 var(--font-display);
+    color: var(--color-ink);
+  }
+  .gd-dec-list {
+    border-top: 1px solid var(--color-hairline);
+  }
+  .gd-dec-row {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-hairline);
+    display: grid;
+    grid-template-columns: minmax(180px, .7fr) 1.3fr;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .gd-dec-row strong {
+    font: 600 var(--type-body)/1.45 var(--font-display);
+    color: var(--color-ink);
+  }
+  .gd-dec-row p {
+    margin: 0;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .gd-practice {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-ink-meta);
+  }
+  .gd-practice a {
+    padding: 6px 12px;
+    background: var(--color-band);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+  }
+  .gd-practice a:hover {
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  .gd-pager {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .gd-page-card {
+    padding: 20px 22px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gd-page-card:hover {
+    border-color: var(--color-accent);
+    background: var(--color-plate-hover);
+  }
+  .gd-next { text-align: right; }
+  .gd-page-card span {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-accent);
+  }
+  .gd-page-card strong {
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 960px) {
+    .gd-shell { grid-template-columns: 1fr; }
+    .gd-sidebar { position: static; }
+  }
+  @media (max-width: 640px) {
+    .gd-body :global(.gd-diag-cols),
+    .gd-body :global(.gd-cards-2),
+    .gd-dec-row,
+    .gd-pager {
+      grid-template-columns: 1fr;
+    }
+    .gd-next { text-align: left; }
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-gd-link]')];
+  const targets = links
+    .map((a) => document.getElementById(a.dataset.gdLink ?? ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if ('IntersectionObserver' in window && targets.length > 0) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          links.forEach((a) => a.classList.toggle('is-current', a.dataset.gdLink === id));
+        });
+      },
+      { rootMargin: '-18% 0px -68% 0px', threshold: 0.01 }
+    );
+    targets.forEach((el) => io.observe(el));
+  }
+</script>

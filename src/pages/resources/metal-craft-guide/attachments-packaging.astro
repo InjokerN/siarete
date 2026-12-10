@@ -1,0 +1,159 @@
+---
+/*
+  PAGE: /resources/metal-craft-guide/attachments-packaging/
+  FILE: src/pages/resources/metal-craft-guide/attachments-packaging.astro
+  ROLE: 指南 05 — Pin Attachments & Packaging（扣具选型、冰箱贴/钥匙扣/袖扣五金、包装阶梯、背卡 5 参数与 REACH/CPSIA 合规）
+*/
+import GuideDetailLayout from '../../../components/GuideDetailLayout.astro';
+
+const sections = [
+  { id: 'wear-decision', number: '01', title: 'The attachment is a wear decision' },
+  { id: 'four-clutches', number: '02', title: 'Pins: the four clutches' },
+  { id: 'no-clutch', number: '03', title: 'Pins: when there is no clutch' },
+  { id: 'magnets-keychains', number: '04', title: 'Magnets, keychains & cufflink fittings' },
+  { id: 'working-packaging', number: '05', title: 'Packaging: the working tiers' },
+  { id: 'presentation-packaging', number: '06', title: 'Packaging: the presentation tier' },
+  { id: 'card-details', number: '07', title: 'Five numbers that decide card quality' },
+  { id: 'compliance', number: '08', title: 'Nickel, lead & compliance reports' },
+];
+
+const clutchRows = [
+  ['Butterfly Clutch (蝴蝶扣)', 'Twin sprung brass wings on post', 'Fast, slim, lowest cost; easy one-hand removal', 'Most lapel pins, woven shirts & event drops'],
+  ['Rubber Clutch (橡胶扣)', 'Friction PVC/rubber barrel', 'Soft against skin; grippy on medium fabrics', 'Youth giveaways, lanyards & one-day events'],
+  ['Flat Locking Clutch (平锁扣)', 'Internal spring collar locks post groove', 'Cannot pull off accidentally; release requires pulling cap', 'Canvas backpacks, denim jackets & motorcycle gear'],
+  ['N52 Magnetic Back (磁吸扣)', 'Rare-earth magnet + steel counter-disc', 'Zero fabric hole; protects silk, wool & uniforms', 'Corporate suiting, knitwear & hospitality badges'],
+];
+
+const packagingLadder = [
+  ['Working Tier 01', 'Individual OPP Poly Bag', 'Prevents metal-on-metal transit scratches at lowest unit & freight cost.', 'Bulk distributions & race finish lines'],
+  ['Working Tier 02', 'Custom Printed Backing Card + Sleeve', '350–400 gsm branded card with Euro-slot hang tab and barcode area.', 'Museum, concert & retail pegboard shelves'],
+  ['Working Tier 03', 'Acrylic Coin Capsule / Tuck Box', 'Rigid snap shell keeping polished mirror coins fingerprint-free.', 'Collector coins & mail-order fulfillment'],
+  ['Presentation Tier 04', 'Die-Cut Velvet or Rigid Drawer Box', 'Custom EVA foam cut to exact piece & shaft profile — unboxing becomes part of the gift.', 'Cufflink pairs, VIP awards & board gifts'],
+  ['Presentation Tier 05', 'Lacquered Wooden Keepsake Case', 'Heaviest ceremonial presence; note 3–4× volumetric air-freight weight vs. cards.', 'Long-service, retirement & regimental sets'],
+];
+---
+
+<GuideDetailLayout
+  slug="attachments-packaging"
+  excerpt="The attachment decides whether a piece stays on; the packaging decides what it is worth when it changes hands. A practical hardware and presentation reference across every product family."
+  caveat="Part of the manufacturing guide. Attachment pull/torque and REACH/CPSIA material compliance are specified at quoting stage."
+  shortAnswer="Neither rear hardware nor packaging is a decorative afterthought. Hardware is fixed by three physical facts — garment fabric, wear frequency and whether piercing is permitted. Packaging climbs a clear ladder: an OPP bag buys transit protection, a 350–400 gsm backing card buys retail shelf presence, and a foam-cut rigid box buys ceremonial handover."
+  sections={sections}
+  decisionItems={[
+    ['Choose hardware by fabric & loss risk', 'Spend pennies upgrading backpack pins to flat locking clutches and blazer pins to N52 magnets — buyers blame the whole brand when a pin drops off.'],
+    ['Price volumetric freight alongside rigid boxes', 'A 90 mm rigid gift box occupies 4× the air-freight carton volume of a carded pin — factor landed shipping into presentation upgrades early.'],
+    ['Require part-specific compliance scope', 'For EU/US retail or children’s programs, specify EN 1811 nickel-release and CPSIA lead/cadmium compliance covering both body and rear clutch.'],
+  ]}
+  practiceLinks={[
+    { label: 'Custom Enamel Pins', href: '/products/enamel-pins/' },
+    { label: 'Custom Keychains', href: '/products/keychains/' },
+    { label: 'Cufflinks & Tie Clips', href: '/products/cufflinks/' },
+  ]}
+>
+  <section class="gd-chap" id="wear-decision">
+    <p class="gd-chap-tag">01 · SELECTION VARIABLES</p>
+    <h2>Three facts fix the attachment before you draw</h2>
+    <p>
+      <strong>1. Fabric</strong> (delicate knits snag; thick canvas backpacks pop weak clutches).
+      <strong>2. Frequency</strong> (one-night conference badge vs. daily commuter bag charm).
+      <strong>3. Piercing rule</strong> (airline, hotel and corporate suiting policies banning pinholes eliminate every post clutch immediately in favor of dual N52 magnets).
+    </p>
+  </section>
+
+  <section class="gd-chap" id="four-clutches">
+    <p class="gd-chap-tag">02 · PIN CLUTCHES</p>
+    <h2>The four standard stem clutches</h2>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Clutch Type</th>
+            <th>Mechanism</th>
+            <th>Wear Trade-Off</th>
+            <th>Recommended Match</th>
+          </tr>
+        </thead>
+        <tbody>
+          {clutchRows.map(([t, m, w, r]) => (
+            <tr>
+              <td><strong>{t}</strong></td>
+              <td>{m}</td>
+              <td>{w}</td>
+              <td>{r}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="no-clutch">
+    <p class="gd-chap-tag">03 · STEMLESS PIN HARDWARE</p>
+    <h2>When there is no stem and clutch</h2>
+    <p>
+      Large heavy crests (50 mm+) use a long horizontal <strong>brooch bar</strong> to distribute weight without drooping; traditional school and uniform bars use a one-piece <strong>captured safety pin</strong>; formal suit lapels use a slender <strong>stick pin + end cap</strong>. And on pins ≥30 mm, always specify <strong>two posts (or anti-rotation spurs)</strong> so the emblem never spins upside down.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="magnets-keychains">
+    <p class="gd-chap-tag">04 · CROSS-CATEGORY FITTINGS</p>
+    <h2>Magnets, keychain rings &amp; cufflink toggles</h2>
+    <div class="gd-cards-2">
+      <div class="gd-card">
+        <h3>Keychains &amp; Bag Charms</h3>
+        <p>Match jump-ring wire gauge to charm mass so heavy zinc bodies never pull open a thin link; pair retail bag charms with 360° swivel lobster claws.</p>
+      </div>
+      <div class="gd-card">
+        <h3>Magnets &amp; Formal Hardware</h3>
+        <p>Heavy cast magnets use recessed neodymium or steel-backed ferrite so they never slide; cufflinks default to 90° whale-tail swivel posts for two-second single-hand fastening.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="working-packaging">
+    <p class="gd-chap-tag">05 &amp; 06 · PACKAGING LADDER</p>
+    <h2>From transit bag to ceremonial box</h2>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>Format</th>
+            <th>What It Buys</th>
+            <th>Best Program</th>
+          </tr>
+        </thead>
+        <tbody>
+          {packagingLadder.map(([tr, fm, wh, bp]) => (
+            <tr>
+              <td><strong>{tr}</strong></td>
+              <td><strong>{fm}</strong></td>
+              <td>{wh}</td>
+              <td>{bp}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="card-details">
+    <p class="gd-chap-tag">07 · RETAIL CARD DETAILS</p>
+    <h2>Five invisible numbers that separate crisp retail cards from curling stock</h2>
+    <p>
+      <strong>1. Stock weight:</strong> 350–400 gsm (lighter paper bows once clutches pinch behind it).
+      <strong>2. Stem punch diameter:</strong> exact post gauge + 0.1 mm (oversized holes let single-post pins twist crooked on store pegs).
+      <strong>3. Foam insert fit:</strong> die-cut to exact piece silhouette so coins never rattle in transit.
+      <strong>4. Barcode flat zone:</strong> kept clear of creases and pin backs so retail scanners read cleanly.
+      <strong>5. Master carton ratio:</strong> eliminating dead air pockets cuts international courier volume weight.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="compliance">
+    <p class="gd-chap-tag">08 · COMPLIANCE</p>
+    <h2>REACH nickel release &amp; CPSIA lead limits</h2>
+    <p>
+      Because clutches, rings and cufflink toggles sit directly against skin or pockets, compliance lives in the hardware bath as much as the main body. We run RoHS, EU REACH (including EN 1811 nickel-release compliant plating stacks) and US CPSIA lead-free alloys upon specification — always tied to your actual part and finish.
+    </p>
+  </section>
+</GuideDetailLayout>

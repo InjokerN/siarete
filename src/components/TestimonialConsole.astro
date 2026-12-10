@@ -1,7 +1,7 @@
 ---
 /**
- * 首页评价控制台（Proof in Production）。
- * 放在联系区上方，形成「证明 → 行动」的收尾节奏；保留 tablist 语义与键盘导航。
+ * 首页客户评价控制台（What Buyers Say After Delivery）。
+ * 读取 site.ts 真实买家反馈，保留 tablist 语义与方向键无障碍切换。
  */
 import { testimonials } from '../data/site';
 
@@ -11,8 +11,10 @@ const [first] = testimonials;
 <section class="testimonials section" id="testimonials" aria-labelledby="testimonials-title">
   <div class="wrap">
     <div class="section-heading is-stacked">
-      <h2 id="testimonials-title">PROOF IN PRODUCTION.</h2>
-      <p class="heading-note">Real orders, real tolerances. Select a client below to read what mattered most in their project.</p>
+      <h2 id="testimonials-title">WHAT BUYERS SAY<br/>AFTER DELIVERY.</h2>
+      <p class="heading-note">
+        Feedback from event coordinators, club managers and founders who have run production with our workshop.
+      </p>
     </div>
 
     <div class="console" data-testimonials={JSON.stringify(testimonials)}>
@@ -30,7 +32,7 @@ const [first] = testimonials;
         </div>
       </div>
 
-      <div class="select-list" role="tablist" aria-label="Client testimonials">
+      <div class="select-list" role="tablist" aria-label="Client feedback">
         {testimonials.map((t, i) => (
           <button
             type="button"
@@ -56,7 +58,7 @@ const [first] = testimonials;
     grid-template-columns: 1.3fr .7fr;
     border: 1px solid var(--color-hairline);
     background: var(--color-plate);
-    min-height: 440px;
+    min-height: 420px;
   }
 
   .quote-pane {
@@ -171,15 +173,12 @@ const [first] = testimonials;
       flex-wrap: wrap;
     }
     .select-btn {
-      flex: 1 1 50%;
-      border-bottom: 1px solid var(--color-hairline);
+      flex: 1 1 33.333%;
+      border-bottom: 0;
       border-right: 1px solid var(--color-hairline);
     }
-    .select-btn:nth-child(2n) {
+    .select-btn:last-child {
       border-right: 0;
-    }
-    .select-btn:nth-last-child(-n+2) {
-      border-bottom: 0;
     }
   }
 

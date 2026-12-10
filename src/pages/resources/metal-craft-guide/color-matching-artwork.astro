@@ -1,0 +1,150 @@
+---
+/*
+  PAGE: /resources/metal-craft-guide/color-matching-artwork/
+  FILE: src/pages/resources/metal-craft-guide/color-matching-artwork.astro
+  ROLE: 指南 03 — Color Matching & Artwork Standards（屏幕与颜料差异、1:1 矢量规范、Pantone 配方、ΔE 感知区间与交稿清单）
+*/
+import GuideDetailLayout from '../../../components/GuideDetailLayout.astro';
+
+const sections = [
+  { id: 'screen-vs-pigment', number: '01', title: 'Screen color is not pigment' },
+  { id: 'production-file', number: '02', title: 'The file that survives production' },
+  { id: 'pantone-standard', number: '03', title: 'Pantone is the working standard' },
+  { id: 'proof-agreement', number: '04', title: 'The proof is where color is agreed' },
+  { id: 'delta-e', number: '05', title: 'ΔE is a check, not an agreement' },
+  { id: 'optical-limits', number: '06', title: 'When the number and the eye disagree' },
+  { id: 'handover', number: '07', title: 'What to send, what comes back' },
+];
+
+const deltaBands = [
+  ['ΔE00 · 0.0 – 1.0', 'Not visible', 'Indistinguishable to most human observers even side by side.'],
+  ['ΔE00 · 1.0 – 2.0', 'Trained colorist eye', 'Detectable only when held directly against the master chip under D65 light.'],
+  ['ΔE00 · 2.0 – 3.0', 'Visible side by side', 'Noticeable when two batches sit touching on the same backing card.'],
+  ['ΔE00 · 3.0+', 'Different color', 'Reads as an unintended shade shift rather than normal batch variation.'],
+];
+
+const opticalEffects = [
+  ['Metamerism', 'Enamel pigment and paper Pantone ink use different chemical binders — a pair matched under 6500K D65 daylight can shift slightly under warm 2700K retail spotlights.'],
+  ['Area Effect', 'A 2 mm eye dot and a 25 mm background shield filled from the exact same pigment cup read differently — tiny enclosed cells appear darker and higher-contrast.'],
+  ['Gloss vs. Scatter', 'Polished hard enamel reflects room light cleanly (reading deeper), while matte soft enamel scatters surface light (reading slightly lighter from the same pigment weight).'],
+  ['Metal Adjacency', 'Identical Pantone 186 C red surrounded by warm 24K gold borders reads warmer than the same red surrounded by cool black nickel borders.'],
+];
+---
+
+<GuideDetailLayout
+  slug="color-matching-artwork"
+  excerpt="Color is never agreed on an RGB monitor. It is agreed on a Pantone Solid Coated code, mapped onto a 1:1 proof, signed before tooling — and archived by weighed pigment formula."
+  caveat="Part of the manufacturing guide. Zero color swatches are rendered on this screen intentionally — screen pixels emit light while cured enamel reflects it."
+  shortAnswer="Monitors emit RGB light; cured enamel reflects ambient light over a brass or zinc substrate. To eliminate screen guesswork, every color region on our 1:1 digital proof is numbered and locked to a Pantone Solid Coated (C) code, mixed by gram-scale formula, cured onto metal and verified under D65 daylight."
+  sections={sections}
+  decisionItems={[
+    ['Approve codes, never monitor impressions', 'Confirm the Pantone Solid Coated numbers on your proof legend — two monitors never match, while Pantone 186 C means one chip worldwide.'],
+    ['Treat the signed proof as the batch contract', 'Every mixing sheet, sample and reorder pulls directly from that numbered legend.'],
+    ['Only have an RGB screenshot or sketch?', 'Send it anyway — our art desk matches physical Pantone chips under D65 booth light and lists the proposed codes on your free proof.'],
+  ]}
+  practiceLinks={[
+    { label: 'Custom Enamel Pins', href: '/products/enamel-pins/' },
+    { label: 'Button Badges', href: '/products/button-badges/' },
+    { label: 'Fridge Magnets', href: '/products/fridge-magnets/' },
+  ]}
+>
+  <section class="gd-chap" id="screen-vs-pigment">
+    <p class="gd-chap-tag">01 · PERCEPTION</p>
+    <h2>Screen color is not pigment</h2>
+    <p>
+      Every color in custom metalwork travels across three incompatible physical systems: <strong>emissive RGB pixels</strong> on your monitor, <strong>reflective offset ink</strong> on a coated paper Pantone chip, and <strong>kiln-cured synthetic enamel</strong> sitting inside a plated metal cell. Pastel and translucent mixes also interact with the brass or zinc floor beneath them — which is why physical D65 chip matching replaces screen guessing.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="production-file">
+    <p class="gd-chap-tag">02 · ARTWORK RULES</p>
+    <h2>Six rules for a production-ready vector file</h2>
+    <p>
+      <strong>1. Drawn 1:1 at real millimeter size</strong> so scaled strokes never shrink below 0.2 mm.
+      <strong>2. One closed vector path per color cell</strong> — the metal wall is a true geometric gap, not an Illustrator stroke.
+      <strong>3. Explicit Pantone Solid Coated (C) code</strong> assigned to every color zone.
+      <strong>4. All live fonts converted to outlines</strong>.
+      <strong>5. Zero gradients or drop shadows inside enamel cells</strong> (route gradients to UV or offset print).
+      <strong>6. Front and reverse registered to one shared center origin</strong>.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="pantone-standard">
+    <p class="gd-chap-tag">03 · MIXING BENCH</p>
+    <h2>How a Pantone code becomes repeatable metal color</h2>
+    <p>
+      <strong>Step 01:</strong> Pantone C code arrives on the signed proof.
+      <strong>Step 02:</strong> Pigment base and tints are weighed on a precision gram scale.
+      <strong>Step 03:</strong> A test drawdown is kiln-cured on metal (wet enamel shifts darker as it cures, so wet checks never count).
+      <strong>Step 04:</strong> Verified under calibrated D65 light and archived by exact gram ratio for future reorders.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="proof-agreement">
+    <p class="gd-chap-tag">04 · PROOF AGREEMENT</p>
+    <h2>The numbered proof removes cross-country guesswork</h2>
+    <div class="gd-diagram" role="img" aria-label="Annotated color proof legend structure">
+      <p class="gd-diag-head">PROOF · 1:1 · NUMBERED COLOR CALLOUT STRUCTURE</p>
+      <div class="gd-diag-cols">
+        <div class="gd-diag-box">
+          <strong>CALLOUTS 01–04 ON VECTOR</strong>
+          <p>01 · PANTONE 186 C (Flat enamel field)<br/>02 · PANTONE 872 C (Note: metallic ink → switch to plated gold crest)<br/>03 · BARE PLATED METAL (Raised border)</p>
+        </div>
+        <div class="gd-diag-box">
+          <strong>FOUR LOCKING GATES</strong>
+          <p>File check → Written code sign-off → Cured sample verification → Archived gram formula for batch &amp; reorder consistency.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="delta-e">
+    <p class="gd-chap-tag">05 · INSTRUMENTATION</p>
+    <h2>ΔE is a drift check, not a standalone agreement</h2>
+    <p>
+      Spectrophotometer ΔE00 readings require five stated conditions (formula ΔE00 vs. ΔE*ab, D65 illuminant, 10° observer, 45/0 or sphere geometry, and ≥4 mm flat spot away from metal walls) to be reproducible. We use ΔE00 to track batch-to-batch stability alongside the sealed physical golden sample.
+    </p>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>ΔE00 Band (D65)</th>
+            <th>Human Perception</th>
+            <th>Practical Shop Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {deltaBands.map(([b, p, m]) => (
+            <tr>
+              <td><strong>{b}</strong></td>
+              <td>{p}</td>
+              <td>{m}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="optical-limits">
+    <p class="gd-chap-tag">06 · OPTICAL EFFECTS</p>
+    <h2>Four reasons identical pigment can read differently</h2>
+    <div class="gd-cards-2">
+      {opticalEffects.map(([title, body]) => (
+        <div class="gd-card">
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="gd-chap" id="handover">
+    <p class="gd-chap-tag">07 · HANDOVER CHECKLIST</p>
+    <h2>What you send vs. what you receive back</h2>
+    <p>
+      <strong>Send:</strong> 1:1 vector file (or high-res sketch), outlined type, target Pantone C codes (or reference palette), and preferred plating tone.
+      <strong>Receive back:</strong> Free 1:1 proof with numbered Pantone callouts, honest flags on any metallic/neon inks that require plating or UV print alternatives, a 7-day cured physical sample, and an archived pigment formula.
+    </p>
+  </section>
+</GuideDetailLayout>

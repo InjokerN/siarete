@@ -1,0 +1,196 @@
+---
+/*
+  PAGE: /404
+  FILE: src/pages/404.astro
+  ROLE: 404 错误引导页（noindex, follow）
+*/
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteChrome from '../components/SiteChrome.astro';
+import { withBase } from '../data/site';
+
+const suggestions = [
+  { label: 'Products', note: 'Medals, coins, enamel pins, keychains & more', href: withBase('/products/') },
+  { label: 'Resources', note: 'Manufacturing guides and downloadable catalogs', href: withBase('/resources/') },
+  { label: 'News', note: 'Trade fairs and community production stories', href: withBase('/news/') },
+  { label: 'Contact', note: 'Talk to our factory team directly', href: withBase('/contact/') },
+];
+---
+
+<BaseLayout
+  surface="pewter"
+  noindex={true}
+  title="Page Not Found — SIARETE | CM Crafts & Gifts"
+  description="This page does not exist. Browse our custom metal crafts, manufacturing guides and contact details instead."
+>
+  <SiteChrome>
+    <main class="notfound-page">
+      <section class="hero nf-hero">
+        <div class="wrap nf-hero-inner">
+          <p class="nf-code">ERROR 404</p>
+          <h1>This page has been<br/>cast elsewhere.</h1>
+          <p class="nf-copy">
+            The link may be outdated, or the page may have moved. Everything else is right where it should be — pick a direction below.
+          </p>
+          <div class="nf-actions">
+            <a class="nf-btn-primary" href={withBase('/')}>Back to Homepage</a>
+            <a class="nf-btn-secondary" href={withBase('/products/')}>Browse Products →</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="nf-directions">
+        <div class="wrap nf-grid">
+          {suggestions.map((item, idx) => (
+            <a class="nf-card" href={item.href}>
+              <span class="nf-idx">0{idx + 1}</span>
+              <h2>{item.label}</h2>
+              <p>{item.note}</p>
+              <span class="nf-go">OPEN SECTION ↗</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .nf-hero.hero {
+    height: auto;
+    min-height: 460px;
+    display: flex;
+    align-items: flex-end;
+    padding: 156px 0 72px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+
+  .nf-hero-inner {
+    position: relative;
+    z-index: 4;
+  }
+
+  .nf-code {
+    margin: 0 0 16px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .14em;
+    color: var(--color-accent-light);
+  }
+
+  .nf-hero h1 {
+    margin: 0 0 20px;
+    font: 700 var(--type-hero)/.98 var(--font-display);
+    letter-spacing: -.035em;
+    color: var(--color-dark-ink);
+  }
+
+  .nf-copy {
+    margin: 0 0 32px;
+    max-width: 52ch;
+    font: 400 var(--type-lead)/1.65 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .nf-btn-primary,
+  .nf-btn-secondary {
+    min-height: 48px;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+
+  .nf-btn-primary {
+    background: var(--color-accent-light);
+    border: 1px solid var(--color-accent-light);
+    color: var(--color-foundry);
+  }
+
+  .nf-btn-primary:hover {
+    background: var(--color-dark-ink);
+    border-color: var(--color-dark-ink);
+  }
+
+  .nf-btn-secondary {
+    background: transparent;
+    border: 1px solid var(--palette-a-ffffff-32);
+    color: var(--color-dark-ink);
+  }
+
+  .nf-btn-secondary:hover {
+    border-color: var(--color-dark-ink);
+    background: var(--palette-a-ffffff-18);
+  }
+
+  .nf-directions {
+    padding: clamp(56px, 7vw, 96px) 0;
+  }
+
+  .nf-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .nf-card {
+    padding: 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: background-color .22s ease, border-color .22s ease;
+  }
+
+  .nf-card:hover {
+    background: var(--color-plate-hover);
+    border-color: var(--color-accent);
+  }
+
+  .nf-idx {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
+  }
+
+  .nf-card h2 {
+    margin: 4px 0 0;
+    font: 600 var(--type-subtitle)/1.2 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .nf-card p {
+    margin: 0 0 18px;
+    font: 400 var(--type-body)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .nf-go {
+    margin-top: auto;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 960px) {
+    .nf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .nf-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

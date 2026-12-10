@@ -1,0 +1,1049 @@
+---
+/**
+ * 8 个产品详情页共用工程骨架（ProductDetailLayout）
+ * - 顶部暗调金属展陈 Hero（面包屑 + 核心主张 + 3 项交期/MOQ 快速承诺 + 多图视窗）
+ * - 左侧吸顶 PRODUCT DOSSIER 罗马数字章节导航（IntersectionObserver 自动高亮）
+ * - 右侧插槽 <slot /> 承载各产品专属规格表、工程对比矩阵、应用场景与 FAQ
+ * - 可选关联真实案例横带（caseStudy）+ 底部产品专属直联询盘表单
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteChrome from './SiteChrome.astro';
+import { siteMeta, withBase } from '../data/site';
+
+export interface DossierSection {
+  id: string;
+  label: string;
+}
+
+export interface HeroMediaItem {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  productName: string;
+  kicker: string;
+  headline: string;
+  intro: string;
+  subIntro?: string;
+  statements?: string[];
+  quickFacts: [string, string, string];
+  heroImages: HeroMediaItem[];
+  sections: DossierSection[];
+  caseStudy?: {
+    href: string;
+    text: string;
+  };
+}
+
+const {
+  title,
+  description,
+  productName,
+  kicker,
+  headline,
+  intro,
+  subIntro,
+  statements = [],
+  quickFacts,
+  heroImages,
+  sections,
+  caseStudy,
+} = Astro.props;
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const numberedSections = sections.map((s, idx) => ({
+  ...s,
+  roman: ROMAN[idx] ?? String(idx + 1),
+}));
+const inquiryRoman = ROMAN[sections.length] ?? String(sections.length + 1);
+const leadImg = heroImages[0];
+const subImgs = heroImages.slice(1, 4);
+---
+
+<BaseLayout surface="pewter" title={title} description={description}>
+  <SiteChrome>
+    <main class="pdl-page">
+      <!-- Hero -->
+      <section class="hero pdl-hero" id="overview">
+        <div class="wrap pdl-hero-grid">
+          <div class="pdl-hero-copy">
+            <nav class="pdl-crumb" aria-label="Breadcrumb">
+              <a href={withBase('/products/')}>← Back to All Products</a>
+              <span>/</span>
+              <span>{productName}</span>
+            </nav>
+
+            <p class="pdl-hero-kicker">{kicker}</p>
+            <h1>{headline}</h1>
+            <p class="pdl-hero-intro">{intro}</p>
+            {subIntro && <p class="pdl-hero-sub">{subIntro}</p>}
+
+            {statements.length > 0 && (
+              <ul class="pdl-statements">
+                {statements.map((line) => (
+                  <li>{line}</li>
+                ))}
+              </ul>
+            )}
+
+            <div class="pdl-quick">
+              {quickFacts.map((fact) => (
+                <span>{fact}</span>
+              ))}
+            </div>
+          </div>
+
+          <div class="pdl-hero-gallery">
+            {leadImg && (
+              <figure class="pdl-gal-main">
+                <img src={leadImg.src} alt={leadImg.alt} width="960" height="640" loading="eager" />
+                {leadImg.caption && <figcaption>{leadImg.caption}</figcaption>}
+              </figure>
+            )}
+            {subImgs.length > 0 && (
+              <div class="pdl-gal-row" style={`--sub-cols:${subImgs.length}`}>
+                {subImgs.map((img) => (
+                  <figure class="pdl-gal-tile">
+                    <img src={img.src} alt={img.alt} width="480" height="320" loading="lazy" />
+                    {img.caption && <figcaption>{img.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <!-- Dossier Body -->
+      <div class="wrap pdl-shell">
+        <aside class="pdl-sidebar" aria-label="Product dossier navigation">
+          <div class="pdl-dossier">
+            <a class="pdl-back" href={withBase('/products/')}>← Back to All Products</a>
+            <p class="pdl-dossier-title">PRODUCT DOSSIER</p>
+            <nav class="pdl-toc">
+              <a href="#overview" class="is-current" data-pdl-link="overview">
+                <span class="pdl-rom">00</span>
+                <span>Overview</span>
+              </a>
+              {numberedSections.map((sec) => (
+                <a href={`#${sec.id}`} data-pdl-link={sec.id}>
+                  <span class="pdl-rom">{sec.roman}</span>
+                  <span>{sec.label}</span>
+                </a>
+              ))}
+              <a href="#inquiry" data-pdl-link="inquiry">
+                <span class="pdl-rom">{inquiryRoman}</span>
+                <span>Inquiry</span>
+              </a>
+            </nav>
+            <a
+              class="pdl-side-cta"
+              href="#inquiry"
+              data-open-quote
+              data-quote-product={productName}
+            >
+              Get a Quote →
+            </a>
+          </div>
+        </aside>
+
+        <div class="pdl-content">
+          <slot />
+
+          {caseStudy && (
+            <aside class="pdl-case-band" aria-label="Related case study">
+              <div>
+                <p class="pdl-case-tag">CASE STUDY</p>
+                <p class="pdl-case-text">{caseStudy.text}</p>
+              </div>
+              <a class="pdl-case-btn" href={withBase(caseStudy.href)}>
+                Read the case study →
+              </a>
+            </aside>
+          )}
+
+          <!-- Product Inquiry Section -->
+          <section class="pdl-inquiry" id="inquiry" aria-labelledby="pdl-inquiry-title">
+            <div class="pdl-inq-head">
+              <p class="pdl-kicker">{inquiryRoman} · INQUIRY</p>
+              <h2 id="pdl-inquiry-title" class="pdl-h2">Start your project.</h2>
+              <p class="pdl-lead">
+                Send your artwork, quantity, size and deadline. We usually reply within 1 hour on working days with itemized pricing and a free artwork proof plan.
+              </p>
+            </div>
+
+            <form class="pdl-form" id="pdl-inquiry-form" data-product-name={productName} novalidate>
+              <div class="pdl-form-grid">
+                <div class="pdl-field">
+                  <label for="pdl-name">Your Name *</label>
+                  <input id="pdl-name" name="name" type="text" autocomplete="name" placeholder="Your name…" required />
+                </div>
+                <div class="pdl-field">
+                  <label for="pdl-email">Email Address *</label>
+                  <input id="pdl-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="you@company.com…" required />
+                </div>
+                <div class="pdl-field">
+                  <label for="pdl-company">Company <span class="pdl-opt">(Optional)</span></label>
+                  <input id="pdl-company" name="company" type="text" autocomplete="organization" placeholder="Company or organization…" />
+                </div>
+                <div class="pdl-field">
+                  <label for="pdl-qty">Estimated Quantity <span class="pdl-opt">(Optional)</span></label>
+                  <input id="pdl-qty" name="quantity" type="text" placeholder="e.g. 500 pcs — rough range is fine…" />
+                </div>
+                <div class="pdl-field pdl-full">
+                  <label for="pdl-deadline">Target Deadline <span class="pdl-opt">(Optional)</span></label>
+                  <input id="pdl-deadline" name="deadline" type="text" placeholder="e.g. event date or target delivery month…" />
+                </div>
+                <div class="pdl-field pdl-full">
+                  <label for="pdl-details">Project Details *</label>
+                  <textarea
+                    id="pdl-details"
+                    name="details"
+                    rows="4"
+                    placeholder={`Share your ${productName.toLowerCase()} dimensions, finish, colors, packaging or reference link…`}
+                    required
+                  ></textarea>
+                </div>
+              </div>
+
+              <p class="pdl-form-err" id="pdl-form-err" role="alert" hidden></p>
+
+              <div class="pdl-form-foot">
+                <a class="pdl-priv" href={withBase('/privacy/')}>See how we handle your data.</a>
+                <button type="submit" class="pdl-submit" id="pdl-submit">
+                  <span data-pdl-btn-label>Send Inquiry</span>
+                </button>
+              </div>
+
+              <p class="pdl-form-ok" id="pdl-form-ok" role="status" aria-live="polite" hidden>
+                Thank you. Your inquiry has been logged — we usually reply within 1 business hour. For direct vector files, email {siteMeta.email}.
+              </p>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .pdl-hero.hero {
+    height: auto;
+    min-height: 540px;
+    padding: 136px 0 64px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+
+  .pdl-hero-grid {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: clamp(32px, 4.5vw, 64px);
+    align-items: center;
+  }
+
+  .pdl-crumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-dark-muted);
+  }
+
+  .pdl-crumb a:hover {
+    color: var(--color-accent-light);
+  }
+
+  .pdl-hero-kicker {
+    margin: 0 0 14px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .14em;
+    color: var(--color-accent-light);
+  }
+
+  .pdl-hero h1 {
+    margin: 0 0 18px;
+    font: 700 var(--type-hero)/.98 var(--font-display);
+    letter-spacing: -.035em;
+    color: var(--color-dark-ink);
+  }
+
+  .pdl-hero-intro {
+    margin: 0 0 14px;
+    max-width: 56ch;
+    font: 400 var(--type-lead)/1.65 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .pdl-hero-sub {
+    margin: 0 0 18px;
+    max-width: 56ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .pdl-statements {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font: 500 var(--type-body)/1.4 var(--font-display);
+    color: var(--color-dark-ink);
+  }
+
+  .pdl-statements li::before {
+    content: "▪ ";
+    color: var(--color-accent-light);
+  }
+
+  .pdl-quick {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--palette-a-ffffff-18);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pdl-quick span {
+    padding: 7px 12px;
+    border: 1px solid var(--palette-a-ffffff-25);
+    background: var(--palette-a-111419-92);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-dark-ink);
+  }
+
+  .pdl-hero-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pdl-gal-main,
+  .pdl-gal-tile {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+  }
+
+  .pdl-gal-main {
+    aspect-ratio: 16 / 10;
+  }
+
+  .pdl-gal-row {
+    display: grid;
+    grid-template-columns: repeat(var(--sub-cols, 2), minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pdl-gal-tile {
+    aspect-ratio: 16 / 11;
+  }
+
+  .pdl-gal-main img,
+  .pdl-gal-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pdl-gal-main figcaption,
+  .pdl-gal-tile figcaption {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 5px 8px;
+    background: var(--palette-a-111419-92);
+    font: 400 var(--type-meta)/1.3 var(--font-body);
+    color: var(--color-dark-ink);
+  }
+
+  /* Main Dossier Layout */
+  .pdl-shell {
+    display: grid;
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    padding: clamp(56px, 7vw, 96px) 0 var(--section-space);
+    align-items: start;
+  }
+
+  .pdl-sidebar {
+    position: sticky;
+    top: 104px;
+  }
+
+  .pdl-dossier {
+    padding: 22px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    border-top: 2px solid var(--color-ink);
+  }
+
+  .pdl-back {
+    display: inline-block;
+    margin-bottom: 16px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-ink-muted);
+  }
+
+  .pdl-back:hover {
+    color: var(--color-accent);
+  }
+
+  .pdl-dossier-title {
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--color-hairline);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-ink-meta);
+  }
+
+  .pdl-toc {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+  }
+
+  .pdl-toc a {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 6px;
+    padding: 9px 8px;
+    border-left: 2px solid transparent;
+    font: 500 var(--type-caption)/1.35 var(--font-body);
+    color: var(--color-ink-muted);
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease;
+  }
+
+  .pdl-toc a:hover,
+  .pdl-toc a.is-current {
+    color: var(--color-ink);
+    background: var(--color-plate-hover);
+    border-left-color: var(--color-accent);
+  }
+
+  .pdl-rom {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-ink-meta);
+  }
+
+  .pdl-toc a.is-current .pdl-rom {
+    color: var(--color-accent);
+  }
+
+  .pdl-side-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    width: 100%;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+
+  .pdl-side-cta:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Shared Slot Content Utilities for All 8 Product Pages */
+  .pdl-content {
+    min-width: 0;
+  }
+
+  .pdl-content :global(.pdl-sec) {
+    padding-bottom: clamp(52px, 6vw, 84px);
+    margin-bottom: clamp(52px, 6vw, 84px);
+    border-bottom: 1px solid var(--color-hairline-strong);
+    scroll-margin-top: 104px;
+  }
+
+  .pdl-content :global(.pdl-kicker),
+  .pdl-kicker {
+    margin: 0 0 10px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .pdl-content :global(.pdl-h2),
+  .pdl-h2 {
+    margin: 0 0 14px;
+    font: 600 var(--type-section-title)/1.08 var(--font-display);
+    letter-spacing: -.028em;
+    color: var(--color-ink);
+  }
+
+  .pdl-content :global(.pdl-lead),
+  .pdl-lead {
+    margin: 0 0 32px;
+    max-width: 64ch;
+    font: 400 var(--type-lead)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  /* Specification Layout */
+  .pdl-content :global(.pdl-spec-wrap) {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .pdl-content :global(.pdl-spec-badge) {
+    padding: 24px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .pdl-content :global(.pdl-spec-badge strong) {
+    display: block;
+    font: 700 var(--type-subtitle-lg)/1.05 var(--font-display);
+    letter-spacing: -.025em;
+    color: var(--color-accent-light);
+    margin-bottom: 8px;
+  }
+
+  .pdl-content :global(.pdl-spec-badge span) {
+    display: block;
+    font: 500 var(--type-meta)/1.45 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-dark-muted);
+  }
+
+  .pdl-content :global(.pdl-spec-dl) {
+    margin: 0;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .pdl-content :global(.pdl-spec-row) {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 16px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--color-hairline);
+    align-items: baseline;
+  }
+
+  .pdl-content :global(.pdl-spec-row:last-child) {
+    border-bottom: 0;
+  }
+
+  .pdl-content :global(.pdl-spec-row dt) {
+    font: 500 var(--type-meta)/1.35 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+
+  .pdl-content :global(.pdl-spec-row dd) {
+    margin: 0;
+    font: 400 var(--type-body)/1.55 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  /* Multi-column Cards */
+  .pdl-content :global(.pdl-grid-2) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pdl-content :global(.pdl-grid-3) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .pdl-content :global(.pdl-card) {
+    padding: 22px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pdl-content :global(.pdl-card-tag) {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .pdl-content :global(.pdl-card h3) {
+    margin: 0;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    letter-spacing: -.015em;
+    color: var(--color-ink);
+  }
+
+  .pdl-content :global(.pdl-card p) {
+    margin: 0;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pdl-content :global(.pdl-card-meta) {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-hairline);
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
+    letter-spacing: .04em;
+    color: var(--color-ink-meta);
+  }
+
+  /* Engineering Comparison Tables */
+  .pdl-content :global(.pdl-table-wrap) {
+    overflow-x: auto;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-plate);
+    margin: 20px 0;
+  }
+
+  .pdl-content :global(.pdl-table) {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font: 400 var(--type-table)/1.55 var(--font-body);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pdl-content :global(.pdl-table th) {
+    padding: 13px 16px;
+    background: var(--color-band);
+    border-bottom: 1px solid var(--color-hairline-strong);
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .pdl-content :global(.pdl-table td) {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-ink-muted);
+    vertical-align: top;
+  }
+
+  .pdl-content :global(.pdl-table tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  .pdl-content :global(.pdl-table td strong) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* Six-Step Production Grid */
+  .pdl-content :global(.pdl-steps) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pdl-content :global(.pdl-step) {
+    padding: 20px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    border-top: 2px solid var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pdl-content :global(.pdl-step-no) {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent);
+  }
+
+  .pdl-content :global(.pdl-step h3) {
+    margin: 0;
+    font: 600 var(--type-lead)/1.28 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .pdl-content :global(.pdl-step p) {
+    margin: 0;
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pdl-content :global(.pdl-step-gate) {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-hairline);
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .04em;
+    color: var(--color-ink-meta);
+  }
+
+  /* Guide Walkthrough Callout */
+  .pdl-content :global(.pdl-callout) {
+    margin-top: 24px;
+    padding: 22px 24px;
+    background: var(--color-band);
+    border: 1px solid var(--color-hairline-strong);
+    border-left: 3px solid var(--color-accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .pdl-content :global(.pdl-callout h4) {
+    margin: 0 0 6px;
+    font: 600 var(--type-lead)/1.28 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .pdl-content :global(.pdl-callout p) {
+    margin: 0;
+    max-width: 58ch;
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pdl-content :global(.pdl-callout a) {
+    min-height: 42px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-plate);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-ink);
+    transition: background-color .2s ease, color .2s ease;
+  }
+
+  .pdl-content :global(.pdl-callout a:hover) {
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  /* FAQ Details List */
+  .pdl-content :global(.pdl-faq-list) {
+    border-top: 1px solid var(--color-hairline-strong);
+  }
+
+  .pdl-content :global(.pdl-faq) {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .pdl-content :global(.pdl-faq summary) {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    font: 600 var(--type-lead)/1.35 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .pdl-content :global(.pdl-faq summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  .pdl-content :global(.pdl-faq summary::after) {
+    content: "+";
+    font: 400 var(--type-subtitle)/1 var(--font-mono);
+    color: var(--color-accent);
+  }
+
+  .pdl-content :global(.pdl-faq[open] summary::after) {
+    content: "−";
+  }
+
+  .pdl-content :global(.pdl-faq p) {
+    margin: 12px 0 0;
+    max-width: 65ch;
+    font: 400 var(--type-body)/1.7 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  /* Case Study Band */
+  .pdl-case-band {
+    margin-bottom: clamp(52px, 6vw, 84px);
+    padding: 26px 28px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    border: 1px solid var(--color-hairline-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .pdl-case-tag {
+    margin: 0 0 6px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-accent-light);
+  }
+
+  .pdl-case-text {
+    margin: 0;
+    max-width: 56ch;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .pdl-case-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-accent-light);
+    color: var(--color-foundry);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color .2s ease;
+  }
+
+  .pdl-case-btn:hover {
+    background: var(--color-dark-ink);
+  }
+
+  /* Bottom Product Inquiry */
+  .pdl-inquiry {
+    padding: clamp(28px, 4vw, 44px);
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    border-top: 2px solid var(--color-accent);
+    scroll-margin-top: 104px;
+  }
+
+  .pdl-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .pdl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pdl-full {
+    grid-column: 1 / -1;
+  }
+
+  .pdl-field label {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .pdl-opt {
+    color: var(--color-ink-meta);
+    font-weight: 400;
+  }
+
+  .pdl-field input,
+  .pdl-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font: 400 var(--type-body)/1.5 var(--font-body);
+  }
+
+  .pdl-field input:focus-visible,
+  .pdl-field textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
+    border-color: var(--color-accent);
+    background: var(--color-plate);
+  }
+
+  .pdl-form-err {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-band);
+    font: 500 var(--type-caption)/1.5 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  .pdl-form-foot {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--color-hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .pdl-priv {
+    font: 400 var(--type-meta)/1.4 var(--font-body);
+    color: var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-hairline-strong);
+  }
+
+  .pdl-priv:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .pdl-submit {
+    min-height: 48px;
+    padding: 0 24px;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+
+  .pdl-submit:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .pdl-form-ok {
+    margin: 16px 0 0;
+    font: 500 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-success);
+  }
+
+  @media (max-width: 1020px) {
+    .pdl-hero-grid,
+    .pdl-shell,
+    .pdl-content :global(.pdl-spec-wrap) {
+      grid-template-columns: 1fr;
+    }
+    .pdl-sidebar {
+      position: static;
+    }
+    .pdl-content :global(.pdl-grid-3),
+    .pdl-content :global(.pdl-steps) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pdl-content :global(.pdl-grid-2),
+    .pdl-content :global(.pdl-grid-3),
+    .pdl-content :global(.pdl-steps),
+    .pdl-form-grid,
+    .pdl-content :global(.pdl-spec-row) {
+      grid-template-columns: 1fr;
+    }
+    .pdl-content :global(.pdl-callout),
+    .pdl-case-band,
+    .pdl-form-foot {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .pdl-submit {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-pdl-link]')];
+  const targets = tocLinks
+    .map((link) => document.getElementById(link.dataset.pdlLink ?? ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if ('IntersectionObserver' in window && targets.length > 0) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          tocLinks.forEach((a) => a.classList.toggle('is-current', a.dataset.pdlLink === id));
+        });
+      },
+      { rootMargin: '-18% 0px -68% 0px', threshold: 0.01 }
+    );
+    targets.forEach((el) => io.observe(el));
+  }
+
+  const form = document.getElementById('pdl-inquiry-form') as HTMLFormElement | null;
+  const errEl = document.getElementById('pdl-form-err');
+  const okEl = document.getElementById('pdl-form-ok');
+  const btn = document.getElementById('pdl-submit') as HTMLButtonElement | null;
+  const label = btn?.querySelector<HTMLElement>('[data-pdl-btn-label]');
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById('pdl-name') as HTMLInputElement | null;
+    const emailEl = document.getElementById('pdl-email') as HTMLInputElement | null;
+    const detailsEl = document.getElementById('pdl-details') as HTMLTextAreaElement | null;
+
+    if (!nameEl?.value.trim()) {
+      if (errEl) { errEl.textContent = 'Please enter your name.'; errEl.hidden = false; }
+      nameEl?.focus();
+      return;
+    }
+    if (!emailEl?.value.trim() || !emailEl.validity.valid) {
+      if (errEl) { errEl.textContent = 'Please enter a valid email address.'; errEl.hidden = false; }
+      emailEl?.focus();
+      return;
+    }
+    if (!detailsEl?.value.trim()) {
+      if (errEl) { errEl.textContent = 'Please add your project details.'; errEl.hidden = false; }
+      detailsEl?.focus();
+      return;
+    }
+
+    if (errEl) errEl.hidden = true;
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = 'Sending…';
+
+    window.setTimeout(() => {
+      if (btn) btn.disabled = false;
+      if (label) label.textContent = 'Send Inquiry';
+      if (okEl) okEl.hidden = false;
+      form.reset();
+    }, 320);
+  });
+</script>

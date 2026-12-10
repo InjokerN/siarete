@@ -1,0 +1,220 @@
+---
+/*
+  PAGE: /privacy/
+  FILE: src/pages/privacy.astro
+  ROLE: 隐私政策页 — 透明说明询盘数据的收集、用途、第三方传输、保留删除与 GDPR 权利
+*/
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteChrome from '../components/SiteChrome.astro';
+import { siteMeta, withBase } from '../data/site';
+
+const clauses = [
+  {
+    no: '01',
+    title: 'What we collect',
+    body: 'When you submit an inquiry or quote request, we receive exactly what you enter: your name, email address, and any optional details you add — company, product type, quantity, deadline and your project description. Nothing else. We use no tracking cookies and no advertising profiles; site traffic is measured anonymously.',
+  },
+  {
+    no: '02',
+    title: 'How we use it',
+    body: 'Your details are used only to prepare your quote, follow up on your inquiry and handle your order. We do not sell or rent your information, and we do not add you to marketing mailing lists.',
+  },
+  {
+    no: '03',
+    title: 'Third-party services',
+    body: 'Inquiry form submissions and email routing pass through standard encrypted form-delivery and hosting providers solely as needed to deliver your message to our sales desk. Those providers do not use your project details for their own commercial purposes.',
+  },
+  {
+    no: '04',
+    title: 'Retention & deletion',
+    body: `We keep your inquiry details while your project is active and for a reasonable period afterwards so we can reference your specification history if you reorder. Want it deleted sooner? Email ${siteMeta.email} and we will remove your records within 7 business days.`,
+  },
+  {
+    no: '05',
+    title: 'Your rights',
+    body: 'Wherever you are based, you can ask us what information we hold about you, ask us to correct it, or ask us to delete it — simply write to the email address above. If you are in the EU/EEA or the United Kingdom, these requests are handled in accordance with GDPR and UK GDPR.',
+  },
+];
+---
+
+<BaseLayout
+  surface="pewter"
+  title="Privacy Policy — SIARETE | CM Crafts & Gifts"
+  description="How CM Crafts & Gifts (SIARETE) collects, uses and protects the information you send through our inquiry forms — and how to have it deleted."
+>
+  <SiteChrome>
+    <main class="privacy-page">
+      <section class="hero privacy-hero">
+        <div class="wrap privacy-hero-inner">
+          <p class="kicker">PRIVACY POLICY</p>
+          <h1>What we collect.<br/>Nothing more.</h1>
+          <p class="hero-sub">
+            A short, plain-language summary of what happens to the details you send us — no legal filler.
+          </p>
+        </div>
+      </section>
+
+      <section class="privacy-body">
+        <div class="wrap privacy-layout">
+          <aside class="privacy-meta">
+            <p class="meta-label">DATA CONTROLLER</p>
+            <p class="meta-val">{siteMeta.companyLegal}</p>
+            <p class="meta-label">PRIVACY CONTACT</p>
+            <p class="meta-val"><a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a></p>
+            <p class="meta-label">LAST UPDATED</p>
+            <p class="meta-val">November 19, 2026</p>
+            <a class="back-link" href={withBase('/contact/')}>← Back to Contact</a>
+          </aside>
+
+          <div class="clause-list">
+            {clauses.map((item) => (
+              <article class="clause">
+                <span class="clause-no">{item.no}</span>
+                <div>
+                  <h2>{item.title}</h2>
+                  <p>{item.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .privacy-hero.hero {
+    height: auto;
+    min-height: 400px;
+    display: flex;
+    align-items: flex-end;
+    padding: 150px 0 64px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+
+  .privacy-hero-inner {
+    position: relative;
+    z-index: 4;
+  }
+
+  .kicker {
+    margin: 0 0 18px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-accent-light);
+  }
+
+  .privacy-hero h1 {
+    margin: 0 0 20px;
+    font: 700 var(--type-hero)/.98 var(--font-display);
+    letter-spacing: -.035em;
+    color: var(--color-dark-ink);
+  }
+
+  .hero-sub {
+    margin: 0;
+    max-width: 54ch;
+    font: 400 var(--type-lead)/1.65 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .privacy-body {
+    padding: var(--section-space) 0;
+  }
+
+  .privacy-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: clamp(36px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .privacy-meta {
+    position: sticky;
+    top: 112px;
+    padding: 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .meta-label {
+    margin: 0 0 4px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
+  }
+
+  .meta-val {
+    margin: 0 0 18px;
+    font: 500 var(--type-body)/1.5 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  .meta-val a {
+    border-bottom: 1px solid var(--color-hairline-strong);
+  }
+
+  .meta-val a:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 8px;
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-accent);
+  }
+
+  .clause-list {
+    border-top: 1px solid var(--color-hairline-strong);
+  }
+
+  .clause {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 20px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .clause-no {
+    font: 500 var(--type-meta)/1.6 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent);
+  }
+
+  .clause h2 {
+    margin: 0 0 12px;
+    font: 600 var(--type-subtitle)/1.25 var(--font-display);
+    letter-spacing: -.015em;
+    color: var(--color-ink);
+  }
+
+  .clause p {
+    margin: 0;
+    max-width: 65ch;
+    font: 400 var(--type-body)/1.75 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 900px) {
+    .privacy-layout {
+      grid-template-columns: 1fr;
+    }
+    .privacy-meta {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .clause {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 24px 0;
+    }
+  }
+</style>

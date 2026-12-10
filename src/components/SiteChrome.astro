@@ -1,47 +1,77 @@
 ---
 /**
- * 全站共用外壳：导航栏 + 页脚 + 右下角浮动按钮。
- * 其他页面可直接 <SiteChrome>…主体…</SiteChrome> 复用。
+ * 全站共用外壳：导航栏 + 页脚 + 全局询盘弹窗 + 右下角浮动按钮。
  */
-import { siteMeta } from '../data/site';
+import { siteMeta, withBase } from '../data/site';
+import { productCatalog } from '../data/products';
+import QuoteDialogForm from './QuoteDialogForm.astro';
+
+interface Props {
+  /**
+   * 顶栏初始与滚动行为模式：
+   * - 'auto'（默认）：若存在 .hero 则首屏透明白字，滚过阈值后切入浅铝标本板
+   * - 'light'：无暗调首屏（如 /products/、/contact/），SSR 起直接锁定浅铝标本板，零闪烁
+   * - 'dark-canvas'：全页贯穿暗房底片（如 /about/），主体区滚动保持暗钢磨砂顶栏，滚抵浅色页脚时切浅铝
+   */
+  chromeMode?: 'auto' | 'light' | 'dark-canvas';
+}
+
+const { chromeMode = 'auto' } = Astro.props;
 
 const whatsappHref = `https://wa.me/${siteMeta.whatsapp}?text=${encodeURIComponent(siteMeta.whatsappText)}`;
 
-const base = import.meta.env.BASE_URL + '/';
-
-// 当前页面高亮：首页精确匹配，内页按路径前缀匹配（如 /products/xxx 仍属于 Products）
-// 去掉 base 前缀后再比较，保证 /siarete 子路径部署下高亮正常
-const currentPath = Astro.url.pathname.startsWith(base)
-  ? Astro.url.pathname.slice(base.length - 1) || '/'
+const basePrefix = withBase('/');
+const currentPath = Astro.url.pathname.startsWith(basePrefix)
+  ? Astro.url.pathname.slice(basePrefix.length - 1) || '/'
   : Astro.url.pathname;
+
 const navItems = [
-  { label: 'Home', href: base },
-  { label: 'Products', href: base + 'products/' },
-  { label: 'About', href: base + 'about/' },
-  { label: 'News', href: base + 'news/' },
-  { label: 'Resources', href: base + 'resources/' },
-  { label: 'Contact', href: base + 'contact/' },
+  { label: 'Home', href: withBase('/') },
+  { label: 'Products', href: withBase('/products/') },
+  { label: 'About Us', href: withBase('/about/') },
+  { label: 'Resources', href: withBase('/resources/') },
+  { label: 'News', href: withBase('/news/') },
+  { label: 'Contact', href: withBase('/contact/') },
 ];
+
 const isCurrent = (rawHref: string) => {
-  const href = rawHref.startsWith(base) ? rawHref.slice(base.length - 1) || '/' : rawHref;
+  const href = rawHref.startsWith(basePrefix) ? rawHref.slice(basePrefix.length - 1) || '/' : rawHref;
   return href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 };
 ---
 
-<header class="header">
+<header
+  class:list={['header', { 'is-scrolled': chromeMode === 'light' }]}
+  data-chrome-mode={chromeMode}
+>
   <div class="header-inner">
-    <a class="brand" href={import.meta.env.BASE_URL + '/'} aria-label="SIARETE home">
+    <a class="brand" href={withBase('/')} aria-label="SIARETE — CM Crafts & Gifts home">
       <span class="brand-mark">CM</span>
       <span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
       {navItems.map((item) => (
-        <a href={item.href} class:list={{ 'is-active': isCurrent(item.href) }} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+        <a
+          href={item.href}
+          class:list={{ 'is-active': isCurrent(item.href) }}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
       ))}
-      <a class="mobile-quote" href={import.meta.env.BASE_URL + '/contact/'}>Get a quote <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+      <a class="mobile-quote" href={withBase('/contact/')} data-open-quote>
+        Get a Quote
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+      </a>
     </nav>
-    <a class="header-cta" href={import.meta.env.BASE_URL + '/contact/'}>GET A QUOTE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+    <a class="header-cta" href={withBase('/contact/')} data-open-quote>
+      GET A FREE QUOTE
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+      <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+    </button>
   </div>
 </header>
 
@@ -51,50 +81,63 @@ const isCurrent = (rawHref: string) => {
   <div class="wrap">
     <div class="footer-main">
       <div class="footer-brand">
-        <a class="brand" href={import.meta.env.BASE_URL + '/'} aria-label="SIARETE home"><span class="brand-mark">CM</span><span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span></a>
-        <p>Custom metal products, thoughtfully designed and precisely made to represent what matters.</p>
+        <a class="brand" href={withBase('/')} aria-label="SIARETE home">
+          <span class="brand-mark">CM</span>
+          <span class="brand-word">SIARETE<small>Crafts&amp;Gifts</small></span>
+        </a>
+        <p>
+          Custom metal crafts manufacturer producing medals, challenge coins, enamel pins, keychains, cufflinks and bottle openers in-house since 2015.
+        </p>
       </div>
-      <div class="footer-col"><b>COMPANY</b><a href={import.meta.env.BASE_URL + '/products/'}>Products</a><a href={import.meta.env.BASE_URL + '/about/'}>About</a><a href={import.meta.env.BASE_URL + '/news/'}>News</a><a href={import.meta.env.BASE_URL + '/resources/'}>Resources</a></div>
+
+      <div class="footer-col">
+        <b>COMPANY</b>
+        <a href={withBase('/products/')}>Products</a>
+        <a href={withBase('/about/')}>About Us</a>
+        <a href={withBase('/resources/')}>Resources</a>
+        <a href={withBase('/resources/metal-craft-guide/')}>Manufacturing Guide</a>
+        <a href={withBase('/news/')}>News</a>
+        <a href={withBase('/privacy/')}>Privacy Policy</a>
+      </div>
+
       <div class="footer-col footer-col-products">
         <b>PRODUCTS</b>
         <div class="footer-products">
-          <a href={import.meta.env.BASE_URL + '/products/'}>Challenge Coins</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>Medals</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>Lapel Pins</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>Keychains</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>Bottle Openers</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>Fridge Magnets</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>Cufflinks &amp; Tie Clips</a>
-          <a href={import.meta.env.BASE_URL + '/products/'}>PVC Series</a>
+          {productCatalog.map((prod) => (
+            <a href={withBase(`/products/${prod.slug}/`)}>{prod.title}</a>
+          ))}
         </div>
       </div>
+
       <div class="footer-col">
         <b>CONTACT</b>
-        <a href={import.meta.env.BASE_URL + '/contact/'} data-open-quote>Get a Quote</a>
-        <a href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp us</a>
-        <a href="mailto:hello@example.com">Email Us</a>
+        <a href={withBase('/contact/')} data-open-quote>Get a Free Quote</a>
+        <a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a>
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+          WhatsApp: {siteMeta.phoneDisplay}
+        </a>
+        <span>Xiaolan, Zhongshan, CN</span>
       </div>
     </div>
+
     <div class="footer-bottom">
-      <p>© 2026 CM Crafts &amp; Gifts. All Rights Reserved. All symbols, logos and slogans depicted are registered trademarks of their respective owners. By submitting designs to CM Crafts &amp; Gifts, the purchasing party warrants that it holds the legal right to reproduce any logos or other images associated with the order. Samples shown on this site are for illustrative purposes only and are not for sale.</p>
+      <p>
+        © 2026 CM Crafts &amp; Gifts. All Rights Reserved. All symbols, logos and slogans depicted are registered trademarks of their respective owners. By submitting designs to CM Crafts &amp; Gifts, the purchasing party warrants that it holds the legal right to reproduce any logos or other images associated with the order. Samples shown on this site are for illustrative purposes only and are not for sale.
+      </p>
     </div>
   </div>
 </footer>
 
-<!-- 询盘弹窗：当前只有骨架，表单将由后续独立 Astro 组件接入。
-     无 JS 时「Get a Quote」仍回落到 /contact/ 页面。 -->
 <dialog class="quote-dialog" id="quote-dialog" aria-labelledby="quote-dialog-title">
   <div class="quote-dialog-head">
-    <h2 id="quote-dialog-title">Request a quote</h2>
+    <h2 id="quote-dialog-title">Get Your Free Quote</h2>
     <button type="button" class="quote-dialog-close" aria-label="Close quote form">×</button>
   </div>
   <div class="quote-dialog-body">
-    <p>The inquiry form will be added here as a dedicated Astro component.</p>
+    <QuoteDialogForm />
   </div>
 </dialog>
 
-<!-- 右下角浮动按钮：全站通用。WhatsApp 在上、回到顶部在下；
-     首页 hero 是全屏图像，按钮压在上面很脏，所以 hero 滚出视口后 WhatsApp 才出现 -->
 <div class="fab-stack">
   <a class="fab fab-wa" href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.42"/></svg>
@@ -103,19 +146,34 @@ const isCurrent = (rawHref: string) => {
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 </div>
-<!-- 两个按钮默认隐藏、由脚本显示；禁用脚本时至少保证 WhatsApp 可用 -->
 <noscript><style>.fab-wa{opacity:1;transform:none;visibility:visible}</style></noscript>
 
 <script>
-  // 询盘弹窗：表单本体稍后由独立 Astro 组件接入，这里只负责开合。
   const quoteDialog = document.querySelector<HTMLDialogElement>('#quote-dialog');
-  document.querySelectorAll<HTMLAnchorElement>('[data-open-quote]').forEach((link) => {
-    link.addEventListener('click', (event) => {
+  document.querySelectorAll<HTMLElement>('[data-open-quote]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
       if (!quoteDialog || typeof quoteDialog.showModal !== 'function') return;
       event.preventDefault();
+
+      const productHint = trigger.getAttribute('data-quote-product');
+      const topicHint = trigger.getAttribute('data-quote-topic');
+      const productSelect = quoteDialog.querySelector<HTMLSelectElement>('#qd-product');
+      const detailsArea = quoteDialog.querySelector<HTMLTextAreaElement>('#qd-details');
+
+      if (productHint && productSelect) {
+        const match = Array.from(productSelect.options).find(
+          (o) => o.value.toLowerCase() === productHint.toLowerCase()
+        );
+        if (match) productSelect.value = match.value;
+      }
+      if (topicHint && detailsArea && !detailsArea.value.trim()) {
+        detailsArea.value = `${topicHint} — please share the file and quotation notes.`;
+      }
+
       quoteDialog.showModal();
     });
   });
+
   quoteDialog?.querySelector('.quote-dialog-close')?.addEventListener('click', () => quoteDialog.close());
   quoteDialog?.addEventListener('click', (event) => {
     if (event.target === quoteDialog) quoteDialog.close();
@@ -123,38 +181,52 @@ const isCurrent = (rawHref: string) => {
 
   const header = document.querySelector<HTMLElement>('.header');
   const hero = document.querySelector<HTMLElement>('.hero');
-  const menuButton = document.querySelector('.menu-toggle');
+  const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const nav = document.querySelector('.nav');
 
   menuButton?.addEventListener('click', () => {
     const open = nav?.classList.toggle('nav-open') ?? false;
     menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     header?.classList.toggle('is-menu-open', open);
   });
-  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
-    nav.classList.remove('nav-open');
-    menuButton?.setAttribute('aria-expanded', 'false');
-    header?.classList.remove('is-menu-open');
-  }));
+  nav?.querySelectorAll('a').forEach((link) =>
+    link.addEventListener('click', () => {
+      nav.classList.remove('nav-open');
+      menuButton?.setAttribute('aria-expanded', 'false');
+      menuButton?.setAttribute('aria-label', 'Open menu');
+      header?.classList.remove('is-menu-open');
+    })
+  );
 
-  // 顶栏状态：顶部保持纯透明，滚过 Hero 临界后切换为浅铝抬升标本板（.is-scrolled）。
-  // 原 --header-alpha 渐变在浅锡灰外壳下已被 transparent 覆盖，属失效逻辑，已移除。
+  // 支持三种顶栏模式：auto（跟随 .hero 或雾化 .hero-dissolve）、light（全程浅锡灰）、dark-canvas（全程暗房画布直至页脚）
+  const chromeMode = header?.dataset.chromeMode ?? 'auto';
+  const footerEl = document.querySelector<HTMLElement>('.footer');
+
   function updateHeaderState() {
     if (!header) return;
-    const heroHeight = hero?.offsetHeight ?? window.innerHeight;
-    const threshold = hero ? Math.max(80, heroHeight - 96) : 80;
+    if (chromeMode === 'light') {
+      header.classList.add('is-scrolled');
+      header.classList.remove('is-dark-scrolled');
+      return;
+    }
+    if (chromeMode === 'dark-canvas') {
+      const footerTop = footerEl ? footerEl.getBoundingClientRect().top : Infinity;
+      const reachedFooter = footerTop <= 88;
+      header.classList.toggle('is-scrolled', reachedFooter);
+      header.classList.toggle('is-dark-scrolled', !reachedFooter && window.scrollY > 36);
+      return;
+    }
+    const isDissolve = hero?.classList.contains('hero-dissolve') ?? false;
+    const threshold = hero
+      ? Math.max(60, isDissolve ? hero.offsetHeight * 0.68 : hero.offsetHeight - 96)
+      : -1;
     header.classList.toggle('is-scrolled', window.scrollY > threshold);
   }
   window.addEventListener('scroll', updateHeaderState, { passive: true });
   window.addEventListener('resize', updateHeaderState, { passive: true });
   updateHeaderState();
 
-  // 浮动按钮：滚过 FAB_SHOW_AT 像素后两个一起出现。
-  // 原来分别用「0.6 屏」和「hero 滚出视口」两个阈值，在屏幕较高的机器上会拖到产品区才出现，
-  // 且两个按钮的出现时机不一致，所以统一成同一个固定像素。
-  // 隐藏时用 visibility 保留布局占位，所以另一枚的位置不会被顶动。
-  // 回到顶部用 window.scrollTo 而不写死 behavior，交给 CSS 的 scroll-behavior，
-  // 这样 prefers-reduced-motion 下自动退回瞬时跳转。
   const FAB_SHOW_AT = 500;
   const fabTop = document.querySelector<HTMLButtonElement>('.fab-top');
   const fabWa = document.querySelector<HTMLAnchorElement>('.fab-wa');

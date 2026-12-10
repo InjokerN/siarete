@@ -1,0 +1,156 @@
+---
+/*
+  PAGE: /resources/metal-craft-guide/plating-durability/
+  FILE: src/pages/resources/metal-craft-guide/plating-durability.astro
+  ROLE: 指南 04 — Plating Durability & Surface Finishes（微米镀层栈、7 种电镀表面老化表、4 种失效机理、高点磨损与保养）
+*/
+import GuideDetailLayout from '../../../components/GuideDetailLayout.astro';
+
+const sections = [
+  { id: 'micron-stack', number: '01', title: 'A film measured in microns' },
+  { id: 'finish-behavior', number: '02', title: 'What each finish promises' },
+  { id: 'four-failures', number: '03', title: 'Four ways a finish dies' },
+  { id: 'wear-map', number: '04', title: 'Where it goes first' },
+  { id: 'current-density', number: '05', title: 'Thickness is not uniform' },
+  { id: 'workshop-controls', number: '06', title: 'What our workshop controls' },
+  { id: 'care-rules', number: '07', title: 'Care that works vs. damages' },
+  { id: 'wear-or-defect', number: '08', title: 'Normal wear or plating defect?' },
+];
+
+const finishTable = [
+  ['Bright Gold', 'Warm mirror yellow', 'Shows micro-swirls early; thins at outer rim after heavy pocket friction', 'Dry microfiber wipe only — abrasive polish strips gold'],
+  ['Bright Silver / Nickel', 'Crisp cool mirror', 'Fingerprints show first; nickel/rhodium resists tarnish best', 'Dry cloth; never use acidic silver-dip liquids'],
+  ['Satin / Matte Blasted', 'Low-glare architectural sheen', 'Hides fine scratches for months; heavy rubbing polishes high spots glossy', 'Mild soap & immediate dry'],
+  ['Antique Bronze / Copper', 'Oxidized dark valleys + brushed highs', 'Graceful aging — handling naturally brightens high reliefs as patina', 'Zero abrasives; dark recesses are the design'],
+  ['Black Nickel', 'Deep gunmetal mirror gray', 'High contrast makes edge thinning visible sooner under key friction', 'Pair with clear protective lacquer on keychains'],
+  ['Rose Gold', 'Copper-rich warm pink', 'Sensitive to skin sweat chlorides; sealed with clear protective topcoat', 'Remove before workouts, pools or perfume spray'],
+  ['Dual-Tone (Gold + Silver)', 'Selective masked two-metal contrast', 'High relief zone takes contact first', 'Store individually in capsules or foam slots'],
+];
+---
+
+<GuideDetailLayout
+  slug="plating-durability"
+  excerpt="Plating is a metal film measured in microns over a body measured in millimeters. It does not fade — it thins fastest at the high points that touch the world first."
+  caveat="Part of the manufacturing guide. Wear is a physical process governed by contact geometry, barrier chemistry and handling."
+  shortAnswer="Every electroplated piece wears a multi-layer micron skin: base alloy → mandatory nickel adhesion/diffusion barrier → decorative gold, silver, bronze or black nickel → optional clear lacquer. Glossy finishes reveal micro-scratches early; antique and satin finishes age gracefully under daily carry."
+  sections={sections}
+  decisionItems={[
+    ['Pocketed daily alongside keys (keychains, openers)', 'Choose Antique Bronze, Antique Silver or Brushed Nickel — raised highs brighten naturally without looking scratched.'],
+    ['Display case, boxed awards & formal cufflinks', 'Choose Mirror Gold, Rhodium or Dual-Tone — protected in capsules or foam trays, mirror surfaces hold brilliance for years.'],
+    ['Specify the stack, not vague adjectives', 'Nickel barrier under color + batch adhesion & ASTM B117 salt-spray records beat generic “durable plating” claims.'],
+  ]}
+  practiceLinks={[
+    { label: 'Challenge Coins', href: '/products/challenge-coins/' },
+    { label: 'Cufflinks & Tie Clips', href: '/products/cufflinks/' },
+    { label: 'Custom Keychains', href: '/products/keychains/' },
+  ]}
+>
+  <section class="gd-chap" id="micron-stack">
+    <p class="gd-chap-tag">01 · LAYER STRUCTURE</p>
+    <h2>A micron film over a millimeter body</h2>
+    <div class="gd-diagram" role="img" aria-label="Four-layer electroplating cross-section stack">
+      <p class="gd-diag-head">ELECTROPLATING STACK · TOP TO SUBSTRATE</p>
+      <div class="gd-diag-cols">
+        <div class="gd-diag-box">
+          <strong>UPPER LAYERS (COLOR &amp; SHIELD)</strong>
+          <p>04 · Optional Clear Coat (delays sweat/handling wear on antique &amp; rose gold)<br/>03 · Decorative Metal Layer (Gold, Silver, Rhodium, Black Nickel)</p>
+        </div>
+        <div class="gd-diag-box">
+          <strong>FOUNDATION (BARRIER &amp; CORE)</strong>
+          <p>02 · Nickel Barrier Layer (essential adhesion + blocks zinc/copper diffusion corrosion)<br/>01 · Base Alloy (Brass, Zinc Alloy or Iron)</p>
+        </div>
+      </div>
+      <p class="gd-diag-note">Without a proper nickel barrier, decorative gold over zinc alloy corrodes from underneath regardless of top color thickness.</p>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="finish-behavior">
+    <p class="gd-chap-tag">02 · FINISH MATRIX</p>
+    <h2>What each finish promises in real life</h2>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Finish</th>
+            <th>Visual Character</th>
+            <th>Wear Behavior</th>
+            <th>Routine Care</th>
+          </tr>
+        </thead>
+        <tbody>
+          {finishTable.map(([f, v, w, c]) => (
+            <tr>
+              <td><strong>{f}</strong></td>
+              <td>{v}</td>
+              <td>{w}</td>
+              <td>{c}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="four-failures">
+    <p class="gd-chap-tag">03 · FAILURE MECHANISMS</p>
+    <h2>Four ways a finish dies</h2>
+    <p>
+      <strong>01 Mechanical Abrasion</strong> (keys, denim, loose pins stacked together rubbing high points).
+      <strong>02 Sweat &amp; Salt Corrosion</strong> (chlorides attacking once a scratch pierces the barrier).
+      <strong>03 Chemical Haze</strong> (perfume, sunscreen and chlorine dulling clear coats).
+      <strong>04 Impact Cracking</strong> (drops or over-crimped clutches lifting a rim edge).
+    </p>
+  </section>
+
+  <section class="gd-chap" id="wear-map">
+    <p class="gd-chap-tag">04 · GEOMETRY</p>
+    <h2>Where wear appears first</h2>
+    <p>
+      Wear follows elevation: <strong>01 outer rim perimeter</strong> → <strong>02 highest 3D crest or soft-enamel metal ridges</strong> → <strong>03 flat polished hard-enamel fields</strong> → <strong>04 reverse plate &amp; clutch post</strong> (which rub clothing constantly even though product photos never show them).
+    </p>
+  </section>
+
+  <section class="gd-chap" id="current-density">
+    <p class="gd-chap-tag">05 · CURRENT DENSITY</p>
+    <h2>Why tank thickness is never uniform</h2>
+    <p>
+      Electroplating ions follow electrical current density: outer corners and sharp star tips attract heavier deposits, while deep narrow valleys receive thinner films. Over-plating rounds crisp 0.2 mm typography — so rack orientation and balanced bath time matter far more than chasing an inflated micron claim.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="workshop-controls">
+    <p class="gd-chap-tag">06 · WORKSHOP CONTROLS</p>
+    <h2>Five controls we enforce before packing</h2>
+    <p>
+      <strong>1. Mandatory nickel underlayer</strong> before decorative color.
+      <strong>2. Edge-balanced racking</strong> so rims are never starved.
+      <strong>3. Batch coupon thickness checks</strong> rather than rectifier assumptions.
+      <strong>4. Selective clear lacquer</strong> on antique, matte and rose-gold runs.
+      <strong>5. Recorded cross-hatch tape adhesion &amp; ASTM B117 neutral salt-spray checks</strong>.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="care-rules">
+    <p class="gd-chap-tag">07 · MAINTENANCE</p>
+    <h2>Care that works vs. cleaning that ruins plating</h2>
+    <div class="gd-cards-2">
+      <div class="gd-card">
+        <h3>What Preserves Plating</h3>
+        <p>Dry microfiber wipe after handling; individual poly pouches or capsules; letting perfume and sunscreen dry before pinning; dry room-temperature storage.</p>
+      </div>
+      <div class="gd-card">
+        <h3>What Destroys Plating</h3>
+        <p>Toothpaste (fine abrasive), chemical silver-dip baths, ultrasonic jewelry cleaners (lifts clear coats), bleach/chlorine, and humid bathroom drawers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="wear-or-defect">
+    <p class="gd-chap-tag">08 · JUDGEMENT</p>
+    <h2>Normal wear or manufacturing defect?</h2>
+    <p>
+      <strong>Normal wear</strong> follows exposed high rims gradually over months of friction without peeling.
+      <strong>Process defect</strong> appears as blistering, sheet peeling or corrosion inside untouched recessed valleys within weeks of delivery — and under our factory guarantee, any process defect is remade or refunded.
+    </p>
+  </section>
+</GuideDetailLayout>

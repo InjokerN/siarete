@@ -1,0 +1,216 @@
+---
+/*
+  PAGE: /products/button-badges/
+  FILE: src/pages/products/button-badges.astro
+  ROLE: 马口铁纽扣徽章详情页 — 25–58mm 五档尺寸导览、2mm 安全区/3mm 出血交稿清单、5–7 天日历排期表与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'print-artwork', label: 'Print & Artwork' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'production', label: '5–7 Day Schedule' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['Bulk Lead Time', '5–7 working days after proof sign-off; rush slots subject to press capacity'],
+  ['MOQ', 'No MOQ — around 100 pcs practical start; up to 16 designs share one press sheet'],
+  ['Stock Diameters', '25 mm · 32 mm · 37 mm · 44 mm · 58 mm round (square & oval to order)'],
+  ['Construction', 'Curved tinplate steel shell + crimp back + high-res printed insert'],
+  ['Printing', 'Offset litho or calibrated digital press; unlimited CMYK + Pantone colors'],
+  ['Protective Cover', 'Optical Mylar gloss film, soft-touch matte lamination, or epoxy dome'],
+  ['Back Fittings', 'Captured safety pin (standard), garment magnet, keyring or bottle-opener back'],
+  ['File Rules', 'Vector AI/PDF or ≥300 dpi bitmap · 3 mm outer bleed · 2 mm inner type safe zone'],
+  ['Packaging', 'Bulk poly trays, individual OPP bags, or multi-badge retail backing cards'],
+];
+
+const sizeGuide = [
+  ['25 mm', 'Small', 'Subtle lapel logos, band multi-packs and collar accents.'],
+  ['32 mm', 'Standard', 'Our highest-volume diameter — balanced readability on jackets and totes.'],
+  ['37 mm', 'Detailed', 'Extra breathing room for two-line slogans and illustrated mascots.'],
+  ['44 mm', 'Statement', 'Concert merch, campaign slogans and convention staff identifiers.'],
+  ['58 mm', 'Display', 'Maximum billboard visibility for retail counters, volunteers and photo props.'],
+];
+
+const artworkChecklist = [
+  ['01 · Send vector or 300 dpi+', 'AI, EPS or PDF at 1:1 diameter prints sharpest; raster art at ≥300 dpi is verified on Day 0 before plating press sheets.'],
+  ['02 · Keep text 2 mm inside trim', 'The tinplate rim curves the outer 2 mm away from the front plane — keeping copy inside prevents edge distortion.'],
+  ['03 · Supply 3 mm outer bleed', 'The paper disc is die-cut oversize so background color wraps cleanly around the crimped rim with zero white flash.'],
+  ['04 · Hold fine lines ≥ 0.3 mm', 'Unlimited colors and gradients print effortlessly; hairlines thinner than 0.3 mm are flagged on your proof.'],
+  ['05 · Gang up to 16 designs', 'Because zero steel mold is cut on stock diameters, multiple artworks share one press sheet without extra setup fees.'],
+];
+
+const applications = [
+  ['Campaigns & Causes', 'Charity drives and awareness days with an immovable calendar date.', 'RUNWAY: 3–5 WORKING DAYS'],
+  ['Music, Esports & Fan Drops', 'Multi-badge blind bags and merch-table sets ready before venue doors open.', 'RUNWAY: 5–7 WORKING DAYS'],
+  ['Conventions & Exhibitions', 'Booth giveaways, press kits and color-coded staff badges delivered by setup day.', 'RUNWAY: 5–7 WORKING DAYS'],
+  ['Schools & Universities', 'Club recruitment fairs, graduation keepsakes and house team identifiers.', 'RUNWAY: 5–7 WORKING DAYS'],
+  ['Retail Multi-Packs', '4-on-1 printed backing card sets for bookstores, record shops and museum counters.', 'RUNWAY: 7–9 WORKING DAYS'],
+  ['Civic & Membership Drives', 'High-volume campaign buttons priced cleanly for 5,000–50,000+ distribution.', 'RUNWAY: SCHEDULED PER VOLUME'],
+];
+
+const calendarSteps = [
+  ['DAY 0', 'Pre-Press Check', 'Resolution, 3 mm wrap bleed and 2 mm safe rim verified immediately.', 'GATE: BLEED & SAFE ZONE OK'],
+  ['48 HOURS', 'Proof Sign-Off', 'Calibrated digital or press proof confirmed before sheet printing begins.', 'GATE: COLOR & TRIM APPROVED'],
+  ['DAY 1–2', 'Sheet Printing & Film', 'Offset or digital run laminated with gloss Mylar or soft-touch matte film.', 'GATE: PRESS REGISTRATION'],
+  ['DAY 3–4', 'Die-Cut & Rim Press', 'Oversize discs punched and crimped onto curved tinplate shells.', 'GATE: CENTER ALIGNMENT'],
+  ['DAY 5', 'Pin & Tension Check', 'Safety-pin or magnet backs fitted; pin catch tension inspected.', 'GATE: PIN LOCK VERIFIED'],
+  ['DAY 5–7', 'Count, Card & Ship', 'Bagged or mounted onto retail multipack cards and handed to express courier.', 'GATE: ON-TIME DISPATCH'],
+];
+
+const faqs = [
+  {
+    q: 'What is the minimum order quantity?',
+    a: 'There is no minimum order quantity — around 100 pieces is a practical starting batch, and mixed artworks can share the same sheet.',
+  },
+  {
+    q: 'How many different designs can share one production sheet?',
+    a: 'Up to 16 designs of the same diameter (12 is the most comfortable layout for rapid sorting). Because stock diameters use existing press tooling, adding artworks adds no mold fee.',
+  },
+  {
+    q: 'How fast can a button badge order ship?',
+    a: 'Proofs are ready within 24–48 hours, and standard round diameters (25–58 mm) typically finish bulk assembly in 5–7 working days after approval.',
+  },
+  {
+    q: 'Is there any limit on colors or photographic gradients?',
+    a: 'None. Button badges are full-color printed rather than cell-filled, so photographs, halftones and full-spectrum gradients reproduce cleanly.',
+  },
+  {
+    q: 'Should we pick gloss film or soft-touch matte?',
+    a: 'Gloss Mylar gives the classic punchy concert-button shine and resists scuffs; soft-touch matte cuts studio glare for modern illustration and museum typography.',
+  },
+  {
+    q: 'What backing options are available besides a safety pin?',
+    a: 'Garment-safe magnets, fridge-magnet backs, split-ring keychains and 58 mm pocket mirror or bottle-opener backs are all available.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Button Badges — 25–58 mm Fast Turnaround | SIARETE"
+  description="Custom printed tinplate button badges in 25–58 mm. No MOQ, up to 16 designs per sheet, zero mold fee and 5–7 working days from proof to dispatch."
+  productName="Button Badges"
+  kicker="CUSTOM BUTTON BADGES"
+  headline="A flat sheet, wrapped on a curve."
+  intro="Every button badge starts as an offset-printed disc and ends locked over a curved tinplate steel shell. Zero mold cutting and zero kiln curing — which is why 16 designs can share one run and ship inside a week."
+  statements={['Printed full color.', 'Up to 16 designs per sheet.', 'Dispatched in 5–7 working days.']}
+  quickFacts={['No MOQ · zero mold fee', 'Proof within 48 hours', '25 / 32 / 37 / 44 / 58 mm stock dies']}
+  heroImages={[
+    { src: MEDIA.products.buttonBadges, alt: 'Custom full-color printed button badges', caption: 'Full-color CMYK + Pantone wrapped tinplate' },
+    { src: MEDIA.crafts.offsetPrinting, alt: 'Press sheet color registration check', caption: 'Gang up to 16 designs on one press sheet' },
+    { src: MEDIA.crafts.pkgBackCard, alt: 'Multi-pack retail backing card', caption: 'Individual bagging or multi-badge retail cards' },
+  ]}
+  sections={sections}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Engineered around fixed event dates.</h2>
+    <p class="pdl-lead">
+      Buyers choose button badges when a calendar deadline is non-negotiable and full-color illustration needs zero compromise.
+    </p>
+
+    <div class="pdl-table-wrap" style="margin-bottom:24px">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Stock Diameter</th>
+            <th>Scale Tier</th>
+            <th>Typical Program</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sizeGuide.map(([mm, tier, use]) => (
+            <tr>
+              <td><strong>{mm}</strong></td>
+              <td>{tier}</td>
+              <td>{use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>5–7 Days</strong>
+        <span>ZERO TOOLING FEE ON STOCK DIAMETERS</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · PRINT & ARTWORK -->
+  <section class="pdl-sec" id="print-artwork">
+    <p class="pdl-kicker">II · PRINT &amp; ARTWORK</p>
+    <h2 class="pdl-h2">Five rules so your artwork survives the rim wrap.</h2>
+    <p class="pdl-lead">
+      Crimping a flat sheet over a domed tinplate shell consumes 3 mm of outer paper around the rim. Follow this checklist — or send your raw file and let our pre-press desk set the template free.
+    </p>
+
+    <div class="pdl-grid-2">
+      {artworkChecklist.map(([title, body]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- III · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">III · APPLICATIONS</p>
+    <h2 class="pdl-h2">Programs with a date attached.</h2>
+    <div class="pdl-grid-3">
+      {applications.map(([title, desc, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span class="pdl-card-meta">{meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · 5–7 DAY SCHEDULE -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">IV · PRODUCTION &amp; QUALITY</p>
+    <h2 class="pdl-h2">Short enough to track on a single calendar week.</h2>
+    <div class="pdl-steps">
+      {calendarSteps.map(([no, title, body, gate]) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{no}</span>
+          <h3>{title}</h3>
+          <p>{body}</p>
+          <span class="pdl-step-gate">{gate}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- V · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">V · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>

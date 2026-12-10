@@ -10,11 +10,20 @@ import dmMono500Font from '../assets/fonts/dm-mono-500.woff2?url';
 interface Props {
   title?: string;
   description?: string;
-  // 'pewter' 启用首页同款工业浅锡灰外壳；'dark' 保留旧深色兼容（默认）
   surface?: 'pewter' | 'dark';
+  noindex?: boolean;
 }
 
-const { title = siteMeta.title, description = siteMeta.description, surface = 'dark' } = Astro.props;
+const {
+  title = siteMeta.title,
+  description = siteMeta.description,
+  surface = 'pewter',
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : undefined;
 ---
 
 <!doctype html>
@@ -23,8 +32,13 @@ const { title = siteMeta.title, description = siteMeta.description, surface = 'd
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {canonicalUrl && !noindex && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <title>{title}</title>
-    <!-- 首屏用到的 4 个自托管字体提前加载：import 拿到的 URL 已带 base/hash，不硬编码部署路径 -->
     <link rel="preload" href={spaceGroteskFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmMono400Font} as="font" type="font/woff2" crossorigin />

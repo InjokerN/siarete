@@ -1,0 +1,272 @@
+---
+/*
+  PAGE: /products/enamel-pins/
+  FILE: src/pages/products/enamel-pins.astro
+  ROLE: 珐琅徽章详情页 — 软/硬/印刷三种截面对比、8 种特殊工艺、5 种背部配件对比、5 类场景配置与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { standardProductionSixSteps } from '../../data/manufacturing-process';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'enamel-surface', label: 'Enamel & Surface' },
+  { id: 'special-finishes', label: 'Special Finishes' },
+  { id: 'attachments', label: 'Back Attachments' },
+  { id: 'use-cases', label: 'Use Cases' },
+  { id: 'production', label: 'Production & Quality' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['MOQ', 'No MOQ — small creator runs & bulk programs welcome'],
+  ['Typical Pin Size', '25–40 mm standard; custom dimensions up to 60 mm+'],
+  ['Body Thickness', '1.5–3.0 mm depending on size, cutouts and spinner mechanisms'],
+  ['Materials', 'Brass, iron, zinc alloy, stainless steel'],
+  ['Enamel & Color', 'Soft enamel, hard enamel (imitation cloisonné), UV / screen print'],
+  ['Metal Plating', 'Gold, silver, nickel, black nickel, antique bronze, rose gold, matte'],
+  ['Special Finishes', 'Glitter, glow-in-the-dark, epoxy dome, rhinestone, cutouts, spinners'],
+  ['Back Attachments', 'Butterfly clutch, rubber clutch, locking flat-top clutch, N52 magnet, safety pin'],
+  ['Packaging', 'OPP bag, printed retail backing card, velvet pouch, collector box'],
+];
+
+const surfaces = [
+  {
+    tag: '01 · RECESSED SURFACE',
+    title: 'Soft Enamel',
+    sub: 'Raised metal lines, recessed color.',
+    body: 'Enamel sits 0.05–0.15 mm below the metal walls so outlines cast crisp micro-shadows and feel tactile under the thumb. Lower cost and forgiving on fine line art.',
+  },
+  {
+    tag: '02 · FLUSH POLISHED SURFACE',
+    title: 'Hard Enamel',
+    sub: 'Sanded flush. Stone-polished smooth.',
+    body: 'Overfilled, baked and ground level with the metal borders so metal and color catch light as one glass-like plane. The benchmark finish for collector and retail pins.',
+  },
+  {
+    tag: '03 · PRINT & MIXED',
+    title: 'UV / Screen Print Over Enamel',
+    sub: 'For gradients, micro-type and halftones.',
+    body: 'Cured print sits on top of metal or inside an enameled field — reproducing photographic gradients and tiny facial details that closed metal cells cannot hold.',
+  },
+];
+
+const specialFinishes = [
+  ['01 · Glitter Enamel', 'Metallic flakes suspended in enamel fill; catches light across a room on wider color blocks.'],
+  ['02 · Glow-in-the-Dark', 'Daylight-charged luminous pigment for night events, gaming drops and character eyes.'],
+  ['03 · Epoxy Doming', 'Clear protective resin dome over soft enamel or print — wipe-clean and scratch-resistant.'],
+  ['04 · Rhinestone Inlay', 'Faceted crystals seated into precision recesses for anniversary and fashion pieces.'],
+  ['05 · Interior Cut-Outs', 'Pierced openings through wings, keys or lettering so the pin reads as a true silhouette.'],
+  ['06 · Spinners & Sliders', 'Rotating or sliding dual-layer assemblies balanced for smooth tactile movement.'],
+  ['07 · Back Stamp & Numbering', 'Raised backstamp logo plus sequential laser edition numbers (e.g. 001/300).'],
+  ['08 · Retail Backing Cards', '350–400 gsm custom printed cards with Euro-slot hang holes, barcodes and OPP sleeves.'],
+];
+
+const attachments = [
+  ['Butterfly Clutch', 'Standard metal spring pinch', 'Lowest unit cost; fast to pin and unpin', 'Merch drops, conferences, high-volume giveaways'],
+  ['Rubber Clutch', 'Friction PVC / rubber cap', 'Softer against skin; tighter friction grip on thick canvas', 'Backpacks, lanyards, outdoor festivals, youth merch'],
+  ['Deluxe Locking Clutch', 'Spring-loaded flat brass lock', 'Releases only when pulled; resists heavy jacket snagging', 'Denim jackets, tactical packs, motorcycle & collector pins'],
+  ['N52 Magnetic Back', 'Rare-earth magnet + counter-plate', 'Zero pinholes through delicate suiting or knitwear', 'Corporate blazers, silk uniforms, hospitality staff'],
+  ['Safety Pin / Brooch Bar', 'Hinged wire catch mechanism', 'Familiar one-piece closure with no loose clutch to lose', 'Heritage badges, school crests, hat & uniform bars'],
+];
+
+const useCases = [
+  ['01 · Brand Merchandise', 'Turn logos and campaign graphics into wearable merch.', 'SPEC: SOFT ENAMEL · BUTTERFLY CLUTCH'],
+  ['02 · Events & Conferences', 'Compact attendee and speaker identifiers for welcome kits.', 'SPEC: 25–30 MM · RUBBER CLUTCH'],
+  ['03 · Collector Editions', 'Numbered multi-pin sets with unified backstamps and foil cards.', 'SPEC: HARD ENAMEL · LOCKING CLUTCH + CARD'],
+  ['04 · Corporate Uniforms', 'Fabric-safe staff emblems that protect tailored suiting.', 'SPEC: HARD ENAMEL · DUAL N52 MAGNET'],
+  ['05 · Museum & Destination Retail', 'Rack-ready blister or Euro-slot carded souvenir lines.', 'SPEC: MIXED ENAMEL + PRINT · BARCODED CARD'],
+];
+
+const faqs = [
+  {
+    q: 'What is the minimum order quantity?',
+    a: 'There is no minimum order quantity. Independent artists and small clubs regularly start with 50–100 pieces, while unit costs step down cleanly at 300, 500 and 1,000+.',
+  },
+  {
+    q: 'Should my artwork use soft enamel or hard enamel?',
+    a: 'If your drawing relies on fine line work and tactile ridges at a friendly budget, choose soft enamel. If it uses bold color blocks and needs a smooth, jewelry-flat reflection for retail shelves, choose hard enamel.',
+  },
+  {
+    q: 'Can gradients or tiny text be reproduced on an enamel pin?',
+    a: 'Standard enamel requires solid color cells separated by ≥0.2–0.3 mm metal walls. When your art includes gradients or micro-lettering, we layer UV or screen printing over the enamel face so no detail is lost.',
+  },
+  {
+    q: 'How many pin posts do you put on the back?',
+    a: 'Pins under 25 mm typically use one post; anything 30 mm or wider receives two posts with anti-rotation spurs so the badge never spins crooked on a lapel.',
+  },
+  {
+    q: 'Can you mount the pins onto custom backing cards before shipping?',
+    a: 'Yes. We print your backing cards in-house, punch the post holes to match your pin layout, mount each pin with its clutches and seal it inside an individual clear sleeve.',
+  },
+  {
+    q: 'How long do sampling and production take?',
+    a: 'Samples take about 7 working days after proof approval. Bulk runs typically dispatch around 7 days after sample sign-off; hard enamel or multi-layer spinners add a few extra polishing/assembly days, confirmed upfront.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Enamel Pins — Soft & Hard Enamel Manufacturer | SIARETE"
+  description="Custom soft and hard enamel pins with glitter, glow, spinners, locking clutches and retail backing cards. No MOQ, free proof and 7-day physical samples."
+  productName="Enamel Pins"
+  kicker="CUSTOM ENAMEL PINS"
+  headline="Color, held in metal."
+  intro="A compact metal canvas built around your illustration — choose recessed soft enamel or stone-polished hard enamel, pair it with the right clutch, and ship retail-ready on custom backing cards."
+  statements={['Art, held in metal.', 'Finished to be collected.', 'Retail-ready from the carton.']}
+  quickFacts={['No MOQ', 'Soft & hard enamel', 'Custom retail backing cards']}
+  heroImages={[
+    { src: MEDIA.products.enamelPins, alt: 'Custom colorful enamel pins', caption: 'Pantone-matched enamel & crisp metal walls' },
+    { src: MEDIA.crafts.hardEnamel, alt: 'Polished hard enamel pin closeup', caption: 'Stone-polished flush hard enamel' },
+    { src: MEDIA.crafts.pkgBackCard, alt: 'Enamel pin mounted on printed backing card', caption: 'In-house printed retail backing cards' },
+  ]}
+  sections={sections}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Small surface, precise tolerances.</h2>
+    <p class="pdl-lead">
+      Metal wall width, cell depth, post placement and backing card stock are locked on your free proof before any steel die is cut.
+    </p>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>25–45 mm</strong>
+        <span>0.25 MM CRISP WALLS · PANTONE MATCHED</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · ENAMEL & SURFACE -->
+  <section class="pdl-sec" id="enamel-surface">
+    <p class="pdl-kicker">II · ENAMEL &amp; SURFACE</p>
+    <h2 class="pdl-h2">Where the color sits decides everything.</h2>
+    <p class="pdl-lead">
+      The difference between soft enamel and hard enamel is 0.1 mm of cross-section height — and it changes cost, light reflection and minimum line thickness.
+    </p>
+
+    <div class="pdl-grid-3">
+      {surfaces.map((s) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{s.tag}</span>
+          <h3>{s.title}</h3>
+          <p><strong>{s.sub}</strong> {s.body}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="pdl-callout">
+      <div>
+        <h4>Unsure whether your line art suits soft or hard enamel?</h4>
+        <p>Read Deep Dive 01 for exact minimum stroke tables (0.2 mm vs. 0.3 mm), failure modes and a 60-second sample check.</p>
+      </div>
+      <a href={withBase('/resources/metal-craft-guide/soft-vs-hard-enamel/')}>Soft vs. Hard Enamel Guide →</a>
+    </div>
+  </section>
+
+  <!-- III · SPECIAL FINISHES -->
+  <section class="pdl-sec" id="special-finishes">
+    <p class="pdl-kicker">III · SPECIAL FINISHES</p>
+    <h2 class="pdl-h2">Upgrades that turn merch into collectibles.</h2>
+    <p class="pdl-lead">
+      Each additive effect adds a dedicated workshop pass — combine one signature upgrade rather than stacking them all.
+    </p>
+
+    <div class="pdl-grid-2">
+      {specialFinishes.map(([title, desc]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · BACK ATTACHMENTS -->
+  <section class="pdl-sec" id="attachments">
+    <p class="pdl-kicker">IV · BACK ATTACHMENTS</p>
+    <h2 class="pdl-h2">Match the clutch to the fabric.</h2>
+    <p class="pdl-lead">
+      A pin worn on a heavy canvas backpack and a pin worn on a wool blazer need completely different hardware.
+    </p>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Attachment</th>
+            <th>Mechanism</th>
+            <th>Practical Advantage</th>
+            <th>Best For</th>
+          </tr>
+        </thead>
+        <tbody>
+          {attachments.map(([name, mech, adv, best]) => (
+            <tr>
+              <td><strong>{name}</strong></td>
+              <td>{mech}</td>
+              <td>{adv}</td>
+              <td>{best}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- V · USE CASES -->
+  <section class="pdl-sec" id="use-cases">
+    <p class="pdl-kicker">V · USE CASES</p>
+    <h2 class="pdl-h2">Proven starting specifications.</h2>
+    <div class="pdl-grid-3">
+      {useCases.map(([title, body, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{body}</p>
+          <span class="pdl-card-meta">{meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VI · PRODUCTION & QUALITY -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">VI · PRODUCTION &amp; QUALITY</p>
+    <h2 class="pdl-h2">From vector lines to carded pins.</h2>
+    <div class="pdl-steps">
+      {standardProductionSixSteps.map((st) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{st.no}</span>
+          <h3>{st.title}</h3>
+          <p>{st.summary}</p>
+          <span class="pdl-step-gate">{st.checkpoint}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VII · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">VII · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>

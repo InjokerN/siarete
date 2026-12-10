@@ -1,0 +1,242 @@
+---
+/*
+  PAGE: /products/keychains/
+  FILE: src/pages/products/keychains.astro
+  ROLE: 钥匙扣产品详情页 — 3 层结构组装、5 种五金配件优缺点对比表、5 大应用场景、组装质检与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'hardware', label: 'Hardware Options' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'production', label: 'Production & Quality' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['MOQ', 'No MOQ'],
+  ['Typical Body Size', '40–55 mm main charm; custom dimensions available'],
+  ['Body Thickness', '2.0–3.5 mm calibrated to pocket abrasion and weight'],
+  ['Materials', 'Zinc alloy, brass, stainless steel, iron + optional leather loops'],
+  ['Construction', 'Die-cast 3D/2D, stamped, etched or laser-cut'],
+  ['Surface Finish', 'Gold, silver, nickel, black nickel, antique bronze, satin matte'],
+  ['Color & Detail', 'Soft enamel, hard enamel, UV print, laser engraving or secondary charms'],
+  ['Hardware Fittings', '30 mm tempered split ring, 360° swivel lobster clasp, flat link chain, ball chain, stitched leather loop'],
+  ['Reverse Side', 'Double-sided 3D motif, engraved brand logo, QR/serial laser mark or textured matte back'],
+  ['Packaging', 'Custom Euro-slot retail backing card, gift box, velvet pouch or OPP sleeve'],
+];
+
+const buildLayers = [
+  {
+    tag: 'LAYER 01 · METAL BODY',
+    title: 'Shape, Mass & Thickness',
+    body: 'Keychains live alongside steel house keys every day. We build slightly thicker walls (2.0–3.5 mm) and rounded jump-ring lugs that resist pocket snapping.',
+  },
+  {
+    tag: 'LAYER 02 · SURFACE & COLOR',
+    title: 'Plating-Matched Finish',
+    body: 'Choose recessed soft enamel to shield color from key scratches, flush hard enamel for retail display, or antique 3D metal with zero paint to chip.',
+  },
+  {
+    tag: 'LAYER 03 · HARDWARE FITTING',
+    title: 'Ring, Clasp or Leather',
+    body: 'All rings, jump links and clasps are electroplated in the same tone batch as the main body so the finished keychain reads as a single object.',
+  },
+];
+
+const hardwareRows = [
+  ['Split Ring (30 mm)', 'Tempered double-coil steel ring', 'Flat, reliable everyday carry directly on keys', 'Stiffer to thread thick keys onto initially', 'Everyday keyrings, corporate & tourist souvenirs'],
+  ['360° Swivel Lobster Clasp', 'Spring trigger clasp + rotating joint', 'Clips onto bag zippers & belt loops in one second without twisting', 'Slightly taller total length & extra moving component', 'Bag charms, backpacks, event lanyards & gift sets'],
+  ['Flat Link Chain + Ring', '3–5 welded curb links between body & ring', 'Natural movement and drop separation from key bundle', 'Jump-ring gauge must match charm weight', 'Character merch, mascots & retail display racks'],
+  ['Beaded Ball Chain', 'Connected metal beads + snap barrel', 'Lightweight, quick wrap around tags and handles', 'Lower pull load than welded split rings', 'Luggage tags, lightweight giveaways & hang tags'],
+  ['Leather Loop + Rivet', 'Stitched PU or genuine leather strap + split ring', 'Warm executive tactile contrast; silent in pockets', 'Higher unit cost; keep away from prolonged soaking', 'Automotive dealers, hospitality & executive gifts'],
+];
+
+const applications = [
+  ['01 · Retail & Destination Souvenirs', 'Landmark silhouettes and museum pieces mounted on barcoded Euro-slot backing cards ready for pegboard fixtures.'],
+  ['02 · Corporate & Automotive Gifting', 'Heavy-gauge die-struck emblems paired with leather loops or brushed nickel rings for client handovers and onboarding kits.'],
+  ['03 · Brand & Creator Merch', 'Character hard-enamel charms with plated lobster clasps and secondary mini logo charms for fan drops.'],
+  ['04 · Clubs & Membership', 'Numbered member fobs and season identifiers built to stay on a daily keyring for years.'],
+  ['05 · Events & Launches', 'Compact die-cast or etched giveaways priced cleanly for thousand-piece conference and festival bags.'],
+];
+
+const keychainSteps = [
+  ['01', 'Artwork & Lug Engineering', 'Verify artwork lines and reinforce the top jump-ring eyelet thickness on the digital proof.', 'GATE: LUG WALL ≥ 2.0 MM'],
+  ['02', '7-Day Physical Sample', 'Check actual body weight, color match and hardware plating tone alignment in hand.', 'GATE: TONE & PROPORTION SIGN-OFF'],
+  ['03', 'Body Forming & Finishing', 'Die-cast or stamp the metal charm, electroplate, and cure enamel or UV color.', 'GATE: SURFACE ABRASION CHECK'],
+  ['04', 'Hardware Assembly', 'Close heavy-gauge jump rings flush without tool marks and test swivel clasp spring return.', 'GATE: PULL & CLOSURE CHECK'],
+  ['05', 'Carding & Inspection', 'Mount assembled keychains onto printed backing cards or boxes and run 100% visual QC.', 'GATE: RETAIL READY PACK'],
+];
+
+const faqs = [
+  {
+    q: 'What is the minimum order quantity?',
+    a: 'There is no minimum order quantity. You can test a retail design with a small run and reorder from your stored mold whenever stock moves.',
+  },
+  {
+    q: 'Do the split rings and clasps match the plating color of the keychain?',
+    a: 'Yes. Whether your charm is antique bronze, black nickel, gold or brushed silver, we match the split ring, chain and lobster clasp to the same finish tone.',
+  },
+  {
+    q: 'Which finish holds up best against house keys in a pocket?',
+    a: 'Die-struck antique metal (no color fill) and recessed soft enamel hold up longest against metal-on-metal rubbing because raised ridges shield the recessed areas.',
+  },
+  {
+    q: 'Can I split one design across two hardware styles (e.g. split ring + lobster clasp)?',
+    a: 'Yes. Both share the exact same metal body mold — tell us the quantity per fitting and we will assemble and pack each group separately.',
+  },
+  {
+    q: 'Do the keychains arrive already mounted on custom backing cards?',
+    a: 'Yes, whenever backing cards are ordered. We print, die-cut the hang slots, mount each keychain and bag it individually in-house so cartons open shelf-ready.',
+  },
+  {
+    q: 'How long do sampling and production take?',
+    a: 'Samples take about 7 working days after proof approval, and bulk production typically dispatches around 7 days after sample sign-off.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Metal Keychains — Matched Hardware & Retail Carding | SIARETE"
+  description="Custom metal keychains for everyday carry, retail merchandise and corporate gifts — matched split rings, swivel clasps, leather loops and printed backing cards. No MOQ."
+  productName="Keychains"
+  kicker="CUSTOM KEYCHAINS"
+  headline="Your brand, in everyday hands."
+  intro="Small enough to carry every day and solid enough to survive years alongside steel keys. Customize the body silhouette, finish, plating-matched hardware and retail backing card under one roof."
+  statements={['Solid in the hand.', 'Plating-matched hardware.', 'Shelf-ready backing cards.']}
+  quickFacts={['No MOQ', 'Matched rings & clasps', '7-day physical sample']}
+  heroImages={[
+    { src: MEDIA.products.keychains, alt: 'Custom metal keychain with plating-matched hardware', caption: 'Heavy-gauge charm + tempered split ring' },
+    { src: MEDIA.products.keychainsDetail, alt: 'Swivel clasp and metallic charm detail', caption: 'Tone-matched swivel clasp assembly' },
+    { src: MEDIA.crafts.pkgBackCard, alt: 'Retail backing card packaging', caption: 'Custom Euro-slot retail backing card' },
+  ]}
+  sections={sections}
+  caseStudy={{
+    href: '/projects/keychain/',
+    text: 'See how 5,000 fine etched metal keepsakes with multi-color UV fills and hanging charms were produced across five intricate designs with zero color bleed.',
+  }}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Define the body, then match the fitting.</h2>
+    <p class="pdl-lead">
+      Size, thickness, reverse engraving and attachment hardware work together to decide pocket durability and retail presentation.
+    </p>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>40–55 mm</strong>
+        <span>REINFORCED LUG · MATCHED PLATING</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · HARDWARE OPTIONS -->
+  <section class="pdl-sec" id="hardware">
+    <p class="pdl-kicker">II · HARDWARE OPTIONS</p>
+    <h2 class="pdl-h2">Compare fittings by how they are carried.</h2>
+    <p class="pdl-lead">
+      A keyring pocketed with car keys and a charm clipped to a canvas tote need different mechanisms. Choose by real handling rather than appearance alone.
+    </p>
+
+    <div class="pdl-grid-3">
+      {buildLayers.map((l) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{l.tag}</span>
+          <h3>{l.title}</h3>
+          <p>{l.body}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Hardware Fitting</th>
+            <th>Construction</th>
+            <th>Strength</th>
+            <th>Trade-Off</th>
+            <th>Best Application</th>
+          </tr>
+        </thead>
+        <tbody>
+          {hardwareRows.map(([name, build, pro, con, fit]) => (
+            <tr>
+              <td><strong>{name}</strong></td>
+              <td>{build}</td>
+              <td>{pro}</td>
+              <td>{con}</td>
+              <td>{fit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pdl-callout">
+      <div>
+        <h4>Need pull-strength data on jump rings and clasps?</h4>
+        <p>Deep Dive 05 covers split-ring wire gauges, soldered vs. open jump rings, and retail backing card hang-hole specifications.</p>
+      </div>
+      <a href={withBase('/resources/metal-craft-guide/attachments-packaging/')}>Attachments &amp; Packaging Guide →</a>
+    </div>
+  </section>
+
+  <!-- III · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">III · APPLICATIONS</p>
+    <h2 class="pdl-h2">Where custom keychains earn daily carry.</h2>
+    <div class="pdl-grid-2">
+      {applications.map(([title, desc]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · PRODUCTION & QUALITY -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">IV · PRODUCTION &amp; QUALITY</p>
+    <h2 class="pdl-h2">Assembled, pull-checked and retail-carded.</h2>
+    <div class="pdl-steps">
+      {keychainSteps.map(([no, title, body, gate]) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{no}</span>
+          <h3>{title}</h3>
+          <p>{body}</p>
+          <span class="pdl-step-gate">{gate}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- V · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">V · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>

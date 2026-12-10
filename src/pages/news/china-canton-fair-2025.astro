@@ -1,0 +1,203 @@
+---
+/*
+  PAGE: /news/china-canton-fair-2025/
+  FILE: src/pages/news/china-canton-fair-2025.astro
+  ROLE: 新闻详情页 — 第 138 届广交会 200+ 买家现场实录与样品索取
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { newsList, formatNewsDate, getRelatedNews } from '../../data/news-list';
+import { siteMeta, withBase } from '../../data/site';
+
+const meta = newsList.find((item) => item.slug === 'china-canton-fair-2025')!;
+const related = getRelatedNews('china-canton-fair-2025', 2);
+
+const tocItems = [
+  { id: 'what-everyone-wanted-to-see', text: 'What everyone wanted to see' },
+  { id: 'back-in-the-workshop', text: 'Back in the workshop' },
+  { id: 'missed-us-in-guangzhou', text: 'Missed us in Guangzhou?' },
+];
+---
+
+<BaseLayout surface="pewter" title={`${meta.title} — SIARETE`} description={meta.excerpt}>
+  <SiteChrome>
+    <main class="art-page">
+      <section class="hero art-hero">
+        <div class="wrap art-hero-inner">
+          <nav class="art-crumb" aria-label="Breadcrumb">
+            <a href={withBase('/news/')}>← All News</a>
+            <span>/</span>
+            <span>{meta.categoryLabel}</span>
+          </nav>
+          <p class="art-kicker">NEWS / {meta.categoryLabel}</p>
+          <h1>{meta.title}</h1>
+          <p class="art-excerpt">{meta.excerpt}</p>
+          <div class="art-byline">
+            <time datetime={meta.date}>{formatNewsDate(meta.date)}</time>
+            <span>·</span>
+            <span>CM CRAFTS &amp; GIFTS</span>
+            <span>·</span>
+            <span>{meta.readTime}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap art-shell">
+        <aside class="art-sidebar" aria-label="Article table of contents">
+          <div class="art-toc-box">
+            <p class="art-toc-title">IN THIS STORY</p>
+            <ol class="art-toc">
+              {tocItems.map((item, idx) => (
+                <li>
+                  <a href={`#${item.id}`}>
+                    <span>0{idx + 1}</span>
+                    <span>{item.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a class="art-toc-cta" href={withBase('/contact/')} data-open-quote>Request Sample Kit →</a>
+          </div>
+        </aside>
+
+        <article class="art-prose">
+          <p class="art-lead">
+            This October, we packed up our best production samples and traveled to Guangzhou for the 138th Canton Fair.
+          </p>
+          <p>
+            Our booth stayed busy from opening morning. Over five days we shook hands with more than <strong>200 corporate buyers</strong>, brand directors and race organizers from over <strong>30 countries</strong> across North America, Europe, the Middle East and Southeast Asia.
+          </p>
+
+          <figure class="art-fig">
+            <img src={meta.image} alt={meta.imageAlt} width="960" height="540" loading="lazy" />
+            <figcaption>OCTOBER 2025 · OUR SAMPLE TABLE AT THE 138TH CANTON FAIR</figcaption>
+          </figure>
+
+          <p>
+            Buyers came to weigh and test finished pieces in person. One procurement lead from Germany spent ten quiet minutes flipping a 50 mm challenge coin between his fingers, checking the deep 3D relief and antique brass patina.
+          </p>
+
+          <div class="art-quotes" aria-label="Buyer reaction at the booth">
+            <blockquote>“This is solid.”</blockquote>
+            <p class="art-quotes-note">Another buyer from Singapore stepped into natural daylight to inspect how fine glitter enamel caught the sun — moments that say more than any screen render ever can.</p>
+          </div>
+
+          <section id="what-everyone-wanted-to-see">
+            <h2>01 · What everyone wanted to see</h2>
+            <p>
+              Out of hundreds of archived pieces on display, four product lines drew the longest conversations:
+            </p>
+            <ul>
+              <li><strong>Heavy 3D <a href={withBase('/products/challenge-coins/')}>challenge coins</a></strong> — diamond-cut edges, dual-tone antique plating and crisp unit lettering built for military units, corporate centennials and collector boxes.</li>
+              <li><strong>Specialty <a href={withBase('/products/enamel-pins/')}>enamel pins</a></strong> — translucent stained-glass enamel over textured sandblasted metal, paired with micro-glitter and UV overprinting.</li>
+              <li><strong>Interactive <a href={withBase('/products/medals/')}>marathon medals</a></strong> — race directors gravitated straight to smooth-spinning center rings, internal cutouts and V-stitched sublimated ribbons.</li>
+              <li><strong>Compliance-ready <a href={withBase('/products/keychains/')}>keychains</a></strong> — lead-free, RoHS and REACH compliant alloys and PVC charms ready for European and North American retail shelves.</li>
+            </ul>
+          </section>
+
+          <section id="back-in-the-workshop">
+            <h2>02 · Back in the workshop</h2>
+            <p>
+              The exhibition halls have closed, and our Zhongshan CNC benches are already cutting steel dies for briefs started right at the booth table. We also tightened our polishing and plating queue handovers so Q4 and early-spring shipments move even faster, while our art desk converts booth pencil sketches into vector proofs.
+            </p>
+          </section>
+
+          <section id="missed-us-in-guangzhou">
+            <h2>03 · Missed us in Guangzhou? No worries.</h2>
+            <p>
+              You can inspect the exact same collection remotely. Write to <a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a> to receive our latest full-range PDF catalog — or ask us to courier a physical sample kit so you can judge relief depth, plating tone and weight in your own hands.
+            </p>
+
+            <div class="art-cta-box">
+              <div>
+                <strong>We make things people genuinely enjoy holding.</strong>
+                <p>Catalog PDF &amp; physical sample kits available worldwide · Reply within 1 business hour.</p>
+              </div>
+              <a href={withBase('/contact/')} data-open-quote>Planning something similar? Get a free quote →</a>
+            </div>
+          </section>
+        </article>
+      </div>
+
+      <section class="art-more">
+        <div class="wrap">
+          <div class="art-more-head">
+            <p class="art-eyebrow">MORE FROM CM CRAFTS &amp; GIFTS</p>
+            <a href={withBase('/news/')}>All News ↗</a>
+          </div>
+          <div class="art-more-grid">
+            {related.map((item) => (
+              <a class="art-more-card" href={withBase(`/news/${item.slug}/`)}>
+                <span class="art-more-meta">{item.categoryLabel} · {formatNewsDate(item.date)}</span>
+                <h3>{item.title}</h3>
+                <p>{item.excerpt}</p>
+                <span class="art-more-go">Read story ↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .art-hero.hero { height: auto; min-height: 440px; padding: 148px 0 64px; background: var(--color-foundry); color: var(--color-dark-ink); }
+  .art-hero-inner { position: relative; z-index: 4; max-width: 920px; }
+  .art-crumb { display: flex; gap: 10px; margin-bottom: 20px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-muted); }
+  .art-crumb a:hover { color: var(--color-accent-light); }
+  .art-kicker { margin: 0 0 14px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .14em; color: var(--color-accent-light); }
+  .art-hero h1 { margin: 0 0 18px; font: 700 var(--type-section-title)/1.08 var(--font-display); letter-spacing: -.028em; color: var(--color-dark-ink); }
+  .art-excerpt { margin: 0 0 24px; max-width: 64ch; font: 400 var(--type-lead)/1.65 var(--font-body); color: var(--color-dark-muted); }
+  .art-byline { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px solid var(--palette-a-ffffff-18); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; color: var(--color-dark-muted); }
+
+  .art-shell { display: grid; grid-template-columns: 260px minmax(0, 68ch); gap: clamp(36px, 6vw, 84px); padding: clamp(56px, 7vw, 92px) 0; align-items: start; }
+  .art-sidebar { position: sticky; top: 104px; }
+  .art-toc-box { padding: 22px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-top: 2px solid var(--color-ink); }
+  .art-toc-title { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--color-hairline); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-ink-meta); }
+  .art-toc { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .art-toc a { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; padding: 7px 6px; font: 500 var(--type-caption)/1.4 var(--font-body); color: var(--color-ink-muted); border-left: 2px solid transparent; }
+  .art-toc a:hover { color: var(--color-ink); background: var(--color-plate-hover); border-left-color: var(--color-accent); }
+  .art-toc span:first-child { font: 500 var(--type-meta)/1.4 var(--font-mono); color: var(--color-accent); }
+  .art-toc-cta { display: flex; align-items: center; justify-content: center; min-height: 42px; background: var(--color-ink); color: var(--color-dark-ink); font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .art-toc-cta:hover { background: var(--color-accent); }
+
+  .art-prose .art-lead { font: 500 var(--type-lead)/1.7 var(--font-body); color: var(--color-ink); margin: 0 0 18px; }
+  .art-prose p { margin: 0 0 18px; font: 400 var(--type-body)/1.8 var(--font-body); color: var(--color-ink-muted); }
+  .art-prose strong { color: var(--color-ink); font-weight: 600; }
+  .art-prose a { color: var(--color-accent); border-bottom: 1px solid var(--color-accent); }
+  .art-prose section { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--color-hairline); scroll-margin-top: 104px; }
+  .art-prose h2 { margin: 0 0 16px; font: 600 var(--type-subtitle-sm)/1.22 var(--font-display); letter-spacing: -.02em; color: var(--color-ink); }
+  .art-prose ul { margin: 0 0 20px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font: 400 var(--type-body)/1.75 var(--font-body); color: var(--color-ink-muted); }
+
+  .art-quotes { margin: 28px 0; padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-left: 3px solid var(--color-accent); display: flex; flex-direction: column; gap: 10px; }
+  .art-quotes blockquote { margin: 0; font: 600 var(--type-quote)/1.4 var(--font-display); color: var(--color-ink); }
+  .art-quotes-note { margin: 4px 0 0 !important; font: 400 var(--type-caption)/1.6 var(--font-body) !important; color: var(--color-ink-muted) !important; }
+
+  .art-fig { margin: 24px 0; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); }
+  .art-fig img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .art-fig figcaption { padding: 10px 14px; font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .07em; color: var(--color-ink-meta); }
+
+  .art-cta-box { margin-top: 28px; padding: 26px; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); border-top: 2px solid var(--color-accent); display: flex; flex-direction: column; gap: 14px; }
+  .art-cta-box strong { font: 600 var(--type-subtitle)/1.25 var(--font-display); color: var(--color-ink); }
+  .art-cta-box p { margin: 4px 0 0 !important; }
+  .art-cta-box a { align-self: flex-start; min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; background: var(--color-ink); color: var(--color-dark-ink); border: 0; font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .art-cta-box a:hover { background: var(--color-accent); }
+
+  .art-more { padding: clamp(56px, 7vw, 88px) 0; background: var(--color-band); border-top: 1px solid var(--color-hairline); }
+  .art-more-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .art-eyebrow { margin: 0; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .1em; color: var(--color-accent); }
+  .art-more-head a { font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink); }
+  .art-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .art-more-card { padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); display: flex; flex-direction: column; gap: 10px; }
+  .art-more-card:hover { border-color: var(--color-accent); background: var(--color-plate-hover); }
+  .art-more-meta { font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-ink-meta); }
+  .art-more-card h3 { margin: 0; font: 600 var(--type-subtitle)/1.25 var(--font-display); color: var(--color-ink); }
+  .art-more-card p { margin: 0; font: 400 var(--type-body)/1.6 var(--font-body); color: var(--color-ink-muted); }
+  .art-more-go { margin-top: auto; padding-top: 10px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent); }
+
+  @media (max-width: 960px) {
+    .art-shell, .art-more-grid { grid-template-columns: 1fr; }
+    .art-sidebar { position: static; }
+  }
+</style>

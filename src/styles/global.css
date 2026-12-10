@@ -224,6 +224,18 @@
   --palette-a-25d366-45: rgba(37,211,102,.45);
   --palette-a-0b0e12-30: rgba(11,14,18,.30);
   --palette-a-06080b-72: rgba(6,8,11,.72);
+  --palette-a-canvas-00: rgba(247, 248, 250, 0);
+  --palette-a-canvas-16: rgba(247, 248, 250, .16);
+  --palette-a-canvas-42: rgba(247, 248, 250, .42);
+  --palette-a-canvas-72: rgba(247, 248, 250, .72);
+  --palette-a-canvas-92: rgba(247, 248, 250, .92);
+  --palette-a-foundry-76: rgba(16, 19, 24, .76);
+  --palette-a-foundry-86: rgba(16, 19, 24, .86);
+  --palette-a-foundry-92: rgba(16, 19, 24, .92);
+  --palette-a-bronze-14: rgba(209, 183, 137, .14);
+  --palette-a-bronze-28: rgba(209, 183, 137, .28);
+  --palette-a-ink-04: rgba(17, 19, 23, .04);
+  --palette-a-ink-08: rgba(17, 19, 23, .08);
 
   /* ===== 3. 语义颜色层（工业浅锡灰系统，可供全站继承） ===== */
   --color-canvas: var(--palette-d9dce0);
@@ -238,8 +250,17 @@
   --color-hairline: var(--palette-a-141619-13);
   --color-hairline-strong: var(--palette-a-141619-24);
   --color-foundry: var(--palette-1c2026);
+  --color-foundry-glass: var(--palette-a-foundry-86);
+  --color-foundry-glass-soft: var(--palette-a-foundry-76);
+  --color-foundry-glass-strong: var(--palette-a-foundry-92);
   --color-dark-ink: var(--palette-f4f6f8);
   --color-dark-muted: var(--palette-a-f4f6f8-82);
+  --color-dark-hairline: var(--palette-a-ffffff-14);
+  --color-dark-hairline-strong: var(--palette-a-ffffff-25);
+  --color-accent-glow: var(--palette-a-bronze-14);
+  --color-accent-ring: var(--palette-a-bronze-28);
+  --color-blueprint-line: var(--palette-a-ink-08);
+  --color-blueprint-faint: var(--palette-a-ink-04);
   --color-success: var(--palette-1f6b47);
 
   /* 外壳深色基础（Phase 2 二级页未改版前维持可用，首页由 .surface-pewter 切换为浅锡灰一体化） */
@@ -1036,6 +1057,15 @@ svg {
   color: var(--color-dark-ink);
 }
 
+/* 全程暗房画布模式（如 /about/ 一镜到底工坊视窗）：滚动时切入暗钢磨砂仪器顶栏，抵达浅色页脚时才切浅锡灰 */
+.surface-pewter .header.is-dark-scrolled:not(.is-scrolled):not(.is-menu-open) {
+  background: var(--color-foundry-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-dark-hairline);
+  box-shadow: 0 8px 24px var(--palette-a-000000-28);
+}
+
 .surface-pewter .header-cta svg,
 .surface-pewter .mobile-quote svg {
   display: none;
@@ -1133,6 +1163,21 @@ body.surface-pewter .overlay-scrollbar-thumb:active {
   background: linear-gradient(0deg, var(--palette-a-1c2026-56), transparent);
   z-index: 3;
   pointer-events: none;
+}
+
+/* 满屏暗调 Hero 与浅锡灰正文的雾化溶解过渡层（消除黑白硬切分界线） */
+.surface-pewter .hero.hero-dissolve::after {
+  height: clamp(190px, 30vh, 310px);
+  background: linear-gradient(
+    180deg,
+    var(--palette-a-canvas-00) 0%,
+    var(--palette-a-canvas-16) 30%,
+    var(--palette-a-canvas-42) 56%,
+    var(--palette-a-canvas-72) 76%,
+    var(--palette-a-canvas-92) 90%,
+    var(--color-canvas) 100%
+  );
+  z-index: 3;
 }
 
 .surface-pewter .hero-media {

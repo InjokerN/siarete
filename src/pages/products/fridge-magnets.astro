@@ -1,0 +1,270 @@
+---
+/*
+  PAGE: /products/fridge-magnets/
+  FILE: src/pages/products/fridge-magnets.astro
+  ROLE: 冰箱贴产品详情页 — 6 种表面吸附测试表（含 304 不锈钢预警）、4 种工艺做法对比、印刷保护与背卡、应用场景与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { standardProductionSixSteps } from '../../data/manufacturing-process';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'surface-grip', label: 'Surface & Grip' },
+  { id: 'four-ways', label: 'Four Ways to Make One' },
+  { id: 'print-protection', label: 'Print & Protection' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'production', label: 'Production & QC' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['MOQ', 'No MOQ — mixed designs printed together on shared sheets'],
+  ['Magnet Strength', '0.5–1.0 mm ferrite backing rated for painted steel; N52 discs for heavy metal relief'],
+  ['Typical Size', '50–90 mm long edge; up to 150 mm for display & map magnets'],
+  ['Surface Support', 'Painted steel, office whiteboard, galvanized racks (not non-magnetic 304 stainless)'],
+  ['Construction', 'Printed PVC magnetic sheet, metal base + print, epoxy domed, or die-cast 3D metal/resin'],
+  ['Printing', 'Offset litho or UV direct print; full CMYK + Pantone matching'],
+  ['Surface Protection', 'Epoxy resin dome, matte lamination, gloss lamination'],
+  ['Packaging', 'In-house printed Euro-slot retail backing card, blister pack or OPP bag'],
+  ['Quality Control', 'Print registration & batch magnetic pull-force verification'],
+];
+
+const surfaceVerdicts = [
+  ['Painted steel door', 'Most domestic fridges', 'Holds firmly', 'The reference surface. 0.5 mm holds flat cards; 0.75 mm grips cleanly through thick paint.'],
+  ['Office whiteboard', 'Offices & classrooms', 'Holds cleanly', 'Smooth, thin steel skin. Flat backings resist sliding better than heavy curved pieces.'],
+  ['Galvanized sheet', 'Shop racks & lockers', 'Holds at ≥0.75 mm', 'Zinc coating slightly dims magnetic pull — specify 0.75 mm or 1.0 mm backing.'],
+  ['304 stainless steel', 'Premium kitchen doors', 'Does NOT hold', 'Austenitic 304 stainless is non-magnetic. No magnet thickness fixes this — pair with an adhesive steel disc or stand.'],
+  ['Glass & wood panels', 'Cabinetry & integrated doors', 'Does NOT hold', 'Zero magnetic circuit. Switch to an easel-back commemorative plaque or key hanger.'],
+  ['Textured / greasy hob wall', 'Above stovetops & hammered paint', 'Air-gap sensitive', 'Air gaps cut pull exponentially. Pair flat 1.0 mm backing with a wipe-clean epoxy dome face.'],
+];
+
+const fourRoutes = [
+  {
+    tag: '01 · PRINTED PVC SHEET',
+    title: 'Direct Flexible Magnet',
+    body: 'Artwork prints onto laminated sheet bonded directly to 0.5–0.75 mm ferrite and die-cut to any silhouette. Lowest unit cost and fastest volume turnaround.',
+    meta: 'UNIT COST: LOWEST · WEIGHT: LIGHT · BEST RUN: 1,000–50,000',
+  },
+  {
+    tag: '02 · METAL BASE + PRINT / ENAMEL',
+    title: 'Rigid Metal Souvenir Magnet',
+    body: 'A stamped steel or die-cast zinc alloy body carries full-color print or recessed enamel with a magnet recessed behind. Substantial weight separates souvenirs from flyers.',
+    meta: 'UNIT COST: MID · WEIGHT: SUBSTANTIAL · BEST RUN: 300–10,000',
+  },
+  {
+    tag: '03 · EPOXY DOMED PRINT',
+    title: 'Optical Resin Dome',
+    body: 'Crystal-clear resin poured over printed art deepens color saturation, resists kitchen grease and wipes clean — ideal for illustration (avoid tiny <7 pt text near edges).',
+    meta: 'UNIT COST: MID-PLUS · FINISH: GLASSY DOME · BEST RUN: 500–20,000',
+  },
+  {
+    tag: '04 · 3D DIE-CAST / SCULPTED RELIEF',
+    title: 'Dimensional Collector Magnet',
+    body: 'Sculpted 3D zinc alloy or cast relief with antique plating and embedded rare-earth magnet — reads like a miniature architectural plaque on museum racks.',
+    meta: 'UNIT COST: PREMIUM · WEIGHT: HEAVIEST · BEST RUN: 300–15,000',
+  },
+];
+
+const applications = [
+  ['Travel & Museum Souvenirs', 'Destination series sold from spinner racks — where a crisp Euro-slot backing card carries half the perceived value.', 'GIFT SHOP RACK'],
+  ['Brand & Character Sets', 'Multi-piece die-cut character families printed on shared sheets so collectors buy the complete set.', 'COLLECTOR SHELF'],
+  ['Trade Shows & Launches', 'Flat, mailable giveaway magnets that survive the flight home and stay at eye level for years.', 'SHOW BAG & MAILER'],
+  ['Schools & Alumni', 'Academic calendars, emergency numbers and campus maps — text-heavy layouts suited to matte flat lamination.', 'FAMILY KITCHEN'],
+  ['Sports & Supporter Clubs', 'Season fixture schedules and crest magnets kept on the fridge door from opening match to finals.', 'SEASON FIXTURE'],
+  ['Office & Operations Boards', 'Color-coded agile markers and branded whiteboard holders for internal teams and B2B clients.', 'MEETING BOARD'],
+];
+
+const faqs = [
+  {
+    q: 'Will the magnet hold on every modern refrigerator?',
+    a: 'It holds firmly on all painted steel and magnetic 430-series stainless doors. However, 304-grade austenitic stainless steel (common on some built-in luxury appliances) is non-magnetic — test the target surface with any magnet first.',
+  },
+  {
+    q: 'Which backing thickness should we specify: 0.5 mm, 0.75 mm or 1.0 mm?',
+    a: '0.5 mm suits flat calendar cards and mailer inserts; 0.75 mm is our recommended default for die-cut retail magnets; 1.0 mm or recessed neodymium discs are used on heavy metal-base magnets.',
+  },
+  {
+    q: 'Should we choose an epoxy dome or flat lamination?',
+    a: 'Choose an epoxy dome for kitchens and tourist retail — it deepens colors, feels substantial and wipes clean of grease. Choose flat matte/gloss lamination for schedules, QR codes and small typography because domed edges refract tiny text.',
+  },
+  {
+    q: 'Does the magnet lose pull strength over time?',
+    a: 'Virtually none in indoor use — isotropic ferrite retains magnetism for decades. Slipping almost always comes from an uneven or greasy wall creating an air gap rather than magnet decay.',
+  },
+  {
+    q: 'Can we combine multiple designs in one production run?',
+    a: 'Yes. Printed magnets gang onto shared press sheets, so 4–8 destination or character designs can run simultaneously with minimal setup cost.',
+  },
+  {
+    q: 'Do you print and assemble the retail backing cards too?',
+    a: 'Yes. We print Euro-slot backing cards with your brand story and barcode, mount the magnet in position and seal each unit in a clear retail sleeve before boxing.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Fridge Magnets — Pull-Tested Metal, PVC & Domed | SIARETE"
+  description="Custom fridge magnets specified for the surface they live on — 0.5–1.0 mm ferrite & metal-base magnets, full-color offset/UV print, epoxy domes and retail backing cards. No MOQ."
+  productName="Fridge Magnets"
+  kicker="CUSTOM FRIDGE MAGNETS"
+  headline="The surface decides."
+  intro="A fridge magnet is the only product in our catalog that depends entirely on a wall it does not own — someone else’s kitchen door, an office whiteboard or a museum rack. We engineer the backing pull first, then build the finish and retail card around it."
+  subIntro="Every millimeter of paint, texture or air gap between magnet and steel costs grip — which is why we ask where it will live before quoting."
+  quickFacts={['No MOQ · mixed sheets accepted', '0.5–1.0 mm pull-tested backing', 'In-house retail backing cards']}
+  heroImages={[
+    { src: MEDIA.products.fridgeMagnets, alt: 'Custom full-color die-cut fridge magnets', caption: 'Full-color die-cut & domed surface options' },
+    { src: MEDIA.crafts.offsetPrinting, alt: 'High-resolution CMYK and Pantone printing', caption: 'Offset litho & UV direct color fidelity' },
+    { src: MEDIA.crafts.pkgBackCard, alt: 'Retail backing card with hang slot', caption: 'Euro-slot retail backing card assembly' },
+  ]}
+  sections={sections}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Specified for the surface it sticks to.</h2>
+    <p class="pdl-lead">
+      Magnetic pull sits right below MOQ because a gorgeously printed magnet that slides down a fridge door has failed its primary job.
+    </p>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>0.75 mm</strong>
+        <span>DEFAULT FERRITE GRADE · BATCH PULL TESTED</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · SURFACE & GRIP -->
+  <section class="pdl-sec" id="surface-grip">
+    <p class="pdl-kicker">II · SURFACE &amp; GRIP</p>
+    <h2 class="pdl-h2">Six surfaces, one honest verdict table.</h2>
+    <p class="pdl-lead">
+      Most magnet complaints are surface mismatches rather than manufacturing defects. Check the target wall against our pre-quote matrix.
+    </p>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Target Surface</th>
+            <th>Common Scene</th>
+            <th>Verdict</th>
+            <th>Engineering Note</th>
+          </tr>
+        </thead>
+        <tbody>
+          {surfaceVerdicts.map(([surf, scene, verdict, note]) => (
+            <tr>
+              <td><strong>{surf}</strong></td>
+              <td>{scene}</td>
+              <td><strong>{verdict}</strong></td>
+              <td>{note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- III · FOUR WAYS TO MAKE ONE -->
+  <section class="pdl-sec" id="four-ways">
+    <p class="pdl-kicker">III · FOUR WAYS TO MAKE ONE</p>
+    <h2 class="pdl-h2">Same artwork, four distinct objects.</h2>
+    <p class="pdl-lead">
+      Choose by where it sells: a 20,000-piece trade-show mailer and a $12 museum shop keepsake belong to different constructions.
+    </p>
+
+    <div class="pdl-grid-2">
+      {fourRoutes.map((r) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{r.tag}</span>
+          <h3>{r.title}</h3>
+          <p>{r.body}</p>
+          <span class="pdl-card-meta">{r.meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · PRINT & PROTECTION -->
+  <section class="pdl-sec" id="print-protection">
+    <p class="pdl-kicker">IV · PRINT &amp; PROTECTION</p>
+    <h2 class="pdl-h2">Full-color print + retail backing card.</h2>
+    <p class="pdl-lead">
+      Unlike enamel cells, printed magnets accept full photographic gradients without simplification — protected against kitchen sunlight and wiping.
+    </p>
+
+    <div class="pdl-grid-2">
+      <article class="pdl-card">
+        <span class="pdl-card-tag">OFFSET LITHO VS. UV DIRECT</span>
+        <h3>Two full-color press routes</h3>
+        <p>
+          <strong>Offset litho</strong> delivers the smoothest photographic gradients and lowest unit cost on larger runs.
+          <strong>UV direct print</strong> cures straight onto rigid metal or mixed short-run sheets for rapid turnaround.
+        </p>
+      </article>
+      <article class="pdl-card">
+        <span class="pdl-card-tag">RETAIL PRESENTATION</span>
+        <h3>The backing card is half the product</h3>
+        <p>
+          On a souvenir rack, shoppers read the card first. We print 350–400 gsm cards with Euro-slot hang holes, brand story and reserved barcode zones, packed together in-house.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- V · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">V · APPLICATIONS</p>
+    <h2 class="pdl-h2">Where it stays at eye level for years.</h2>
+    <div class="pdl-grid-3">
+      {applications.map(([title, desc, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span class="pdl-card-meta">{meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VI · PRODUCTION & QC -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">VI · PRODUCTION &amp; QC</p>
+    <h2 class="pdl-h2">Artwork to pull-tested batch.</h2>
+    <div class="pdl-steps">
+      {standardProductionSixSteps.map((st) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{st.no}</span>
+          <h3>{st.title}</h3>
+          <p>{st.summary}</p>
+          <span class="pdl-step-gate">{st.checkpoint}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VII · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">VII · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>

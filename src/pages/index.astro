@@ -1,11 +1,16 @@
 ---
+/*
+  PAGE: /
+  FILE: src/pages/index.astro
+  ROLE: 首页 — 纯视觉序幕 + 8 大产品直链 + 制造能力与 5 步流程 + 3 个真实案例光学检视台 + 真实买家评价 + 直联询盘
+*/
 import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import TestimonialConsole from '../components/TestimonialConsole.astro';
 import ContactSection from '../components/ContactSection.astro';
-import { slides, steps, projects, processOutcomes } from '../data/site';
+import { slides, steps, projects, processOutcomes, factoryStats, withBase } from '../data/site';
 import { VIDEO, homeImg } from '../data/media';
 import homeHero1 from '../assets/Home/home-hero-1.jpg';
 import homeHero2 from '../assets/Home/home-hero-2.jpg';
@@ -19,93 +24,79 @@ const [heroCoverImg, heroImg1, heroImg2] = await Promise.all([
 
 const heroSlides = slides.map((slide, i) => ({
   ...slide,
-  image: i === 0 ? heroCoverImg.src : (i === 1 ? heroImg1.src : heroImg2.src),
+  image: i === 0 ? heroCoverImg.src : i === 1 ? heroImg1.src : heroImg2.src,
 }));
 
 const heroSlide = heroSlides[0];
 const heroVideoId = 'hero-video';
-const base = import.meta.env.BASE_URL;
-
-type WorkSpec = [string, string];
-
-type WorkCase = {
-  workOrderId: string;
-  tag: string;
-  title: string;
-  detail: string;
-  image: string;
-  result: string;
-  specs: WorkSpec[];
-};
-
-const specsByIndex: WorkSpec[][] = [
-  [
-    ['RELIEF DEPTH', '1.8 mm dual-side 3D die-struck solid brass'],
-    ['EDGE MACHINING', 'Diamond-cut reeded rim + sequential laser ID'],
-    ['SURFACE PATINA', 'Hand-relieved antique bronze + matte lacquer'],
-  ],
-  [
-    ['DIE SILHOUETTE', 'Heavy-gauge 4.0 mm zinc alloy custom cutout'],
-    ['MULTI-TIER RELIEF', 'Sandblasted recessed field + satin raised rim'],
-    ['RIBBON HARDWARE', 'Integrated slot loop · woven satin sublimation'],
-  ],
-  [
-    ['METAL WALLS', '0.25 mm raised brass borders · zero color bleed'],
-    ['ENAMEL FILL', 'Pantone-matched soft enamel · kiln cured'],
-    ['PLATING & CLUTCH', 'Mirror nickel finish · heavy butterfly clutch'],
-  ],
-];
-
-const workCases: WorkCase[] = projects.map((p, i) => ({
-  workOrderId: `WO-0${i + 1}`,
-  tag: p.tag,
-  title: p.title,
-  detail: p.detail,
-  image: p.image,
-  result: p.result,
-  specs: specsByIndex[i] ?? [],
-}));
+const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.result })));
 ---
 
-<BaseLayout surface="pewter">
+<BaseLayout
+  surface="pewter"
+  title="SIARETE — Custom Metal Crafts Manufacturer | CM Crafts & Gifts"
+  description="Custom medals, challenge coins, enamel pins and keychains from one factory since 2015 — free design & proof, no MOQ, 7-day physical samples."
+>
   <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}')`}>
     <SiteChrome>
       <!-- 1. Hero：100dvh 纯视觉序幕，零 CTA 按钮、零滚动引导按钮 -->
-      <section class="hero" aria-label="Featured products" data-hero-slides={JSON.stringify(heroSlides)}>
+      <section class="hero" aria-label="Featured custom metalwork" data-hero-slides={JSON.stringify(heroSlides)}>
         <div class="hero-media is-video-slide is-underlay-pending" style={`background-image:url('${heroCoverImg.src}')`}></div>
         <div class="hero-media"></div>
-        <video id={heroVideoId} class="hero-video" autoplay muted playsinline preload="auto"><source src={VIDEO.heroWebm} type="video/webm"/><source src={VIDEO.heroMp4} type="video/mp4"/></video>
+        <video id={heroVideoId} class="hero-video" autoplay muted playsinline preload="auto">
+          <source src={VIDEO.heroWebm} type="video/webm" />
+          <source src={VIDEO.heroMp4} type="video/mp4" />
+        </video>
         <div class="hero-video-overlay"></div>
         <div class="hero-content">
           <div class="hero-headline">
-            <h1><span class="hero-title-top">{heroSlide.titleTop}</span><span class="hero-title-bottom">{heroSlide.titleBottom}</span></h1>
+            <h1>
+              <span class="hero-title-top">{heroSlide.titleTop}</span>
+              <span class="hero-title-bottom">{heroSlide.titleBottom}</span>
+            </h1>
           </div>
         </div>
         <div class="hero-controls">
           <div class="hero-dots">
-            {heroSlides.map((_, i) => <button type="button" class:list={['dot', i === 0 && 'active']} data-slide={i} aria-label={`Show slide ${i + 1}`}></button>)}
+            {heroSlides.map((_, i) => (
+              <button
+                type="button"
+                class:list={['dot', i === 0 && 'active']}
+                data-slide={i}
+                aria-label={`Show slide ${i + 1}`}
+              ></button>
+            ))}
           </div>
         </div>
       </section>
 
-      <!-- 2. Products：12 列精密模具矩阵 + 全目录深色入口块 -->
+      <!-- 2. Products：8 大品类完整展陈并直跳各自产品详情页 -->
       <ProductGrid />
 
-      <!-- 3A. Craft：无框开放不对称图文叙事 -->
+      <!-- 3A. Manufacturing Capabilities：无框不对称图文 + 真实工厂硬指标 -->
       <section class="about section" id="about" aria-labelledby="about-title">
         <div class="wrap">
           <div class="about-layout">
             <div class="about-image image-frame">
               <div class="image-parallax" aria-hidden="true"></div>
-              <div class="image-caption">WORKSHOP &amp; CRAFT</div>
+              <div class="image-caption">ZHONGSHAN WORKSHOP · SINCE 2015</div>
             </div>
             <div class="about-text">
-              <h2 id="about-title">BUILT ON<br/>CRAFTSMANSHIP.</h2>
-              <p class="lead">From concept to finished metal products.</p>
-              <p>We specialize in custom metal products, helping businesses, organizations and creators transform ideas into distinctive coins, medals and badges. From design development to production details, we work to make each project feel considered, precise and personal.</p>
-              <p>Tell us what you want to create. We’ll help you explore the materials, finishes and manufacturing options that bring it to life.</p>
-              <a class="editorial-link" href={`${base}/about/`}>
-                <span>DISCOVER OUR APPROACH</span>
+              <h2 id="about-title">ONE FACTORY,<br/>FROM DIE TO DELIVERY.</h2>
+              <p class="lead">Tooling, stamping, enamel and inspection under one roof.</p>
+              <p>
+                Since 2015, CM Crafts &amp; Gifts (SIARETE) has run CNC die engraving, stamping, die-casting, coloring, plating coordination and 100% piece-by-piece QC in one building — the same team from your first proof to the final export carton.
+              </p>
+              <dl class="factory-stats">
+                {factoryStats.map((st) => (
+                  <div class="factory-stat">
+                    <dt>{st.label}</dt>
+                    <dd>{st.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class="editorial-link" href={withBase('/about/')}>
+                <span>SEE OUR FACTORY &amp; TIMELINE</span>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </a>
             </div>
@@ -113,12 +104,14 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
         </div>
       </section>
 
-      <!-- 3B. Process：无围框水平 5 阶段工艺细线轨 -->
+      <!-- 3B. Process：无围框水平 5 阶段下单与交付细线轨 -->
       <section class="process section" id="process" aria-labelledby="process-title">
         <div class="wrap">
           <div class="section-heading">
-            <h2 id="process-title">FROM FIRST THOUGHT<br/>TO FINISHED FORM.</h2>
-            <p class="heading-note">A straightforward process keeps your project moving and gives you clarity at every stage.</p>
+            <h2 id="process-title">CLEAR STEPS,<br/>NO SURPRISES.</h2>
+            <p class="heading-note">
+              From your first email to the delivered carton — what happens at each stage, with nothing cut before you approve the proof.
+            </p>
           </div>
           <div class="process-rail-open">
             {steps.map(([no, title, desc], i) => (
@@ -136,26 +129,28 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
         </div>
       </section>
 
-      <!-- 4. Selected Work：吸顶光学检视台（Sticky Optical Inspection Stage） -->
+      <!-- 4. Selected Work：吸顶光学检视台（3 个真实生产案例，直达 /projects/*） -->
       <section class="work section" id="work" aria-labelledby="work-title">
         <div class="wrap">
           <div class="section-heading">
-            <h2 id="work-title">MADE FOR<br/>A REASON.</h2>
-            <p class="heading-note">Every project has its own story, audience and details. Explore examples of what custom metalwork can become.</p>
+            <h2 id="work-title">REAL PROJECTS.<br/>REAL PROOF.</h2>
+            <p class="heading-note">
+              Quantity, dimensions, finish and delivery timeline on three recent runs — the exact specifications our workshop was held to.
+            </p>
           </div>
 
-          <div class="opt-layout" data-optical-stage>
+          <div class="opt-layout" data-optical-stage data-opt-meta={optMetaJson}>
             <aside class="opt-sticky" aria-label="Optical specimen viewport">
               <div class="opt-bar">
-                <span class="opt-cam" data-opt-cam>{workCases[0]?.tag}</span>
-                <div class="opt-picks" role="group" aria-label="Select specimen in viewport">
-                  {workCases.map((item, i) => (
+                <span class="opt-cam" data-opt-cam>{projects[0]?.tag}</span>
+                <div class="opt-picks" role="group" aria-label="Select project specimen">
+                  {projects.map((item, i) => (
                     <button
                       type="button"
                       class:list={['opt-pick', i === 0 && 'is-active']}
                       data-opt-pick={i}
                       aria-pressed={i === 0}
-                      aria-label={`View ${item.tag}`}
+                      aria-label={`View ${item.title}`}
                     >
                       0{i + 1}
                     </button>
@@ -164,24 +159,27 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
               </div>
 
               <div class="opt-window" data-opt-window>
-                {workCases.map((item, i) => (
+                {projects.map((item, i) => (
                   <figure class:list={['opt-slide', i === 0 && 'is-active']} data-opt-slide={i}>
-                    <img src={item.image} alt={`${item.tag}: ${item.title}`} width="1280" height="720" loading={i === 0 ? 'eager' : 'lazy'} />
+                    <img
+                      src={item.image}
+                      alt={`${item.tag}: ${item.title}`}
+                      width="1280"
+                      height="720"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
                   </figure>
                 ))}
               </div>
 
               <div class="opt-readout">
-                <span class="opt-result" data-opt-result>{workCases[0]?.result}</span>
+                <span class="opt-result" data-opt-result>{projects[0]?.result}</span>
               </div>
             </aside>
 
             <div class="opt-list">
-              {workCases.map((item, i) => (
-                <article
-                  class:list={['opt-item', i === 0 && 'is-active']}
-                  data-opt-item={i}
-                >
+              {projects.map((item, i) => (
+                <article class:list={['opt-item', i === 0 && 'is-active']} data-opt-item={i}>
                   <div class="opt-mobile-media">
                     <img src={item.image} alt={`${item.tag}: ${item.title}`} width="1280" height="800" loading="lazy" />
                     <span class="opt-mobile-tag">{item.tag}</span>
@@ -189,7 +187,8 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
 
                   <p class="opt-meta">{item.tag}</p>
                   <h3>{item.title}</h3>
-                  <p class="opt-detail">{item.detail}</p>
+                  <p class="opt-detail opt-detail-desktop">{item.detail}</p>
+                  <p class="opt-detail opt-detail-mobile">{item.mobileDetail}</p>
 
                   <dl class="opt-specs">
                     {item.specs.map(([label, spec]) => (
@@ -200,8 +199,8 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
                     ))}
                   </dl>
 
-                  <a href="#contact" class="editorial-link">
-                    <span>DISCUSS THIS SPEC</span>
+                  <a href={withBase(item.href)} class="editorial-link">
+                    <span>READ CASE STUDY</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
                   </a>
                 </article>
@@ -211,19 +210,46 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
         </div>
       </section>
 
-      <!-- 5. Proof：客户证言控制台 -->
+      <!-- 5. Client Feedback：真实买家评价控制台 -->
       <TestimonialConsole />
 
-      <!-- 6. Contact：高意向转化收口 -->
+      <!-- 6. Contact：直联询盘收口 -->
       <ContactSection />
     </SiteChrome>
   </main>
 </BaseLayout>
 
 <style>
-  /* ========================================================================
-     SELECTED WORK — 吸顶光学检视台（左侧视窗与右侧单卡等高、紧凑排布）
-     ======================================================================== */
+  .factory-stats {
+    margin: 22px 0 8px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 24px;
+  }
+
+  .factory-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+
+  .factory-stat dt {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-ink-meta);
+  }
+
+  .factory-stat dd {
+    margin: 0;
+    font: 600 var(--type-subtitle)/1.15 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    color: var(--color-ink);
+  }
+
   .opt-layout {
     display: grid;
     grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
@@ -342,8 +368,9 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     padding: 11px 14px;
     border-top: 1px solid var(--palette-a-ffffff-18);
     background: var(--palette-a-111419-92);
-    font: 400 var(--type-meta)/1.3 var(--font-body);
-    letter-spacing: 0;
+    font: 400 var(--type-meta)/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
   }
 
   .opt-result {
@@ -354,7 +381,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     min-width: 0;
   }
 
-  /* 右侧 3 份紧凑工程规格卡（单卡高度与左侧光学视窗对齐） */
   .opt-list {
     display: flex;
     flex-direction: column;
@@ -371,8 +397,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     justify-content: center;
     transition: border-left-color .26s ease;
   }
-  /* 非激活态用文字色阶而非整体透明度，避免正文对比度跌破 WCAG AA；
-     具体颜色在下方 .opt-item h3 / .opt-detail 原规则中声明，激活态由 .is-active 覆盖 */
 
   .opt-item:first-child {
     padding-top: 16px;
@@ -422,8 +446,8 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
 
   .opt-meta {
     margin: 0 0 8px;
-    font: 500 var(--type-meta)/1.2 var(--font-body);
-    letter-spacing: .04em;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
     color: var(--color-ink-meta);
   }
 
@@ -442,6 +466,10 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     transition: color .26s ease;
   }
 
+  .opt-detail-mobile {
+    display: none;
+  }
+
   .opt-specs {
     margin: 0 0 8px;
     border-top: 1px solid var(--color-hairline);
@@ -449,7 +477,7 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
 
   .opt-spec-row {
     display: grid;
-    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-columns: 158px minmax(0, 1fr);
     gap: 12px;
     padding: 9px 0;
     border-bottom: 1px solid var(--color-hairline);
@@ -458,7 +486,7 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
 
   .opt-spec-row dt {
     font: 500 var(--type-meta)/1.3 var(--font-mono);
-    letter-spacing: .07em;
+    letter-spacing: .06em;
     color: var(--color-ink-meta);
   }
 
@@ -488,7 +516,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
       min-height: 0;
       padding: 20px 0 24px 18px;
     }
-    /* 移动端无吸顶视窗联动，所有卡片均以完整对比度呈现 */
     .opt-item h3,
     .opt-item .opt-detail,
     .opt-item .editorial-link {
@@ -504,6 +531,12 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
   }
 
   @media (max-width: 640px) {
+    .opt-detail-desktop {
+      display: none;
+    }
+    .opt-detail-mobile {
+      display: block;
+    }
     .opt-spec-row {
       grid-template-columns: 1fr;
       gap: 4px;
@@ -653,7 +686,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
 
   video?.addEventListener('playing', revealUnderlay);
   if (reducedMotion) {
-    // 尊重减少动效：不播放视频，直接露出静帧；ended 永不触发，须手动启动轮播
     video?.pause();
     video?.classList.add('is-hidden');
     revealUnderlay();
@@ -668,7 +700,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     if (active === VIDEO_SLIDE) goTo(1);
   }, true);
 
-  // 关于区图片视差
   const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
   const smooth = (t: number) => t * t * (3 - 2 * t);
   const narrow = window.matchMedia('(max-width: 900px)');
@@ -678,7 +709,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
 
   if (!reducedMotion && aboutFrame && aboutLayer) {
     let ticking = false;
-
     const updateAbout = () => {
       if (narrow.matches) { aboutLayer.style.transform = ''; return; }
       const rect = aboutFrame.getBoundingClientRect();
@@ -707,7 +737,7 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     updateAbout();
   }
 
-  // SELECTED WORK：吸顶光学检视台
+  // SELECTED WORK：读取真实案例元数据驱动吸顶光学视窗
   const opticalStage = document.querySelector<HTMLElement>('#work [data-optical-stage]');
   if (opticalStage) {
     const slides3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-slide]')];
@@ -715,14 +745,14 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
     const items3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-item]')];
     const camReadout = opticalStage.querySelector<HTMLElement>('[data-opt-cam]');
     const resultReadout = opticalStage.querySelector<HTMLElement>('[data-opt-result]');
-    const optData = [
-      { cam: 'CHALLENGE COIN', result: '3D DIE-STRUCK · ANTIQUE BRASS · REEDED EDGE' },
-      { cam: 'COMMEMORATIVE MEDAL', result: 'CUSTOM SILHOUETTE · HIGH RELIEF · WOVEN RIBBON' },
-      { cam: 'ENAMEL BADGE', result: 'SOFT ENAMEL · POLISHED PLATING · CLUTCH BACK' },
-    ];
+    let optData: Array<{ cam: string; result: string }> = [];
+    try {
+      optData = JSON.parse(opticalStage.dataset.optMeta ?? '[]');
+    } catch {
+      optData = [];
+    }
 
     let activeOpt = 0;
-
     const activateOptical = (nextIdx: number) => {
       if (nextIdx === activeOpt || nextIdx < 0 || nextIdx >= slides3B.length) return;
       const prevIdx = activeOpt;
@@ -753,8 +783,6 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
       }
     };
 
-    // 视窗切换只由左侧的原生 button（.opt-pick）承担；右侧卡片为纯内容，
-    // 靠 IntersectionObserver 滚动联动，避免 article 裸 click 与内部链接的交互嵌套。
     picks3B.forEach((btn, idx) => btn.addEventListener('click', () => activateOptical(idx)));
 
     if ('IntersectionObserver' in window) {
@@ -767,7 +795,7 @@ const workCases: WorkCase[] = projects.map((p, i) => ({
             if (idx >= 0) activateOptical(idx);
           });
         },
-        { rootMargin: '-22% 0px -52% 0px', threshold: 0.01 },
+        { rootMargin: '-22% 0px -52% 0px', threshold: 0.01 }
       );
       items3B.forEach((item) => observer.observe(item));
     }

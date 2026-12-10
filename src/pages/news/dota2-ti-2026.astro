@@ -1,0 +1,238 @@
+---
+/*
+  PAGE: /news/dota2-ti-2026/
+  FILE: src/pages/news/dota2-ti-2026.astro
+  ROLE: 新闻详情页 — The International 2026 社区 4,000 询盘定制故事
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { newsList, formatNewsDate, getRelatedNews } from '../../data/news-list';
+import { siteMeta, withBase } from '../../data/site';
+
+const meta = newsList.find((item) => item.slug === 'dota2-ti-2026')!;
+const related = getRelatedNews('dota2-ti-2026', 2);
+
+const tocItems = [
+  { id: 'the-message-that-started-it', text: 'The message that started it' },
+  { id: 'what-the-community-asked-for', text: 'What the community asked for' },
+  { id: 'a-color-problem', text: 'It was really a color problem' },
+  { id: 'those-last-four-days', text: 'Those last four days' },
+  { id: 'after-the-aegis', text: 'After the Aegis' },
+];
+---
+
+<BaseLayout surface="pewter" title={`${meta.title} — SIARETE`} description={meta.excerpt}>
+  <SiteChrome>
+    <main class="art-page">
+      <section class="hero art-hero">
+        <div class="wrap art-hero-inner">
+          <nav class="art-crumb" aria-label="Breadcrumb">
+            <a href={withBase('/news/')}>← All News</a>
+            <span>/</span>
+            <span>{meta.categoryLabel}</span>
+          </nav>
+          <p class="art-kicker">NEWS / {meta.categoryLabel}</p>
+          <h1>{meta.title}</h1>
+          <p class="art-excerpt">{meta.excerpt}</p>
+          <div class="art-byline">
+            <time datetime={meta.date}>{formatNewsDate(meta.date)}</time>
+            <span>·</span>
+            <span>CM CRAFTS &amp; GIFTS</span>
+            <span>·</span>
+            <span>{meta.readTime}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap art-shell">
+        <aside class="art-sidebar" aria-label="Article table of contents">
+          <div class="art-toc-box">
+            <p class="art-toc-title">IN THIS STORY</p>
+            <ol class="art-toc">
+              {tocItems.map((item, idx) => (
+                <li>
+                  <a href={`#${item.id}`}>
+                    <span>0{idx + 1}</span>
+                    <span>{item.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a class="art-toc-cta" href={withBase('/contact/')} data-open-quote>Get a Free Quote →</a>
+          </div>
+        </aside>
+
+        <article class="art-prose">
+          <p class="art-lead">
+            For three weeks in October, Dota 2 belonged to the world again — and for three weeks, our inbox belonged to the Dota 2 community.
+          </p>
+          <p>
+            The International is unlike any other tournament we work with. There is no single organizer handing out one master purchase order. Instead there are <strong>hundreds of small communities</strong> — Discord servers, university guilds, fan artists, in-game rosters and local viewing pubs — each wanting something real to hold during the grand final, and wanting it <strong>before the next match started</strong>.
+          </p>
+
+          <div class="art-quotes" aria-label="Customer inquiry snapshots">
+            <blockquote>“Our guild has 120 players and we want individual enamel badges with our Steam names on the back. Can you do numbered pieces?”</blockquote>
+            <blockquote>“I drew our own hero mascot. I only need 60 pins — is that even possible before the grand final?”</blockquote>
+            <blockquote>“We run a bar that screens TI. We need 500 PVC keychains with our logo and side art for the watch parties. The colors have to match our team skin.”</blockquote>
+            <p class="art-quotes-note">Quotes are composite, drawn from real inquiries during the tournament window.</p>
+          </div>
+
+          <section id="the-message-that-started-it">
+            <h2>01 · The message that started it</h2>
+            <p>
+              The first inquiry arrived two days after the group stage opener. It came from a moderator of a 4,000-member fan community, and it was honest about the constraint: they wanted a commemorative pin for their anniversary meetup, they had a sketch on a tablet, and they had <strong>eleven days</strong>.
+            </p>
+            <p>
+              Normally that conversation ends with “too late for tooling.” We ran the engineering numbers on the artwork instead: a single front face, three color fills, no back mold, one standard thickness. That was a die we could cut and sample in five working days and still dispatch inside their window. So we said yes — and asked one question we would end up asking a hundred more times that month: <strong>which deadline actually matters to you?</strong>
+            </p>
+            <figure class="art-fig">
+              <img src={meta.image} alt={meta.imageAlt} width="960" height="540" loading="lazy" />
+              <figcaption>OCTOBER 2026 · COMMUNITY ENAMEL PIECES IN PRODUCTION</figcaption>
+            </figure>
+          </section>
+
+          <section id="what-the-community-asked-for">
+            <h2>02 · What the community asked for</h2>
+            <p>
+              By the end of the tournament our production board looked less like a corporate catalog and more like a fandom census. Four product families came up again and again:
+            </p>
+            <ul>
+              <li><strong>Player and guild badges</strong> — <a href={withBase('/products/enamel-pins/')}>enamel pins</a> and <a href={withBase('/products/bottle-openers/')}>bottle-opener badges</a> with a member name, roster number or Steam handle laser-engraved on the reverse. Small runs, high personal value.</li>
+              <li><strong>Team pins</strong> — club-colored hard enamel with crisp metal linework matched to an in-game crest so the pin reads cleanly from across a table.</li>
+              <li><strong>Hero collectibles</strong> — die-cast <a href={withBase('/products/challenge-coins/')}>challenge coins</a> with deep 3D relief of a spell icon or hero emblem, aimed squarely at the collector shelf.</li>
+              <li><strong>Watch-party merch</strong> — <a href={withBase('/products/keychains/')}>keychains</a>, bottle openers and <a href={withBase('/products/button-badges/')}>button badges</a> for bars, campus clubs and LAN cafés needing volume and fast turnaround.</li>
+            </ul>
+            <p>
+              Every single brief shared one hard rule: the community is global, and the tournament bracket is a ticking clock. Nobody wanted a gorgeous pin that cleared customs a week after the trophy was lifted.
+            </p>
+          </section>
+
+          <section id="a-color-problem">
+            <h2>03 · It was really a color problem</h2>
+            <p>
+              Gamers notice color immediately. A specific palette is what makes a hero skin, a team kit or a spell icon recognizable in a third of a second. So the hardest part of October was never cutting the steel — it was matching the pigment.
+            </p>
+            <p>
+              A community’s “radiant green” is rarely sent as a Pantone Solid Coated code; it arrives as an RGB screenshot. We asked every organizer for a reference screenshot alongside their file, matched it under a calibrated D65 light booth against physical chips, and sent a digital proof with locked Pantone callouts before mixing a single gram of enamel.
+            </p>
+            <p>
+              The two other recurring requests were <strong>glow-in-the-dark</strong> fill for dim viewing rooms and <strong>glitter enamel</strong> for anniversary drops — small upgrades that transform a badge under venue lights, provided they are specified before the die is cut.
+            </p>
+          </section>
+
+          <section id="those-last-four-days">
+            <h2>04 · Those last four days</h2>
+            <p>
+              Something predictable happens when the playoff bracket narrows: every guild that was “still thinking about it” suddenly needs badges tomorrow. In the final four days we booked more micro-runs than in the preceding two weeks combined.
+            </p>
+            <p>
+              You cannot bend physics on steel heat-treatment, so we split the rush honestly by process. Orders requiring fresh 3D dies received real lead times and guaranteed post-tournament ship dates. Orders suited to zero-mold formats — <a href={withBase('/products/button-badges/')}>tinplate button badges</a> and UV-printed bodies — were fast-tracked, inspected and packed in parallel.
+            </p>
+            <p>
+              Every piece was still inspected one by one before bagging: enamel level, plating tone, clutch grip and reverse laser spelling — because a misspelled Steam handle is a far worse memory than an honest schedule.
+            </p>
+          </section>
+
+          <section id="after-the-aegis">
+            <h2>05 · After the Aegis</h2>
+            <p>
+              The Aegis has been lifted, the streams have quieted down, and our benches are clear again. What remains in our tooling archive is a row of hardened steel molds stored free for next season — ready for communities to reorder for a new roster or anniversary with zero new mold fee.
+            </p>
+            <p>
+              If you run a guild, a student club, a venue or an independent merch collective, you do not need a production-ready vector file to start. Write to <a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a> with a rough sketch, your quantity and your honest deadline — we reply within one business hour with itemized factory pricing.
+            </p>
+
+            <div class="art-cta-box">
+              <div>
+                <strong>Next season, the first pin on the table might be yours.</strong>
+                <p>Free artwork proof · No MOQ · Honest rush-window feasibility within 1 business hour.</p>
+              </div>
+              <a href={withBase('/contact/')} data-open-quote>Planning something similar? Get a free quote →</a>
+            </div>
+          </section>
+        </article>
+      </div>
+
+      <!-- Related Stories -->
+      <section class="art-more">
+        <div class="wrap">
+          <div class="art-more-head">
+            <p class="art-eyebrow">MORE FROM CM CRAFTS &amp; GIFTS</p>
+            <a href={withBase('/news/')}>All News ↗</a>
+          </div>
+          <div class="art-more-grid">
+            {related.map((item) => (
+              <a class="art-more-card" href={withBase(`/news/${item.slug}/`)}>
+                <span class="art-more-meta">{item.categoryLabel} · {formatNewsDate(item.date)}</span>
+                <h3>{item.title}</h3>
+                <p>{item.excerpt}</p>
+                <span class="art-more-go">Read story ↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .art-hero.hero { height: auto; min-height: 440px; padding: 148px 0 64px; background: var(--color-foundry); color: var(--color-dark-ink); }
+  .art-hero-inner { position: relative; z-index: 4; max-width: 920px; }
+  .art-crumb { display: flex; gap: 10px; margin-bottom: 20px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-muted); }
+  .art-crumb a:hover { color: var(--color-accent-light); }
+  .art-kicker { margin: 0 0 14px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .14em; color: var(--color-accent-light); }
+  .art-hero h1 { margin: 0 0 18px; font: 700 var(--type-section-title)/1.08 var(--font-display); letter-spacing: -.028em; color: var(--color-dark-ink); }
+  .art-excerpt { margin: 0 0 24px; max-width: 64ch; font: 400 var(--type-lead)/1.65 var(--font-body); color: var(--color-dark-muted); }
+  .art-byline { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px solid var(--palette-a-ffffff-18); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; color: var(--color-dark-muted); }
+
+  .art-shell { display: grid; grid-template-columns: 260px minmax(0, 68ch); gap: clamp(36px, 6vw, 84px); padding: clamp(56px, 7vw, 92px) 0; align-items: start; }
+  .art-sidebar { position: sticky; top: 104px; }
+  .art-toc-box { padding: 22px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-top: 2px solid var(--color-ink); }
+  .art-toc-title { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--color-hairline); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-ink-meta); }
+  .art-toc { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .art-toc a { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; padding: 7px 6px; font: 500 var(--type-caption)/1.4 var(--font-body); color: var(--color-ink-muted); border-left: 2px solid transparent; }
+  .art-toc a:hover { color: var(--color-ink); background: var(--color-plate-hover); border-left-color: var(--color-accent); }
+  .art-toc span:first-child { font: 500 var(--type-meta)/1.4 var(--font-mono); color: var(--color-accent); }
+  .art-toc-cta { display: flex; align-items: center; justify-content: center; min-height: 42px; background: var(--color-ink); color: var(--color-dark-ink); font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .art-toc-cta:hover { background: var(--color-accent); }
+
+  .art-prose .art-lead { font: 500 var(--type-lead)/1.7 var(--font-body); color: var(--color-ink); margin: 0 0 18px; }
+  .art-prose p { margin: 0 0 18px; font: 400 var(--type-body)/1.8 var(--font-body); color: var(--color-ink-muted); }
+  .art-prose strong { color: var(--color-ink); font-weight: 600; }
+  .art-prose a { color: var(--color-accent); border-bottom: 1px solid var(--color-accent); }
+  .art-prose section { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--color-hairline); scroll-margin-top: 104px; }
+  .art-prose h2 { margin: 0 0 16px; font: 600 var(--type-subtitle-sm)/1.22 var(--font-display); letter-spacing: -.02em; color: var(--color-ink); }
+  .art-prose ul { margin: 0 0 20px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font: 400 var(--type-body)/1.75 var(--font-body); color: var(--color-ink-muted); }
+
+  .art-quotes { margin: 28px 0; padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-left: 3px solid var(--color-accent); display: flex; flex-direction: column; gap: 14px; }
+  .art-quotes blockquote { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink); }
+  .art-quotes-note { margin: 4px 0 0 !important; font: 400 var(--type-meta)/1.4 var(--font-mono) !important; color: var(--color-ink-meta) !important; }
+
+  .art-fig { margin: 24px 0; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); }
+  .art-fig img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .art-fig figcaption { padding: 10px 14px; font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .07em; color: var(--color-ink-meta); }
+
+  .art-cta-box { margin-top: 28px; padding: 26px; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); border-top: 2px solid var(--color-accent); display: flex; flex-direction: column; gap: 14px; }
+  .art-cta-box strong { font: 600 var(--type-subtitle)/1.25 var(--font-display); color: var(--color-ink); }
+  .art-cta-box p { margin: 4px 0 0 !important; }
+  .art-cta-box a { align-self: flex-start; min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; background: var(--color-ink); color: var(--color-dark-ink); border: 0; font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .art-cta-box a:hover { background: var(--color-accent); }
+
+  .art-more { padding: clamp(56px, 7vw, 88px) 0; background: var(--color-band); border-top: 1px solid var(--color-hairline); }
+  .art-more-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .art-eyebrow { margin: 0; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .1em; color: var(--color-accent); }
+  .art-more-head a { font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink); }
+  .art-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .art-more-card { padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); display: flex; flex-direction: column; gap: 10px; }
+  .art-more-card:hover { border-color: var(--color-accent); background: var(--color-plate-hover); }
+  .art-more-meta { font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-ink-meta); }
+  .art-more-card h3 { margin: 0; font: 600 var(--type-subtitle)/1.25 var(--font-display); color: var(--color-ink); }
+  .art-more-card p { margin: 0; font: 400 var(--type-body)/1.6 var(--font-body); color: var(--color-ink-muted); }
+  .art-more-go { margin-top: auto; padding-top: 10px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent); }
+
+  @media (max-width: 960px) {
+    .art-shell, .art-more-grid { grid-template-columns: 1fr; }
+    .art-sidebar { position: static; }
+  }
+</style>

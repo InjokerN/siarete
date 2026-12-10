@@ -1,0 +1,312 @@
+---
+/*
+  PAGE: /projects/challenge-coin/
+  FILE: src/pages/projects/challenge-coin.astro
+  ROLE: 案例详情页 02 — Oceanic Exploration Commemorative Coin（500 枚 / 55mm 异形双色电镀 + 镂空精抛）
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const requirements = [
+  'Build a distinctive non-standard ship-wheel silhouette rather than a stock round blank.',
+  'Reproduce fine radial compass lines and readable lettering sharply across both faces.',
+  'Apply two distinct plating tones — antique bronze and antique silver — on a single piece with zero cross-bleed.',
+  'Polish internal openwork cutouts cleanly while keeping raised micro-lines crisp and separate, never buffed flat.',
+];
+
+const designPillars = [
+  {
+    no: '01 · UNIQUE SILHOUETTE',
+    title: 'Not a stock round disc',
+    body: 'The coin follows a custom ship-wheel perimeter with inner openwork apertures. Irregular outlines require tighter mold venting and hand edge-finishing, giving the marine team an emblem unmistakably their own.',
+  },
+  {
+    no: '02 · DUAL-TONE PLATING',
+    title: 'Two metals, one razor boundary',
+    body: 'Antique bronze and antique silver occupy neighboring relief zones on the same coin. Controlling the masking line without bleeding or dulling either patina was the central metallurgical test.',
+  },
+  {
+    no: '03 · MICRO-TEXTURE',
+    title: 'Radial lines that survive polishing',
+    body: 'Heavy buffing wheels erase fine compass rays and fuse adjacent lines. We tuned the relief angle and used a restrained precision finishing method so radial lines stayed sharp.',
+  },
+];
+
+const buildSpecs = [
+  ['Material', 'Zinc Alloy (high-detail pressure cast)'],
+  ['Outer Diameter', '55 mm custom ship-wheel silhouette'],
+  ['Thickness', '3.0 mm'],
+  ['Dual Plating', 'Antique Bronze + Antique Silver'],
+  ['Color Accent', 'Kiln-cured Baked Enamel'],
+  ['Construction', 'Non-standard outline + internal openwork'],
+  ['Surface Detail', 'Fine radial compass relief on both faces'],
+  ['Run Quantity', '500 pcs · Presentation gift boxed'],
+];
+
+const buildChallenges = [
+  ['01 · Tooling Symmetry', 'An irregular ship-wheel perimeter demands balanced cavity gating so all outer spokes fill to equal density across 500 pieces.'],
+  ['02 · Dual-Tone Masking', 'Antique bronze and antique silver sit side by side; selective masking and controlled oxidation kept the transition crisp.'],
+  ['03 · Openwork Finishing', 'Cut-out interior windows cannot be reached by standard wheels. Specialized media finishing cleaned the apertures without rounding the neighboring raised radial lines.'],
+];
+---
+
+<BaseLayout
+  surface="pewter"
+  title="Oceanic Exploration Commemorative Coin — Case Study | SIARETE"
+  description="A 55 mm non-standard commemorative coin for a marine company — dual-tone antique bronze and silver plating, baked enamel and fine radial relief across 500 pieces."
+>
+  <SiteChrome>
+    <main class="cs-page">
+      <section class="hero cs-hero">
+        <div class="wrap cs-hero-grid">
+          <div>
+            <nav class="cs-crumb" aria-label="Breadcrumb">
+              <a href={withBase('/#work')}>← Back to Selected Work</a>
+              <span>/</span>
+              <span>Case Study 02</span>
+            </nav>
+            <p class="cs-kicker">CORPORATE COMMEMORATIVE COIN</p>
+            <h1>A two-tone coin for a life at sea.</h1>
+            <p class="cs-intro">
+              A marine enterprise commissioned an employee commemorative coin built to be kept: a non-standard 55 mm ship-wheel silhouette in dual-tone antique bronze and silver, holding fine compass relief on both faces across a 500-piece run.
+            </p>
+            <div class="cs-metrics">
+              <div><strong>500</strong><span>Coins Minted</span></div>
+              <div><strong>55 × 3 mm</strong><span>Custom Silhouette</span></div>
+              <div><strong>Dual-Tone</strong><span>Bronze + Silver</span></div>
+              <div><strong>2 Faces</strong><span>Openwork Relief</span></div>
+            </div>
+          </div>
+
+          <figure class="cs-hero-fig">
+            <img src={MEDIA.projects.coinMain} alt="Oceanic Exploration dual-tone commemorative coin" width="960" height="640" loading="eager" />
+            <figcaption>COMMEMORATIVE COIN — ANTIQUE BRONZE &amp; SILVER · GIFT BOXED</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 01 · THE BRIEF -->
+      <section class="cs-sec">
+        <div class="wrap cs-split">
+          <div>
+            <p class="cs-eyebrow">01 · THE BRIEF</p>
+            <h2>A small run held to collector-grade tolerances.</h2>
+          </div>
+          <div class="cs-prose">
+            <p>
+              Issued to maritime staff across the company’s operations, this was a focused 500-piece run — yet the brief asked for far more craft than a standard round token: an irregular ship-wheel outline, two separated antique metals and micro-radial lines that reward close inspection.
+            </p>
+            <ul class="cs-checks">
+              {requirements.map((req) => (
+                <li>{req}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · THE DESIGN -->
+      <section class="cs-sec cs-band">
+        <div class="wrap">
+          <div class="cs-head">
+            <div>
+              <p class="cs-eyebrow">02 · THE DESIGN</p>
+              <h2>Shape, dual tones and radial texture drove every decision.</h2>
+            </div>
+            <p class="cs-note">
+              Designed from Day 1 around what could be cleanly cast, masked and polished without losing line separation.
+            </p>
+          </div>
+
+          <div class="cs-cards-3">
+            {designPillars.map((p) => (
+              <article class="cs-card">
+                <span class="cs-tag">{p.no}</span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · THE BUILD -->
+      <section class="cs-sec">
+        <div class="wrap cs-split">
+          <div>
+            <p class="cs-eyebrow">03 · THE BUILD</p>
+            <h2>Precision is the whole story behind this coin.</h2>
+            <dl class="cs-spec-dl">
+              {buildSpecs.map(([dt, dd]) => (
+                <div class="cs-spec-row">
+                  <dt>{dt}</dt>
+                  <dd>{dd}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div class="cs-timeline">
+            {buildChallenges.map(([title, body]) => (
+              <article class="cs-step">
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · THE OUTCOME -->
+      <section class="cs-sec cs-band">
+        <div class="wrap">
+          <div class="cs-head">
+            <div>
+              <p class="cs-eyebrow">04 · THE OUTCOME</p>
+              <h2>Every side feels complete when seen alone.</h2>
+            </div>
+            <p class="cs-note">
+              Even at 500 pieces, zero fine detail was simplified away.
+            </p>
+          </div>
+
+          <div class="cs-faces">
+            <article class="cs-face-card">
+              <figure>
+                <img src={MEDIA.projects.coinFront} alt="Front face sailing ship and compass relief" width="800" height="500" loading="lazy" />
+              </figure>
+              <div class="cs-face-body">
+                <span class="cs-tag">01 / FRONT FACE · SAILING SHIP &amp; COMPASS</span>
+                <h3>A ship at the center of the story.</h3>
+                <p>
+                  Frames a full-rigged vessel inside a ship’s-wheel silhouette encircled by “Courage Drives Progress” and “Voyage Beyond Horizons,” backed by crisp compass points, radial rays and laurel leaves.
+                </p>
+              </div>
+            </article>
+
+            <article class="cs-face-card">
+              <figure>
+                <img src={MEDIA.projects.coinBack} alt="Reverse face globe and anchor dual-tone plating" width="800" height="500" loading="lazy" />
+              </figure>
+              <div class="cs-face-body">
+                <span class="cs-tag">02 / REVERSE FACE · GLOBE &amp; ANCHOR</span>
+                <h3>Dual metals separate the layers.</h3>
+                <p>
+                  Pairs a raised globe and fouled anchor over radial texture, ringed by “Oceanic Exploration Regiment” — antique bronze and antique silver cleanly separating emblem from field.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <blockquote class="cs-quote">
+            <p>
+              “The ship-wheel shape and the two-tone bronze-and-silver finish are what people notice first — and the micro-detail is what they feel later: every radial line stayed sharp, and the openwork polishing was handled with real care.”
+            </p>
+            <footer>CLIENT FEEDBACK · MARINE COMPANY PROJECT LEAD</footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- NEXT STEP -->
+      <section class="cs-next">
+        <div class="wrap cs-next-inner">
+          <div>
+            <p class="cs-eyebrow">NEXT STEP</p>
+            <h2>Have a front-and-back coin concept in mind?</h2>
+            <p>
+              Send your artwork, target quantity, diameter and preferred finish — we review both faces for relief depth and dual-tone feasibility before cutting steel.
+            </p>
+            <div class="cs-siblings">
+              <span>More projects:</span>
+              <a href={withBase('/projects/medal/')}>Long March Hike Medals →</a>
+              <a href={withBase('/projects/keychain/')}>Etched Metal Bookmarks →</a>
+            </div>
+          </div>
+          <div class="cs-next-actions">
+            <a class="cs-btn-primary" href={withBase('/contact/?product=challenge-coins')} data-open-quote data-quote-product="Challenge Coins">
+              Request a Quote →
+            </a>
+            <a class="cs-btn-outline" href={withBase('/products/challenge-coins/')}>
+              See Product Family: Challenge Coins
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .cs-hero.hero { height: auto; min-height: 520px; padding: 136px 0 64px; background: var(--color-foundry); color: var(--color-dark-ink); }
+  .cs-hero-grid { position: relative; z-index: 4; display: grid; grid-template-columns: 1.08fr .92fr; gap: clamp(32px, 4.5vw, 60px); align-items: center; }
+  .cs-crumb { display: flex; gap: 10px; margin-bottom: 20px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-muted); }
+  .cs-crumb a:hover { color: var(--color-accent-light); }
+  .cs-kicker { margin: 0 0 14px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .14em; color: var(--color-accent-light); }
+  .cs-hero h1 { margin: 0 0 18px; font: 700 var(--type-hero)/.98 var(--font-display); letter-spacing: -.035em; color: var(--color-dark-ink); }
+  .cs-intro { margin: 0 0 28px; max-width: 58ch; font: 400 var(--type-lead)/1.65 var(--font-body); color: var(--color-dark-muted); }
+  .cs-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 20px; border-top: 1px solid var(--palette-a-ffffff-18); }
+  .cs-metrics strong { display: block; font: 600 var(--type-subtitle)/1.15 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-accent-light); }
+  .cs-metrics span { display: block; margin-top: 4px; font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .05em; color: var(--color-dark-muted); }
+  .cs-hero-fig { position: relative; margin: 0; aspect-ratio: 16 / 11; overflow: hidden; border: 1px solid var(--palette-a-ffffff-18); background: var(--palette-a-111419-92); }
+  .cs-hero-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-hero-fig figcaption { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 6px 10px; background: var(--palette-a-111419-92); font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-ink); }
+  .cs-sec { padding: var(--section-space) 0; }
+  .cs-band { background: var(--color-band); border-top: 1px solid var(--color-hairline); border-bottom: 1px solid var(--color-hairline); }
+  .cs-eyebrow { margin: 0 0 12px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-accent); }
+  .cs-split { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .cs-split h2, .cs-head h2, .cs-next h2 { margin: 0; font: 600 var(--type-section-title)/1.08 var(--font-display); letter-spacing: -.028em; color: var(--color-ink); }
+  .cs-prose p { margin: 0 0 20px; font: 400 var(--type-body)/1.75 var(--font-body); color: var(--color-ink-muted); }
+  .cs-checks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-hairline-strong); }
+  .cs-checks li { padding: 14px 0 14px 26px; position: relative; border-bottom: 1px solid var(--color-hairline); font: 500 var(--type-body)/1.6 var(--font-body); color: var(--color-ink); }
+  .cs-checks li::before { content: "✓"; position: absolute; left: 0; color: var(--color-accent); font-family: var(--font-mono); }
+  .cs-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 36px; }
+  .cs-note { margin: 0; max-width: 44ch; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .cs-card { padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); }
+  .cs-tag { display: block; margin-bottom: 10px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; color: var(--color-accent); }
+  .cs-card h3 { margin: 0 0 8px; font: 600 var(--type-subtitle)/1.22 var(--font-display); color: var(--color-ink); }
+  .cs-card p { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-spec-dl { margin: 24px 0 0; background: var(--color-plate); border: 1px solid var(--color-hairline); }
+  .cs-spec-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--color-hairline); }
+  .cs-spec-row:last-child { border-bottom: 0; }
+  .cs-spec-row dt { font: 500 var(--type-meta)/1.35 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-ink-meta); }
+  .cs-spec-row dd { margin: 0; font: 400 var(--type-body)/1.5 var(--font-body); color: var(--color-ink); }
+  .cs-timeline { display: flex; flex-direction: column; gap: 14px; }
+  .cs-step { padding: 22px 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-left: 3px solid var(--color-ink); }
+  .cs-step h3 { margin: 0 0 8px; font: 600 var(--type-lead)/1.3 var(--font-display); color: var(--color-ink); }
+  .cs-step p { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-faces { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .cs-face-card { background: var(--color-plate); border: 1px solid var(--color-hairline); }
+  .cs-face-card figure { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--color-foundry); }
+  .cs-face-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-face-body { padding: 22px 24px; }
+  .cs-face-body h3 { margin: 0 0 8px; font: 600 var(--type-subtitle)/1.22 var(--font-display); color: var(--color-ink); }
+  .cs-face-body p { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-quote { margin: 28px 0 0; padding: 28px 32px; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); border-left: 3px solid var(--color-accent); }
+  .cs-quote p { margin: 0 0 14px; max-width: 68ch; font: 400 var(--type-quote)/1.55 var(--font-body); color: var(--color-ink); }
+  .cs-quote footer { font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .08em; color: var(--color-ink-meta); }
+  .cs-next { padding: clamp(64px, 8vw, 104px) 0; background: var(--color-plate); }
+  .cs-next-inner { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; }
+  .cs-next p:not(.cs-eyebrow) { margin: 14px 0 18px; max-width: 56ch; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink-muted); }
+  .cs-siblings { display: flex; flex-wrap: wrap; gap: 14px; font: 500 var(--type-meta)/1.4 var(--font-mono); letter-spacing: .05em; color: var(--color-ink-meta); }
+  .cs-siblings a { color: var(--color-accent); border-bottom: 1px solid var(--color-accent); }
+  .cs-next-actions { display: flex; flex-direction: column; gap: 10px; flex: none; }
+  .cs-btn-primary, .cs-btn-outline { min-height: 46px; padding: 0 22px; display: inline-flex; align-items: center; justify-content: center; font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+  .cs-btn-primary { background: var(--color-ink); border: 1px solid var(--color-ink); color: var(--color-dark-ink); }
+  .cs-btn-primary:hover { background: var(--color-accent); border-color: var(--color-accent); }
+  .cs-btn-outline { background: transparent; border: 1px solid var(--color-hairline-strong); color: var(--color-ink); }
+  .cs-btn-outline:hover { border-color: var(--color-ink); background: var(--color-band); }
+
+  @media (max-width: 980px) {
+    .cs-hero-grid, .cs-split, .cs-faces { grid-template-columns: 1fr; }
+    .cs-cards-3 { grid-template-columns: 1fr; }
+    .cs-head, .cs-next-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .cs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-spec-row { grid-template-columns: 1fr; }
+    .cs-next-actions { width: 100%; }
+  }
+</style>

@@ -1,0 +1,321 @@
+---
+/*
+  PAGE: /products/cufflinks/
+  FILE: src/pages/products/cufflinks.astro
+  ROLE: 袖扣与领带夹详情页 — 袖扣 vs 领带夹双工程对比、4 种套装组合、4 种闭合机构 + 第 3-4 扣法则、16mm 冲压与硬珐琅、礼盒与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { standardProductionSixSteps } from '../../data/manufacturing-process';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'two-objects', label: 'Cufflinks & Tie Clips' },
+  { id: 'closing-fit', label: 'Closing & Fit' },
+  { id: 'craft-16mm', label: 'Craft at 16 mm' },
+  { id: 'presentation', label: 'Presentation' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'production', label: 'Production & QC' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['MOQ', 'No MOQ — mixed executive designs accepted'],
+  ['Cufflink Face', '14–18 mm (16 mm standard); round, oval, square or custom crest'],
+  ['Tie Clip Dimensions', '45–55 mm length · 6–8 mm bar width (emblem face up to 25–30 mm)'],
+  ['Base Material', 'Solid brass, stainless steel, zinc alloy'],
+  ['Craft', 'High-pressure die-struck micro-relief, flush hard enamel, laser engraving'],
+  ['Plating', '18K/24K gold, rhodium, rose gold, brushed silver, mirror black nickel'],
+  ['Cufflink Closing', '90° swivel whale-tail post, torpedo bullet back, fixed T-bar, formal chain'],
+  ['Tie Clip Spring', '2–3 mm travel silk-tuned spring bar — zero snag on twill or knitted silk'],
+  ['Quality Control', '100% left/right pair mirroring, pivot snap tension & plating adhesion check'],
+];
+
+const setCombos = [
+  ['Cufflinks Only (1 Pair)', 'One decision, zero shirt-fit risk — the safest executive corporate keepsake.', 'CLIENT GIFTING · 2 PCS'],
+  ['Cufflinks + Tie Clip (3 Pcs)', 'Plated in the exact same bath so wrist and sternum read as one matched set.', 'BOARD & WEDDING · 3 PCS'],
+  ['Formal Set + Lapel Pin (4 Pcs)', 'Adds a discrete 14–18 mm jacket lapel crest in a single die-cut foam tray.', 'HERITAGE & AWARDS · 4 PCS'],
+  ['Black-Tie Set + Shirt Studs (9 Pcs)', 'Complete tuxedo dress-shirt pairing for centennials and gala milestones.', 'MILESTONE GALA · 9 PCS'],
+];
+
+const closings = [
+  ['Swivel Post (Standard)', '90° locking T-post · 10–11 mm shaft', '2 sec per cuff', 'Almost every French-cuff dress shirt; reliable flat presentation.'],
+  ['Bullet Back (Torpedo)', 'In-line cylindrical toggle in twin struts', '3 sec per cuff', 'Heavier 3D crests and daily wearers wanting the firmest snap.'],
+  ['Fixed Toggle (Solid One-Piece)', 'Angled rigid T-bar with zero moving hinge', 'Fastest · zero parts to wear', 'Lifetime durability where French-cuff buttonholes have standard clearance.'],
+  ['Chain Link (Heritage Formal)', 'Twin faces or oval bar joined by fine chain', 'Traditional dress fit', 'Black-tie evening wear and vintage cuffs requiring flexible clearance.'],
+];
+
+const tiePlacement = [
+  ['Between 3rd & 4th Shirt Buttons', 'Correct', 'Level with the sternum, anchoring both tie blades to the shirt placket while staying discreetly framed inside a buttoned jacket.'],
+  ['Above the 3rd Button', 'Too High', 'Clamps the narrow neck of the tie where fabric springs forward — the wide lower blade still swings freely.'],
+  ['Below the 4th Button', 'Too Low', 'Pinches the widest, heaviest silk section across the waist, pulling a permanent horizontal crease when seated.'],
+];
+
+const boxes = [
+  ['Rigid Box + Die-Cut Foam Tray', 'STANDARD', 'Foam slots cut to exact shaft length hold both cufflink faces flat and upright the instant the lid lifts.'],
+  ['Lacquered Wooden Keepsake Box', 'EXECUTIVE', 'Built for 10-year service, retirement and board appointments where the case outlives the ceremony.'],
+  ['Velvet Drawstring Pouch', 'VOLUME', 'Compact transit protection for large conference or airline crew distributions.'],
+  ['Numbered Edition Certificate Card', 'ADD-ON', 'Foil-stamped or serialized lid insert converting a corporate set into a numbered edition.'],
+];
+
+const applications = [
+  ['Executive & Board Gifts', 'Keepsake sets where promotional swag would feel out of place.', 'BOARDROOM'],
+  ['Weddings & Groomsmen', 'Matched sets with individual reverse-face laser initials per recipient.', 'CEREMONY'],
+  ['Long-Service & Retirement', '10-, 20- and 30-year service crests engraved discreetly on the underside.', 'MILESTONE'],
+  ['Aviation & Regimental', 'Squadron, maritime and airline uniform hardware plated to dress regulations.', 'UNIFORM'],
+  ['Luxury & Heritage Retail', 'Serialized boxed drops for menswear, club shops and museum collections.', 'RETAIL'],
+  ['Summit & Speaker Gifts', 'Photogenic boxed sets sized effortlessly for international carry-on luggage.', 'STAGE'],
+];
+
+const faqs = [
+  {
+    q: 'Are cufflinks inspected and packed as matched pairs?',
+    a: 'Always. Left and right pieces are plated in the same rack, inspected side by side for tone and mirrored relief orientation, and seated together into their foam tray before leaving QC.',
+  },
+  {
+    q: 'How fine can our logo detail go on a 16 mm cufflink face?',
+    a: 'Die-struck brass holds crisp crests down to roughly 0.15 mm metal stroke width. Hairlines or tiny serifs finer than 0.15 mm are flagged on your free 1:1 proof before any die is cut.',
+  },
+  {
+    q: 'Why do you recommend hard enamel over soft enamel on cufflinks?',
+    a: 'At 16 mm, stone-polished hard enamel sits flush with the gold or rhodium borders like fine men’s jewelry. Recessed soft enamel reads more like a casual lapel pin at handshake distance.',
+  },
+  {
+    q: 'Will the tie clip crease or snag silk ties?',
+    a: 'No. We deburr and polish the inner teeth and tune spring travel to 2–3 mm so it grips fine silk, twill and wool firmly without biting into the weave.',
+  },
+  {
+    q: 'Can each pair be engraved with a different recipient’s initials?',
+    a: 'Yes. Individual initials, dates or roster numbers can be laser-engraved on the reverse of the cufflink toggle, the back of the tie bar, or a metal box plate.',
+  },
+  {
+    q: 'Is presentation packaging included in the quotation?',
+    a: 'We quote rigid foam-insert presentation boxes alongside individual unit pricing transparently so your pairs arrive ready to hand over.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Cufflinks & Tie Clips — 16 mm Die-Struck Sets | SIARETE"
+  description="Custom cufflinks and silk-tuned tie clips for executive gifting, formalwear and long-service awards — 16 mm die-struck brass, flush hard enamel and rigid presentation boxes. No MOQ."
+  productName="Cufflinks & Tie Clips"
+  kicker="CUSTOM CUFFLINKS & TIE CLIPS"
+  headline="The third button rule."
+  intro="A tie clip belongs between the third and fourth shirt buttons. Both cufflinks and tie bars live inside quiet formal rules like that — small enough that only precision shows, formal enough that precision is the whole point."
+  subIntro="16 mm of visible metal on the wrist; everything behind it — shaft clearance, pivot snap, silk-safe spring tension — is engineering the wearer feels twice every day."
+  quickFacts={['No MOQ · pair matched', '16 mm die-struck precision', 'Silk-tuned springs & rigid boxes']}
+  heroImages={[
+    { src: MEDIA.products.cufflinks, alt: 'Custom plated cufflinks and tie clip set', caption: '16 mm die-struck face & matched tie bar' },
+    { src: MEDIA.products.cufflinksBox, alt: 'Rigid presentation gift box for cufflinks', caption: 'Shaft-calibrated presentation box' },
+    { src: MEDIA.crafts.hardEnamel, alt: 'Stone-polished hard enamel detail', caption: 'Jewelry-flat stone-polished hard enamel' },
+  ]}
+  sections={sections}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Measured in single millimeters.</h2>
+    <p class="pdl-lead">
+      At wrist scale there is zero margin for soft cast edges or a loose toggle. These tolerances separate formal jewelry from promotional hardware.
+    </p>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>16 mm</strong>
+        <span>STANDARD WORKING FACE · 100% PAIR MATCHED</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · CUFFLINKS & TIE CLIPS -->
+  <section class="pdl-sec" id="two-objects">
+    <p class="pdl-kicker">II · CUFFLINKS &amp; TIE CLIPS</p>
+    <h2 class="pdl-h2">Two objects, two engineering problems.</h2>
+    <p class="pdl-lead">
+      They are boxed together because they are worn together — yet one is judged by the eye at handshake distance and the other by spring tension on silk.
+    </p>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Piece</th>
+            <th>Primary Job</th>
+            <th>Critical Tolerance</th>
+            <th>Failure Mode We Prevent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A · Cufflink (14–18 mm)</strong></td>
+            <td>Closes a folded French cuff cleanly</td>
+            <td>8–11 mm shaft clearance + crisp 90° spring detent</td>
+            <td>Weak pivot hinge letting the face tilt or slip through the buttonhole</td>
+          </tr>
+          <tr>
+            <td><strong>B · Tie Clip (45–55 mm)</strong></td>
+            <td>Anchors silk tie to placket all day</td>
+            <td>2–3 mm smooth spring travel with polished inner jaws</td>
+            <td>Over-tensioned jaws leaving a permanent crease across woven silk</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pdl-grid-2">
+      {setCombos.map(([title, desc, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span class="pdl-card-meta">{meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- III · CLOSING & FIT -->
+  <section class="pdl-sec" id="closing-fit">
+    <p class="pdl-kicker">III · CLOSING &amp; FIT</p>
+    <h2 class="pdl-h2">What the wearer feels every morning.</h2>
+    <p class="pdl-lead">
+      Returns in formal hardware almost always come from the mechanism, never the emblem. Compare the four rear fittings and tie-bar placement rules.
+    </p>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Closing Mechanism</th>
+            <th>Architecture</th>
+            <th>Fastening Speed</th>
+            <th>Recommended Fit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {closings.map(([name, arch, spd, fit]) => (
+            <tr>
+              <td><strong>{name}</strong></td>
+              <td>{arch}</td>
+              <td>{spd}</td>
+              <td>{fit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pdl-grid-3">
+      {tiePlacement.map(([pos, tag, note]) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{tag}</span>
+          <h3>{pos}</h3>
+          <p>{note}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · CRAFT AT 16 MM -->
+  <section class="pdl-sec" id="craft-16mm">
+    <p class="pdl-kicker">IV · CRAFT AT 16 MM</p>
+    <h2 class="pdl-h2">Die-struck micro-relief &amp; flush hard enamel.</h2>
+    <p class="pdl-lead">
+      High-tonnage die-striking keeps 0.15 mm walls vertical rather than sloped, while stone-polished hard enamel + rhodium or 18K gold resists jacket-cuff rubbing.
+    </p>
+
+    <div class="pdl-grid-2">
+      <article class="pdl-card">
+        <span class="pdl-card-tag">JEWELRY STANDARD · RECOMMENDED</span>
+        <h3>Hard Enamel (Flush &amp; Polished)</h3>
+        <p>
+          Ground flat and polished level with the precious-metal lines so light reflects across one continuous plane. Worth every extra polishing pass on a 16 mm face.
+        </p>
+      </article>
+      <article class="pdl-card">
+        <span class="pdl-card-tag">PURE METALLURGY</span>
+        <h3>Die-Struck Dual-Finish Metal</h3>
+        <p>
+          Sandblasted matte recesses beneath mirror-polished raised crests in rhodium, 18K gold or antique silver — zero pigment, timeless executive restraint.
+        </p>
+      </article>
+    </div>
+
+    <div class="pdl-callout">
+      <div>
+        <h4>Want to review plating thickness and wear behavior?</h4>
+        <p>Deep Dive 04 explains micron-level nickel barriers, gold/rhodium wear resistance and routine care for formal metalwork.</p>
+      </div>
+      <a href={withBase('/resources/metal-craft-guide/plating-durability/')}>Plating &amp; Durability Guide →</a>
+    </div>
+  </section>
+
+  <!-- V · PRESENTATION -->
+  <section class="pdl-sec" id="presentation">
+    <p class="pdl-kicker">V · PRESENTATION</p>
+    <h2 class="pdl-h2">The pair has to arrive as a pair.</h2>
+    <div class="pdl-grid-2">
+      {boxes.map(([title, tag, desc]) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{tag}</span>
+          <h3>{title}</h3>
+          <p>{desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VI · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">VI · APPLICATIONS</p>
+    <h2 class="pdl-h2">Quiet rooms only.</h2>
+    <div class="pdl-grid-3">
+      {applications.map(([title, desc, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span class="pdl-card-meta">{meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VII · PRODUCTION & QC -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">VII · PRODUCTION &amp; QC</p>
+    <h2 class="pdl-h2">From 1:1 artwork check to boxed pair.</h2>
+    <div class="pdl-steps">
+      {standardProductionSixSteps.map((st) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{st.no}</span>
+          <h3>{st.title}</h3>
+          <p>{st.summary}</p>
+          <span class="pdl-step-gate">{st.checkpoint}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- VIII · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">VIII · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>

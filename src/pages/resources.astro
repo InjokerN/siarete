@@ -1,866 +1,975 @@
 ---
+/*
+  PAGE: /resources/
+  FILE: src/pages/resources.astro
+  ROLE: 资源中心 — 原版 6 卡可筛选 PDF 下载中心在前 + 单列细线式制造工艺指南（总览 + 01–06 深度专题）在后
+*/
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
+import { craftGuides, guideOverviewMeta } from '../data/resources';
+import { siteMeta, withBase } from '../data/site';
+import { MEDIA } from '../data/media';
+
+const pdfDocuments = [
+  {
+    code: 'DOC. 001',
+    typeLabel: 'PDF / CATALOG',
+    category: 'catalog',
+    title: 'Full Product Collection Catalog',
+    desc: 'Complete overview of all eight custom metal craft categories — medals, challenge coins, enamel pins, keychains, magnets, bottle openers, badges and cufflinks.',
+    meta: ['FULL RANGE', 'ENGLISH', 'PDF'],
+    href: withBase('/pdfs/siarete-product-catalog.pdf'),
+  },
+  {
+    code: 'DOC. 002',
+    typeLabel: 'PDF / TECHNICAL',
+    category: 'technical',
+    title: 'Finishes & Electroplating Guide',
+    desc: 'Visual and technical reference covering bright, satin, antique and dual-tone plating stacks, wear behavior and routine care.',
+    meta: ['SURFACE FINISH', 'ENGLISH', 'PDF'],
+    href: withBase('/pdfs/finishes-and-plating-guide.pdf'),
+  },
+  {
+    code: 'DOC. 003',
+    typeLabel: 'PDF / TECHNICAL',
+    category: 'technical',
+    title: 'Artwork & File Preparation Guide',
+    desc: '1:1 vector file rules, minimum metal line widths, 3 mm bleed margins, outlined type and Pantone Solid Coated callout standards.',
+    meta: ['DESIGN FILES', 'ENGLISH', 'PDF'],
+    href: withBase('/pdfs/artwork-preparation-guide.pdf'),
+  },
+  {
+    code: 'DOC. 004',
+    typeLabel: 'PDF / PRODUCT GUIDE',
+    category: 'catalog',
+    title: 'Medals & Challenge Coins Brochure',
+    desc: 'Focused specification sheet for diameters, gauge thicknesses, diamond-cut edges, 3D relief levels and sublimated ribbons.',
+    meta: ['COINS & MEDALS', 'ENGLISH', 'PDF'],
+    href: withBase('/pdfs/medals-and-coins-brochure.pdf'),
+  },
+  {
+    code: 'DOC. 005',
+    typeLabel: 'PDF / COMPANY',
+    category: 'company',
+    title: 'CM Crafts & Gifts Factory Profile',
+    desc: 'Introduction to our 2,000+ m² Zhongshan workshop since 2015 — in-house CNC die making, ISO 9001:2015 & BSCI compliance.',
+    meta: ['FACTORY PROFILE', 'ENGLISH', 'PDF'],
+    href: withBase('/pdfs/cm-crafts-company-profile.pdf'),
+  },
+  {
+    code: 'DOC. 006',
+    typeLabel: 'PDF / TECHNICAL',
+    category: 'technical',
+    title: 'Production & AQL Quality Overview',
+    desc: 'Practical walkthrough of first-article T1 golden samples, 4 in-line inspection gates and Critical/Major/Minor AQL criteria.',
+    meta: ['QUALITY CONTROL', 'ENGLISH', 'PDF'],
+    href: withBase('/pdfs/production-and-quality-overview.pdf'),
+  },
+];
 ---
 
-<BaseLayout surface="pewter" title="Resources | SIARETE" description="AUREL Metal Works Resource Center — product catalogs, technical guides, material references and production resources.">
+<BaseLayout
+  surface="pewter"
+  title="Resources & Downloads — SIARETE | CM Crafts & Gifts"
+  description="Download product catalogs, plating references and artwork guides, or read our technical manufacturing guides from CM Crafts & Gifts."
+>
   <SiteChrome>
     <main class="resources-page">
-<section class="hero">
-      <div class="hero-bg" role="img" aria-label="Technical documents and reference materials arranged on a work surface"></div>
-      <div class="hero-content">
-        <div class="hero-kicker">AUREL METAL WORKS &nbsp; / &nbsp; KNOWLEDGE &amp; DOCUMENTATION</div>
-        <h1>Resource<br><span>library.</span></h1>
-        <div class="hero-bottom">
-          <p>Product information, technical references and practical guides — gathered in one place to help move your project forward with clarity.</p>
-          <span class="hero-code">REFERENCE CENTER / 01</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="intro">
-      <div class="shell intro-grid">
-        <div class="eyebrow reveal">A working reference</div>
-        <div class="intro-copy reveal">
-          <h2>Everything you need to move from <em>idea to specification.</em></h2>
-          <p>Explore our downloadable product materials or go deeper into the technical side of custom metalwork. This library is designed for buyers, designers and project teams who need clear information at each stage.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="quick-nav">
-      <div class="shell quick-grid">
-        <a class="quick-card reveal" href="#downloads"><div><span>01 / DOCUMENTS</span><strong>PDF Library</strong><small>Catalogs, capability sheets and product references</small></div><b class="quick-arrow">↘</b></a>
-        <a class="quick-card reveal" href="#technical"><div><span>02 / KNOW-HOW</span><strong>Technical Guides</strong><small>Materials, finishes, construction and artwork</small></div><b class="quick-arrow">↘</b></a>
-        <a class="quick-card reveal" href={import.meta.env.BASE_URL + '/contact/'}><div><span>03 / SUPPORT</span><strong>Ask a Specialist</strong><small>Need a detail that is not covered here?</small></div><b class="quick-arrow">↗</b></a>
-      </div>
-    </section>
-
-    <section class="library" id="downloads">
-      <div class="shell">
-        <div class="section-head reveal">
-          <div><div class="eyebrow">Download center / PDF archive</div><h2>Documents.</h2></div>
-          <p>Keep essential product and production information close at hand. Select a category to narrow the library.</p>
-        </div>
-        <div class="library-tools reveal">
-          <div class="filters" role="group" aria-label="Filter PDF resources">
-            <button class="filter active" data-filter="all">All files</button>
-            <button class="filter" data-filter="catalog">Catalogs</button>
-            <button class="filter" data-filter="technical">Technical</button>
-            <button class="filter" data-filter="company">Company</button>
+      <!-- 100dvh Full-Screen Hero with Atmospheric Mist Dissolve (Zero Hard Seam) -->
+      <section class="hero hero-dissolve rs-hero" style={`--rs-hero-bg:url('${MEDIA.heroes.resources}')`}>
+        <div class="rs-hero-bg" role="img" aria-label="Technical documents and reference materials arranged on a work surface"></div>
+        <div class="wrap rs-hero-inner">
+          <p class="rs-kicker">CM CRAFTS &amp; GIFTS &nbsp; / &nbsp; KNOWLEDGE &amp; DOCUMENTATION</p>
+          <h1>Know the product.<br/><span class="rs-stroke">Make the right choice.</span></h1>
+          <div class="rs-hero-foot">
+            <p>
+              Downloadable product catalogs, specification sheets and practical manufacturing guides — gathered in one place to move your project from idea to production.
+            </p>
+            <span class="rs-code">REFERENCE LIBRARY / 06 PDFS · 07 GUIDES</span>
           </div>
-          <span class="result-count" id="result-count">06 DOCUMENTS LISTED</span>
         </div>
+      </section>
 
-        <!-- Replace each href with the real PDF path. Example: assets/pdfs/aurel-product-catalog.pdf -->
-        <div class="resource-grid" id="resource-grid">
-          <a class="resource-card reveal" data-category="catalog" href="assets/pdfs/aurel-product-catalog.pdf" download>
-            <div class="resource-top"><span class="file-type">PDF / CATALOG</span><span class="file-index">DOC. 001</span></div>
-            <div class="pdf-art"><div class="pdf-symbol"><b>↓</b>PDF</div></div>
-            <h3>Product Collection Catalog</h3>
-            <p>An overview of custom challenge coins, medals, badges, enamel pins and metal accessories.</p>
-            <div class="resource-meta"><span>PRODUCT RANGE</span><span>ENGLISH</span><span>PDF</span></div>
-            <div class="resource-action"><span>Download document</span><b>↗</b></div>
+      <!-- Cross-Boundary Floating Specimen Bridge -->
+      <section class="quick-nav" aria-label="Resource sections">
+        <div class="wrap quick-grid">
+          <a class="quick-card" href="#downloads">
+            <div>
+              <span>01 / DOCUMENTS</span>
+              <strong>PDF Library</strong>
+              <small>Catalogs, capability sheets and artwork references</small>
+            </div>
+            <b class="quick-arrow" aria-hidden="true">↘</b>
           </a>
-          <a class="resource-card reveal" data-category="technical" href="assets/pdfs/finishes-and-plating-guide.pdf" download>
-            <div class="resource-top"><span class="file-type">PDF / TECHNICAL</span><span class="file-index">DOC. 002</span></div>
-            <div class="pdf-art"><div class="pdf-symbol"><b>↓</b>PDF</div></div>
-            <h3>Finishes &amp; Plating Guide</h3>
-            <p>A visual reference to common metal finishes, plating tones and surface effects.</p>
-            <div class="resource-meta"><span>SURFACE FINISH</span><span>ENGLISH</span><span>PDF</span></div>
-            <div class="resource-action"><span>Download document</span><b>↗</b></div>
+          <a class="quick-card" href="#technical">
+            <div>
+              <span>02 / KNOW-HOW</span>
+              <strong>Craft Guides</strong>
+              <small>Enamel, mold fees, color, plating, hardware and QC</small>
+            </div>
+            <b class="quick-arrow" aria-hidden="true">↘</b>
           </a>
-          <a class="resource-card reveal" data-category="technical" href="assets/pdfs/artwork-preparation-guide.pdf" download>
-            <div class="resource-top"><span class="file-type">PDF / TECHNICAL</span><span class="file-index">DOC. 003</span></div>
-            <div class="pdf-art"><div class="pdf-symbol"><b>↓</b>PDF</div></div>
-            <h3>Artwork Preparation Guide</h3>
-            <p>Practical artwork and file-preparation considerations for custom metal products.</p>
-            <div class="resource-meta"><span>DESIGN FILES</span><span>ENGLISH</span><span>PDF</span></div>
-            <div class="resource-action"><span>Download document</span><b>↗</b></div>
-          </a>
-          <a class="resource-card reveal" data-category="catalog" href="assets/pdfs/custom-coins-and-medals.pdf" download>
-            <div class="resource-top"><span class="file-type">PDF / PRODUCT GUIDE</span><span class="file-index">DOC. 004</span></div>
-            <div class="pdf-art"><div class="pdf-symbol"><b>↓</b>PDF</div></div>
-            <h3>Coins &amp; Medals Guide</h3>
-            <p>A focused reference for formats, dimensions, edge options and custom details.</p>
-            <div class="resource-meta"><span>COINS &amp; MEDALS</span><span>ENGLISH</span><span>PDF</span></div>
-            <div class="resource-action"><span>Download document</span><b>↗</b></div>
-          </a>
-          <a class="resource-card reveal" data-category="company" href="assets/pdfs/aurel-company-profile.pdf" download>
-            <div class="resource-top"><span class="file-type">PDF / COMPANY</span><span class="file-index">DOC. 005</span></div>
-            <div class="pdf-art"><div class="pdf-symbol"><b>↓</b>PDF</div></div>
-            <h3>Company Profile</h3>
-            <p>An introduction to AUREL, our manufacturing approach and custom project support.</p>
-            <div class="resource-meta"><span>ABOUT AUREL</span><span>ENGLISH</span><span>PDF</span></div>
-            <div class="resource-action"><span>Download document</span><b>↗</b></div>
-          </a>
-          <a class="resource-card reveal" data-category="technical" href="assets/pdfs/production-and-quality-overview.pdf" download>
-            <div class="resource-top"><span class="file-type">PDF / TECHNICAL</span><span class="file-index">DOC. 006</span></div>
-            <div class="pdf-art"><div class="pdf-symbol"><b>↓</b>PDF</div></div>
-            <h3>Production &amp; Quality Overview</h3>
-            <p>A high-level guide to project review, sample approval and production quality checkpoints.</p>
-            <div class="resource-meta"><span>PRODUCTION</span><span>ENGLISH</span><span>PDF</span></div>
-            <div class="resource-action"><span>Download document</span><b>↗</b></div>
+          <a class="quick-card" href={withBase('/contact/')}>
+            <div>
+              <span>03 / SUPPORT</span>
+              <strong>Ask an Engineer</strong>
+              <small>Need a specification not covered in the library?</small>
+            </div>
+            <b class="quick-arrow" aria-hidden="true">↗</b>
           </a>
         </div>
-        <div class="empty" id="empty">No documents in this category yet.</div>
-      </div>
-    </section>
+      </section>
 
-    <section class="technical" id="technical">
-      <div class="shell">
-        <div class="technical-head reveal">
-          <div><div class="eyebrow">Technical knowledge base</div><h2>Understand<br>the details.</h2></div>
-          <p>Explore the decisions behind a custom metal piece — from the first artwork file to the finish on the final product.</p>
-        </div>
-        <div class="tech-list">
-          <a class="tech-item reveal" href="technical/materials.html">
-            <span class="tech-no">T / 01</span><h3>Materials &amp; Metal Options</h3><p>Understand common base metals, material characteristics and how to consider them for your project.</p><span class="tech-arrow">↗</span>
-          </a>
-          <a class="tech-item reveal" href="technical/plating-finishes.html">
-            <span class="tech-no">T / 02</span><h3>Plating &amp; Surface Finishes</h3><p>Explore antique, polished, satin and dark finishes, and the visual character each can bring.</p><span class="tech-arrow">↗</span>
-          </a>
-          <a class="tech-item reveal" href="technical/enamel-types.html">
-            <span class="tech-no">T / 03</span><h3>Enamel &amp; Colour Options</h3><p>A practical introduction to enamel styles, colour application and design considerations.</p><span class="tech-arrow">↗</span>
-          </a>
-          <a class="tech-item reveal" href="technical/relief-and-edges.html">
-            <span class="tech-no">T / 04</span><h3>Relief, Texture &amp; Edge Details</h3><p>Learn how raised and recessed areas, textures and edge treatments influence the final piece.</p><span class="tech-arrow">↗</span>
-          </a>
-          <a class="tech-item reveal" href="technical/artwork-specifications.html">
-            <span class="tech-no">T / 05</span><h3>Artwork &amp; File Specifications</h3><p>Prepare artwork and reference files for a smoother review and production handover.</p><span class="tech-arrow">↗</span>
-          </a>
-          <a class="tech-item reveal" href="technical/packaging-options.html">
-            <span class="tech-no">T / 06</span><h3>Packaging &amp; Presentation</h3><p>Consider presentation options that complement the product and the experience around it.</p><span class="tech-arrow">↗</span>
-          </a>
-        </div>
-      </div>
-    </section>
+      <!-- 01 · PDF DOWNLOAD CENTER (Placed First, Preserving Original Card & PDF Symbol Design) -->
+      <section class="library" id="downloads">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">DOWNLOAD CENTER / PDF ARCHIVE</p>
+              <h2>Documents.</h2>
+            </div>
+            <p class="head-note">
+              Keep essential product and production information close at hand. Select a category below to narrow the library.
+            </p>
+          </div>
 
-    <section class="help">
-      <div class="shell help-grid">
-        <div class="reveal"><div class="eyebrow">Need a specific answer?</div><h2>Not every detail<br>fits in a PDF.</h2></div>
-        <div class="help-copy reveal">
-          <p>Every custom project has its own requirements. If you need a specification, material recommendation or clarification that is not covered in the library, send us your question and a few details about the project.</p>
-          <a class="help-link" href={import.meta.env.BASE_URL + '/contact/'}>Talk to our team <b>↗</b></a>
-        </div>
-      </div>
-    </section>
+          <div class="library-tools">
+            <div class="filters" role="group" aria-label="Filter PDF resources">
+              <button type="button" class="filter active" data-pdf-filter="all">All files</button>
+              <button type="button" class="filter" data-pdf-filter="catalog">Catalogs</button>
+              <button type="button" class="filter" data-pdf-filter="technical">Technical</button>
+              <button type="button" class="filter" data-pdf-filter="company">Company</button>
+            </div>
+            <span class="result-count" id="result-count">06 DOCUMENTS LISTED</span>
+          </div>
 
-    <section class="cta">
-      <div class="shell cta-inner reveal">
-        <div><div class="eyebrow">Ready to put the details together?</div><h2>Start with<br>a conversation.</h2></div>
-        <a href={import.meta.env.BASE_URL + '/contact/'}>Send a project enquiry <b>↗</b></a>
-      </div>
-    </section>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+          <!-- 将真实 PDF 放入 public/pdfs/ 后移除 data-pdf-pending 即可直接触发浏览器下载 -->
+          <div class="resource-grid" id="resource-grid">
+            {pdfDocuments.map((doc) => (
+              <a
+                class="resource-card"
+                data-category={doc.category}
+                data-doc-title={doc.title}
+                data-pdf-pending="true"
+                href={doc.href}
+                download
+              >
+                <div class="resource-top">
+                  <span class="file-type">{doc.typeLabel}</span>
+                  <span class="file-index">{doc.code}</span>
+                </div>
+                <div class="pdf-art" aria-hidden="true">
+                  <div class="pdf-symbol"><b>↓</b>PDF</div>
+                </div>
+                <h3>{doc.title}</h3>
+                <p>{doc.desc}</p>
+                <div class="resource-meta">
+                  {doc.meta.map((m) => (
+                    <span>{m}</span>
+                  ))}
+                </div>
+                <div class="resource-action">
+                  <span>Download document</span>
+                  <b aria-hidden="true">↗</b>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div class="empty" id="empty-state">No documents in this category yet.</div>
+        </div>
+      </section>
+
+      <!-- 02 · CRAFT GUIDES (Placed Second, Clean Single-Column Hairline List — No Cards) -->
+      <section class="technical" id="technical">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">CRAFT GUIDES</p>
+              <h2>Deep dives into what<br/>actually matters.</h2>
+            </div>
+            <p class="head-note">
+              A structured path through the decisions that shape a batch — from choosing an enamel surface, to verifying mold fees and color, to checking plating wear and AQL quality.
+            </p>
+          </div>
+
+          <!-- START HERE: Manufacturing Guide Overview (Distinct Full-Width Horizontal Rectangle) -->
+          <a class="rs-overview-card" href={withBase(guideOverviewMeta.href)}>
+            <div class="rs-ov-left">
+              <span class="rs-ov-badge">{guideOverviewMeta.kicker}</span>
+              <h3>{guideOverviewMeta.title}</h3>
+              <p class="rs-ov-sub">{guideOverviewMeta.subtitle}</p>
+              <p class="desc-desktop">{guideOverviewMeta.desc}</p>
+              <p class="desc-mobile">{guideOverviewMeta.mobileDesc}</p>
+            </div>
+            <div class="rs-ov-right">
+              <span class="rs-ov-meta">08 PRODUCTION STEPS · 06 DEEP DIVES</span>
+              <span class="rs-ov-cta">Read the full guide →</span>
+            </div>
+          </a>
+
+          <div class="tech-list">
+            <!-- 01–06 Deep Dives in One Vertical Column -->
+            {craftGuides.map((g) => (
+              <a class="tech-item" href={withBase(g.href)}>
+                <span class="tech-no">G / {g.no}</span>
+                <div class="tech-title-col">
+                  <span class="tech-cat">{g.filterLabel} · {g.stepTag}</span>
+                  <h3>{g.title}</h3>
+                </div>
+                <p class="tech-desc desc-desktop">{g.desc}</p>
+                <p class="tech-desc desc-mobile">{g.mobileDesc}</p>
+                <span class="tech-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing Specialist Support & CTA -->
+      <section class="rs-cta">
+        <div class="wrap rs-cta-inner">
+          <div>
+            <p class="eyebrow">FOUND WHAT YOU NEED?</p>
+            <h2>Not every detail fits in a PDF.<br/>Let’s talk about your project.</h2>
+            <p>
+              Send us your specific artwork, target quantity or deadline — we will reply within 1 business hour with options, timing and itemized factory pricing.
+            </p>
+          </div>
+          <a class="rs-primary-btn" href={withBase('/contact/')}>Ask About Your Project →</a>
+        </div>
+      </section>
+
+      <div class="toast" id="pdf-toast" role="status" aria-live="polite" data-email={siteMeta.email}></div>
     </main>
   </SiteChrome>
 </BaseLayout>
 
 <style>
-  .resources-page {
-    background: var(--color-bg-warm);
-    color: var(--color-text-warm);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
+  .rs-hero.hero {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 660px;
     position: relative;
-  }
-  .resources-page:after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 50;
-    opacity: .045;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-  }
-  .shell {
-    width: min(100%,var(--layout-max));
-    margin: auto;
-  }
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .18em;
-    text-transform: uppercase;
-  }
-  .eyebrow:before {
-    content: "";
-    width: 27px;
-    height: 1px;
-    background: var(--color-gold-warm);
-  }
-  .hero {
-    position: relative;
-    min-height: 610px;
     display: flex;
     align-items: flex-end;
+    padding: 152px 0 clamp(178px, 24vh, 236px);
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
     overflow: hidden;
-    background: var(--palette-17191c);
   }
-  .hero-bg {
+
+  .rs-hero-bg {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg,var(--palette-a-0a0b0c-92),var(--palette-a-0a0b0c-68) 55%,var(--palette-a-0a0b0c-28)),linear-gradient(0deg,var(--palette-a-0a0b0c-88),transparent 70%),url("https://images.unsplash.com/photo-1456324504439-367cee3b3c32?auto=format&fit=crop&w=2200&q=85") center 52%/cover;
-    filter: grayscale(.55);
+    background:
+      linear-gradient(90deg, var(--palette-a-0a0b0c-92) 0%, var(--palette-a-0a0b0c-68) 54%, var(--palette-a-0a0b0c-22) 100%),
+      linear-gradient(180deg, var(--palette-a-0a0b0c-62) 0%, transparent 38%),
+      var(--rs-hero-bg) center 48% / cover;
+    filter: grayscale(.32) contrast(1.04);
     transform: scale(1.03);
-    animation: heroIn 1.5s ease both;
+    animation: rsHeroIn 1.5s cubic-bezier(.22, 1, .36, 1) both;
   }
-  @keyframes heroIn {
+
+  @keyframes rsHeroIn {
     from {
-      transform: scale(1.1);
-      opacity: .4;
+      transform: scale(1.09);
+      opacity: .45;
     }
     to {
       transform: scale(1.03);
       opacity: 1;
     }
   }
-  .hero-content {
+
+  @media (prefers-reduced-motion: reduce) {
+    .rs-hero-bg {
+      animation: none;
+      transform: none;
+    }
+  }
+
+  .rs-hero-inner {
     position: relative;
-    z-index: 1;
-    width: min(100%,var(--layout-max));
-    margin: auto;
-    padding: 170px var(--layout-gutter) 70px;
+    z-index: 4;
   }
-  .hero-kicker {
-    color: var(--color-gold-warm-light);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .2em;
-    margin-bottom: 27px;
+
+  .rs-kicker {
+    margin: 0 0 22px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .16em;
+    color: var(--color-accent-light);
   }
-  h1 {
+
+  .rs-hero h1 {
     margin: 0;
-    font: 600 var(--type-display)/.88 var(--font-display);
-    letter-spacing: -.085em;
-    text-transform: uppercase;
+    max-width: 1060px;
+    font: 700 var(--type-display)/.92 var(--font-display);
+    letter-spacing: -.038em;
+    color: var(--color-dark-ink);
   }
-  h1 span {
+
+  .rs-stroke {
     display: block;
+    margin-top: .05em;
     color: transparent;
-    -webkit-text-stroke: 1px var(--palette-a-eeeae2-72);
+    -webkit-text-stroke: 1.25px var(--color-accent-light);
   }
-  .hero-bottom {
+
+  .rs-hero-foot {
+    margin-top: 36px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 30px;
-    margin-top: 40px;
+    gap: 28px;
   }
-  .hero-bottom p {
-    max-width: 445px;
+
+  .rs-hero-foot p {
     margin: 0;
-    color: var(--palette-c3c0b9);
-    font-size: var(--type-lead);
-    line-height: 1.85;
+    max-width: 54ch;
+    font: 400 var(--type-lead)/1.68 var(--font-body);
+    color: var(--color-dark-muted);
   }
-  .hero-code {
-    color: var(--palette-aaa69e);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .15em;
+
+  .rs-code {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-accent-light);
     white-space: nowrap;
   }
-  .intro {
-    padding: 75px var(--layout-gutter) 85px;
-    background: var(--color-bg-warm);
-  }
-  .intro-grid {
-    display: grid;
-    grid-template-columns: .7fr 1.3fr;
-    gap: 8vw;
-  }
-  .intro-copy h2 {
-    max-width: 850px;
-    margin: 0;
-    font: 500 var(--type-section-title)/1.1 var(--font-display);
-    letter-spacing: -.06em;
-  }
-  .intro-copy h2 em {
-    font-style: normal;
-    color: var(--color-gold-warm-light);
-  }
-  .intro-copy p {
-    max-width: 570px;
-    margin: 24px 0 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-body);
-    line-height: 1.9;
-  }
+
+  /* Cross-Boundary Floating Navigation Deck (Bridges Hero Mist into Body) */
   .quick-nav {
-    padding: 0 var(--layout-gutter) 85px;
-    background: var(--color-bg-warm);
+    position: relative;
+    z-index: 6;
+    margin-top: clamp(-92px, -11vh, -60px);
+    background: transparent;
   }
+
   .quick-grid {
     display: grid;
-    grid-template-columns: repeat(3,1fr);
-    border-top: 1px solid var(--color-line-warm);
-    border-bottom: 1px solid var(--color-line-warm);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    box-shadow: 0 18px 42px var(--palette-a-141619-13);
   }
+
   .quick-card {
     display: flex;
     justify-content: space-between;
-    gap: 20px;
-    padding: 25px 24px 25px 0;
-    border-right: 1px solid var(--color-line-warm);
-    margin-right: 24px;
-    transition: background .25s;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 26px 28px;
+    border-right: 1px solid var(--color-hairline);
+    transition: background-color .2s ease, color .2s ease;
   }
+
+  .quick-card:hover {
+    background: var(--color-plate-hover);
+  }
+
   .quick-card:last-child {
     border-right: 0;
-    margin-right: 0;
   }
+
   .quick-card span {
     display: block;
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .14em;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-accent);
   }
+
   .quick-card strong {
     display: block;
-    margin-top: 11px;
-    font: 600 var(--type-subtitle) var(--font-display);
-    letter-spacing: -.03em;
+    margin-top: 8px;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    letter-spacing: -.018em;
+    color: var(--color-ink);
   }
+
   .quick-card small {
     display: block;
-    margin-top: 7px;
-    color: var(--color-muted-warm);
-    font-size: var(--type-meta);
-    line-height: 1.6;
+    margin-top: 5px;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
   }
+
   .quick-arrow {
-    color: var(--color-gold-warm);
-    font-size: var(--type-subtitle);
-    transition: transform .2s;
+    font: 400 var(--type-subtitle)/1 var(--font-display);
+    color: var(--color-accent);
+    transition: transform .2s ease;
   }
+
   .quick-card:hover .quick-arrow {
-    transform: translate(4px,-4px);
+    transform: translate(3px, -3px);
   }
-  .library {
-    padding: clamp(85px,10vw,140px) var(--layout-gutter);
-    background: var(--color-panel-warm);
+
+  /* Shared Section Header */
+  .eyebrow {
+    margin: 0 0 12px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent);
   }
+
   .section-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 30px;
-    margin-bottom: 48px;
+    gap: 32px;
+    margin-bottom: 40px;
   }
-  .section-head h2 {
-    margin: 17px 0 0;
-    font: 600 var(--type-section-title)/.96 var(--font-display);
-    letter-spacing: -.075em;
-    text-transform: uppercase;
-  }
-  .section-head p {
-    max-width: 300px;
+
+  .section-head h2,
+  .rs-cta h2 {
     margin: 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-caption);
-    line-height: 1.8;
+    font: 600 var(--type-section-title)/1.08 var(--font-display);
+    letter-spacing: -.028em;
+    color: var(--color-ink);
   }
+
+  .head-note {
+    margin: 0;
+    max-width: 44ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  /* 01 · Original PDF Download Archive Section */
+  .library {
+    padding: var(--section-space) 0;
+    scroll-margin-top: 92px;
+  }
+
   .library-tools {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 25px;
-    margin-bottom: 28px;
+    gap: 24px;
+    margin-bottom: 26px;
   }
+
   .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
+
   .filter {
-    border: 1px solid var(--color-line-warm);
+    min-height: 40px;
+    padding: 0 15px;
+    border: 1px solid var(--color-hairline-strong);
     background: transparent;
-    color: var(--palette-aaa69e);
-    padding: 10px 13px;
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .1em;
+    color: var(--color-ink-muted);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .09em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: .2s;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
   }
-  .filter:hover,.filter.active {
-    border-color: var(--color-gold-warm);
-    background: var(--palette-a-b99a68-10);
-    color: var(--color-gold-warm-light);
+
+  .filter:hover,
+  .filter.active {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-dark-ink);
   }
+
   .result-count {
-    color: var(--color-dim-warm);
-    font: var(--type-meta) var(--font-mono);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    font-variant-numeric: tabular-nums;
     letter-spacing: .1em;
+    color: var(--color-ink-meta);
     white-space: nowrap;
   }
+
   .resource-grid {
     display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
+
   .resource-card {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 370px;
-    padding: 25px;
-    background: var(--palette-101113);
-    border: 1px solid var(--palette-a-ffffff-09);
-    transition: border-color .25s,transform .25s;
+    min-height: 368px;
+    padding: 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    transition: background-color .24s ease, border-color .24s ease, transform .24s ease, box-shadow .26s ease;
   }
+
   .resource-card:hover {
-    border-color: var(--palette-a-b99a68-65);
-    transform: translateY(-4px);
+    background: var(--color-plate-hover);
+    border-color: var(--color-accent);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px var(--palette-a-141619-13);
   }
+
   .resource-card.hidden {
     display: none;
   }
+
   .resource-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    gap: 10px;
   }
+
   .file-type {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: var(--color-gold-warm-light);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .13em;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .11em;
+    color: var(--color-accent);
   }
-  .file-type:before {
+
+  .file-type::before {
     content: "";
     width: 7px;
     height: 7px;
-    background: var(--color-gold-warm);
+    background: var(--color-accent);
     display: inline-block;
   }
+
   .file-index {
-    color: var(--color-dim-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .12em;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-ink-meta);
   }
+
   .pdf-art {
-    height: 128px;
+    height: 126px;
+    margin: 22px 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 25px 0 24px;
-    background: linear-gradient(135deg,var(--palette-242629),var(--palette-17191c));
-    border: 1px solid var(--palette-a-ffffff-06);
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline-strong);
     position: relative;
     overflow: hidden;
   }
-  .pdf-art:before {
+
+  .pdf-art::before {
     content: "";
     position: absolute;
-    width: 190px;
-    height: 190px;
-    border: 1px solid var(--palette-a-b99a68-18);
+    width: 186px;
+    height: 186px;
+    border: 1px solid var(--palette-a-ffffff-18);
     border-radius: 50%;
     transform: rotate(-25deg);
   }
-  .pdf-art:after {
+
+  .pdf-art::after {
     content: "";
     position: absolute;
-    width: 135px;
-    height: 135px;
-    border: 1px solid var(--palette-a-b99a68-10);
+    width: 132px;
+    height: 132px;
+    border: 1px solid var(--palette-a-ffffff-12);
     border-radius: 50%;
     transform: rotate(35deg);
   }
+
   .pdf-symbol {
     position: relative;
     z-index: 1;
-    width: 53px;
-    height: 65px;
-    border: 1px solid var(--palette-a-d1b789-65);
+    width: 54px;
+    height: 66px;
+    border: 1px solid var(--color-accent-light);
+    background: var(--palette-a-111419-92);
+    color: var(--color-accent-light);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: var(--color-gold-warm-light);
-    font: var(--type-meta) var(--font-mono);
+    font: 500 var(--type-meta)/1 var(--font-mono);
     letter-spacing: .1em;
-    background: var(--palette-17191c);
-    box-shadow: 8px 8px 0 var(--palette-a-000000-16);
+    box-shadow: 7px 7px 0 var(--palette-a-000000-28);
   }
+
   .pdf-symbol b {
-    font-size: var(--type-subtitle);
-    font-weight: 400;
+    font: 400 var(--type-subtitle)/1 var(--font-display);
     margin-bottom: 4px;
   }
+
   .resource-card h3 {
     margin: 0;
-    font: 600 var(--type-subtitle)/1.18 var(--font-display);
-    letter-spacing: -.045em;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    letter-spacing: -.018em;
+    color: var(--color-ink);
   }
+
   .resource-card p {
-    margin: 12px 0 20px;
-    color: var(--color-muted-warm);
-    font-size: var(--type-meta);
-    line-height: 1.8;
+    margin: 10px 0 20px;
+    font: 400 var(--type-caption)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
   }
+
   .resource-meta {
     display: flex;
-    gap: 13px;
     flex-wrap: wrap;
+    gap: 12px;
     margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid var(--color-line-warm);
-    color: var(--color-dim-warm);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .09em;
-    text-transform: uppercase;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-hairline);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
   }
+
   .resource-action {
+    margin-top: 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 18px;
-    color: var(--color-gold-warm-light);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .12em;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
     text-transform: uppercase;
+    color: var(--color-accent);
   }
+
   .resource-action b {
-    font-size: var(--type-subtitle);
-    font-weight: 400;
+    font: 400 var(--type-subtitle)/1 var(--font-display);
   }
+
   .empty {
     display: none;
-    padding: 35px 0;
-    color: var(--color-muted-warm);
-    font: var(--type-meta) var(--font-mono);
+    padding: 32px 0;
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
+    color: var(--color-ink-muted);
   }
+
+  /* 02 · Craft Guides: Full-Width Overview Rectangle + Single-Column Deep-Dive List */
   .technical {
-    padding: clamp(90px,11vw,150px) var(--layout-gutter);
-    background: var(--palette-101113);
+    padding: var(--section-space) 0;
+    background: var(--color-band);
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    scroll-margin-top: 92px;
   }
-  .technical-head {
+
+  .rs-overview-card {
+    display: grid;
+    grid-template-columns: 1.4fr .6fr;
+    gap: 32px;
+    padding: clamp(26px, 3.6vw, 42px);
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    border-left: 3px solid var(--color-accent);
+    margin-bottom: 36px;
+    transition: background-color .22s ease, box-shadow .28s ease;
+  }
+
+  .rs-overview-card:hover {
+    background: var(--color-plate-hover);
+    box-shadow: 0 12px 28px var(--palette-a-141619-13);
+  }
+
+  .rs-ov-badge {
+    display: inline-block;
+    margin-bottom: 12px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent);
+  }
+
+  .rs-overview-card h3 {
+    margin: 0 0 6px;
+    font: 600 var(--type-subtitle-sm)/1.18 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .rs-ov-sub {
+    margin: 0 0 12px;
+    font: 500 var(--type-lead)/1.4 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  .rs-overview-card p:not(.rs-ov-sub) {
+    margin: 0;
+    max-width: 60ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .rs-ov-right {
     display: flex;
+    flex-direction: column;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 30px;
-    margin-bottom: 55px;
+    text-align: right;
+    border-left: 1px solid var(--color-hairline);
+    padding-left: 24px;
   }
-  .technical-head h2 {
-    margin: 17px 0 0;
-    font: 600 var(--type-section-title)/.96 var(--font-display);
-    letter-spacing: -.075em;
+
+  .rs-ov-meta {
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
+  }
+
+  .rs-ov-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
     text-transform: uppercase;
+    transition: background-color .2s ease;
   }
-  .technical-head p {
-    max-width: 300px;
-    margin: 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-caption);
-    line-height: 1.8;
+
+  .rs-overview-card:hover .rs-ov-cta {
+    background: var(--color-accent);
   }
+
   .tech-list {
-    border-top: 1px solid var(--color-line-warm);
+    border-top: 1px solid var(--color-hairline-strong);
   }
+
   .tech-item {
     display: grid;
-    grid-template-columns: 70px minmax(190px,.8fr) 1.2fr 35px;
-    gap: 22px;
+    grid-template-columns: 76px minmax(220px, .88fr) minmax(0, 1.32fr) 36px;
+    gap: 24px;
     align-items: center;
-    padding: 25px 0;
-    border-bottom: 1px solid var(--color-line-warm);
-    transition: padding .25s,background .25s;
+    padding: 26px 0;
+    border-bottom: 1px solid var(--color-hairline);
+    transition: padding-left .22s ease, padding-right .22s ease, background-color .22s ease;
   }
+
   .tech-item:hover {
-    padding-left: 15px;
-    padding-right: 15px;
-    background: var(--palette-a-ffffff-03);
+    padding-left: 16px;
+    padding-right: 16px;
+    background: var(--color-plate);
   }
+
   .tech-no {
-    color: var(--color-gold-warm);
-    font: var(--type-meta) var(--font-mono);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent);
   }
-  .tech-item h3 {
+
+  .tech-cat {
+    display: block;
+    margin-bottom: 6px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+
+  .tech-title-col h3 {
     margin: 0;
-    font: 600 var(--type-subtitle) var(--font-display);
-    letter-spacing: -.035em;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    letter-spacing: -.018em;
+    color: var(--color-ink);
+    transition: color .2s ease;
   }
-  .tech-item p {
-    max-width: 480px;
+
+  .tech-item:hover .tech-title-col h3 {
+    color: var(--color-accent);
+  }
+
+  .tech-desc {
     margin: 0;
-    color: var(--color-muted-warm);
-    font-size: var(--type-meta);
-    line-height: 1.8;
+    max-width: 60ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
   }
+
+  .desc-mobile {
+    display: none;
+  }
+
   .tech-arrow {
-    color: var(--color-gold-warm);
-    font-size: var(--type-subtitle);
+    font: 400 var(--type-subtitle)/1 var(--font-display);
+    color: var(--color-accent);
     text-align: right;
-    transition: transform .2s;
+    transition: transform .2s ease;
   }
+
   .tech-item:hover .tech-arrow {
-    transform: translate(4px,-4px);
+    transform: translate(4px, -3px);
   }
-  .help {
-    padding: clamp(80px,9vw,125px) var(--layout-gutter);
-    background: var(--color-panel-2-warm);
+
+  /* Bottom CTA */
+  .rs-cta {
+    padding: clamp(64px, 8vw, 108px) 0;
+    background: var(--color-plate);
   }
-  .help-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8vw;
-    align-items: center;
-  }
-  .help h2 {
-    margin: 18px 0 0;
-    font: 600 var(--type-section-title)/.96 var(--font-display);
-    letter-spacing: -.075em;
-    text-transform: uppercase;
-  }
-  .help-copy p {
-    max-width: 460px;
-    margin: 0 0 24px;
-    color: var(--color-muted-warm);
-    font-size: var(--type-body);
-    line-height: 1.9;
-  }
-  .help-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 22px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--palette-a-b99a68-65);
-    color: var(--color-gold-warm-light);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .13em;
-    text-transform: uppercase;
-    transition: gap .25s;
-  }
-  .help-link:hover {
-    gap: 33px;
-  }
-  .help-link b {
-    font-size: var(--type-subtitle);
-    font-weight: 400;
-  }
-  .cta {
-    background: var(--color-gold-warm);
-    color: var(--palette-17191c);
-    padding: clamp(75px,9vw,125px) var(--layout-gutter);
-  }
-  .cta-inner {
+
+  .rs-cta-inner {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 30px;
+    gap: 32px;
   }
-  .cta .eyebrow {
-    color: var(--palette-433b2d);
+
+  .rs-cta p:not(.eyebrow) {
+    margin: 14px 0 0;
+    max-width: 56ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
   }
-  .cta .eyebrow:before {
-    background: var(--palette-433b2d);
-  }
-  .cta h2 {
-    margin: 24px 0 0;
-    font: 700 var(--type-display)/.9 var(--font-display);
-    letter-spacing: -.08em;
-    text-transform: uppercase;
-  }
-  .cta a {
+
+  .rs-primary-btn {
+    min-height: 48px;
+    padding: 0 24px;
     display: inline-flex;
     align-items: center;
-    gap: 24px;
-    padding-bottom: 13px;
-    border-bottom: 1px solid var(--palette-a-141414-50);
-    font: var(--type-meta) var(--font-mono);
-    letter-spacing: .12em;
+    justify-content: center;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
     text-transform: uppercase;
     white-space: nowrap;
-    transition: gap .25s;
+    transition: background-color .2s ease, border-color .2s ease;
   }
-  .cta a:hover {
-    gap: 35px;
+
+  .rs-primary-btn:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
   }
-  .cta a b {
-    font-size: var(--type-subtitle);
-    font-weight: 400;
-  }
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1);
-  }
-  .reveal.visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
+
+  /* Toast Notification for Pending PDF Files */
   .toast {
     position: fixed;
     z-index: 60;
     right: 24px;
     bottom: 24px;
-    max-width: min(420px,calc(100% - 48px));
-    padding: 16px 19px;
-    background: var(--palette-242629);
-    border: 1px solid var(--palette-a-b99a68-65);
-    color: var(--color-text-warm);
-    font-size: var(--type-caption);
-    line-height: 1.6;
+    max-width: min(420px, calc(100% - 48px));
+    padding: 16px 20px;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-accent-light);
+    color: var(--color-dark-ink);
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    box-shadow: 0 12px 32px var(--palette-a-141619-24);
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
     pointer-events: none;
-    transition: .3s;
+    transition: opacity .26s ease, transform .26s ease;
   }
+
   .toast.show {
     opacity: 1;
     transform: translateY(0);
   }
-  @media(max-width:1050px) {
+
+  @media (max-width: 1050px) {
     .resource-grid {
-      grid-template-columns: repeat(2,1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rs-overview-card {
+      grid-template-columns: 1fr;
+    }
+    .rs-ov-right {
+      border-left: 0;
+      border-top: 1px solid var(--color-hairline);
+      padding-left: 0;
+      padding-top: 18px;
+      align-items: flex-start;
+      text-align: left;
+      gap: 14px;
+    }
+    .tech-item {
+      grid-template-columns: 64px minmax(0, 1fr) 32px;
+      gap: 10px 18px;
+    }
+    .tech-desc {
+      grid-column: 2 / 3;
+    }
+    .tech-arrow {
+      grid-column: 3;
+      grid-row: 1 / 3;
     }
   }
-  @media(max-width:700px) {
-    .hero {
-      min-height: 600px;
-    }
-    .hero-content {
-      padding-top: 145px;
-      padding-bottom: 65px;
-    }
-    .hero-bottom {
-      display: block;
-    }
-    .hero-bottom p {
-      font-size: var(--type-body);
-    }
-    .hero-code {
-      display: block;
-      margin-top: 22px;
-    }
-    .intro-grid {
-      grid-template-columns: 1fr;
-      gap: 25px;
+
+  @media (max-width: 760px) {
+    .rs-hero-foot,
+    .section-head,
+    .library-tools,
+    .rs-cta-inner {
+      flex-direction: column;
+      align-items: flex-start;
     }
     .quick-grid {
       grid-template-columns: 1fr;
     }
     .quick-card {
       border-right: 0;
-      border-bottom: 1px solid var(--color-line-warm);
-      margin: 0;
-      padding: 21px 0;
+      border-bottom: 1px solid var(--color-hairline);
+      padding: 20px 22px;
     }
     .quick-card:last-child {
       border-bottom: 0;
     }
-    .section-head,.technical-head {
-      display: block;
-    }
-    .section-head p,.technical-head p {
-      margin-top: 20px;
-    }
-    .library-tools {
-      display: block;
-    }
-    .result-count {
-      display: block;
-      margin-top: 18px;
-    }
     .resource-grid {
       grid-template-columns: 1fr;
     }
-    .resource-card {
-      min-height: 340px;
+    .desc-desktop {
+      display: none;
     }
-    .tech-item {
-      grid-template-columns: 38px 1fr 25px;
-      gap: 12px;
-      padding: 22px 0;
-    }
-    .tech-item p {
-      grid-column: 2/3;
-    }
-    .tech-arrow {
-      grid-column: 3;
-      grid-row: 1;
-    }
-    .help-grid {
-      grid-template-columns: 1fr;
-      gap: 30px;
-    }
-    .cta-inner {
+    .desc-mobile {
       display: block;
     }
-    .cta a {
-      margin-top: 35px;
+    .tech-item {
+      grid-template-columns: 54px minmax(0, 1fr) 24px;
+      padding: 22px 0;
     }
   }
-  @media(prefers-reduced-motion:reduce) {
-    *,*::before,*::after {
-      scroll-behavior: auto!important;
-      animation-duration: .01ms!important;
-      transition-duration: .01ms!important;
-    }
-    .reveal {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* ===== Phase 2 · 对齐首页工业浅锡灰设计规范（覆盖层，不改上方布局与交互） ===== */
-  .resources-page:after { display: none; }
-  .eyebrow { color: var(--color-accent); letter-spacing: .08em; }
-  .eyebrow:before { display: none; }
-  h1, h2, h3 { font-family: var(--font-display); }
-  h1 { letter-spacing: -.035em; }
-  .quick-card strong, .section-title, .cta h2 { letter-spacing: -.028em; }
-
-  /* Hero 暗调序幕，内部文字浅色 */
-  .hero { background: var(--color-foundry); color: var(--color-dark-ink); }
-  .hero-kicker { color: var(--color-accent-light); }
-  .hero h1 span { -webkit-text-stroke-color: var(--color-accent-light); }
-  .hero-bottom p { color: var(--color-dark-muted); }
-  .hero-code { color: var(--color-accent-light); }
-
-  /* 筛选器激活态：墨黑底浅字 */
-  .filter:hover, .filter.active { background: var(--color-ink); color: var(--color-dark-ink); }
-
-  /* CTA 浅色收口 */
-  .cta { background: var(--color-band); color: var(--color-ink); }
-  .cta .eyebrow { color: var(--color-ink); }
-  .cta .eyebrow:before { background: var(--color-ink); }
-  .cta a { color: var(--color-ink); border-bottom-color: var(--color-hairline-strong); }
-  .cta a:hover { color: var(--color-accent); border-bottom-color: var(--color-accent); }
-  </style>
+</style>
 
 <script>
-const yearEl = document.getElementById('year');
-    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-pdf-filter]')];
+  const cards = [...document.querySelectorAll<HTMLAnchorElement>('#resource-grid .resource-card')];
+  const countEl = document.getElementById('result-count');
+  const emptyEl = document.getElementById('empty-state');
 
-    const filterButtons=[...document.querySelectorAll<HTMLElement>('.filter')];
-    const cards=[...document.querySelectorAll<HTMLElement>('.resource-card')];
-    const count=document.getElementById('result-count') as HTMLElement;
-    const empty=document.getElementById('empty') as HTMLElement;
-    filterButtons.forEach(button=>button.addEventListener('click',()=>{
-      filterButtons.forEach(item=>item.classList.toggle('active',item===button));
-      const category=button.dataset.filter;
-      let shown=0;
-      cards.forEach(card=>{
-        const visible=category==='all'||card.dataset.category===category;
-        card.classList.toggle('hidden',!visible);
-        if(visible)shown++;
-      });
-      count.textContent=String(shown).padStart(2,'0')+' DOCUMENTS LISTED';
-      empty.style.display=shown?'none':'block';
-    }));
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.pdfFilter ?? 'all';
+      filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
 
-    const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}
+      let visible = 0;
+      cards.forEach((card) => {
+        const show = target === 'all' || card.dataset.category === target;
+        card.classList.toggle('hidden', !show);
+        if (show) visible += 1;
       });
-    },{threshold:.12,rootMargin:'0px 0px -30px 0px'});
-    document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+      if (countEl) {
+        const num = String(visible).padStart(2, '0');
+        countEl.textContent = `${num} ${visible === 1 ? 'DOCUMENT' : 'DOCUMENTS'} LISTED`;
+      }
+      if (emptyEl) {
+        emptyEl.style.display = visible === 0 ? 'block' : 'none';
+      }
+    });
+  });
+
+  // 在实体 PDF 放入 public/pdfs/ 前，优雅提示可直接通过邮箱或询盘索取，避免跳入 404
+  const toast = document.getElementById('pdf-toast');
+  let toastTimer: number | undefined;
+
+  cards.forEach((card) => {
+    card.addEventListener('click', (event) => {
+      if (card.dataset.pdfPending !== 'true') return;
+      event.preventDefault();
+      if (!toast) return;
+      const docName = card.dataset.docTitle ?? 'Document';
+      const email = toast.dataset.email ?? 'info@siarete.com';
+      toast.textContent = `${docName}: PDF file pending upload — click "Get a Free Quote" or email ${email} and we will send it right away.`;
+      toast.classList.add('show');
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 4600);
+    });
+  });
 </script>

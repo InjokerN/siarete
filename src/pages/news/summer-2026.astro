@@ -1,0 +1,218 @@
+---
+/*
+  PAGE: /news/summer-2026/
+  FILE: src/pages/news/summer-2026.astro
+  ROLE: 新闻详情页 — 2026 夏日足球赛事 50,000 枚球迷徽章与周边定制纪实
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { newsList, formatNewsDate, getRelatedNews } from '../../data/news-list';
+import { siteMeta, withBase } from '../../data/site';
+
+const meta = newsList.find((item) => item.slug === 'summer-2026')!;
+const related = getRelatedNews('summer-2026', 2);
+
+const tocItems = [
+  { id: 'a-summer-of-custom-pieces', text: 'A summer of custom pieces' },
+  { id: 'more-than-just-a-badge', text: 'More than just a badge' },
+  { id: 'the-color-challenge', text: 'The color challenge' },
+  { id: 'quality-and-delivery', text: 'Quality and delivery' },
+  { id: 'whats-next', text: 'What’s next' },
+];
+---
+
+<BaseLayout surface="pewter" title={`${meta.title} — SIARETE`} description={meta.excerpt}>
+  <SiteChrome>
+    <main class="art-page">
+      <section class="hero art-hero">
+        <div class="wrap art-hero-inner">
+          <nav class="art-crumb" aria-label="Breadcrumb">
+            <a href={withBase('/news/')}>← All News</a>
+            <span>/</span>
+            <span>{meta.categoryLabel}</span>
+          </nav>
+          <p class="art-kicker">NEWS / {meta.categoryLabel}</p>
+          <h1>{meta.title}</h1>
+          <p class="art-excerpt">{meta.excerpt}</p>
+          <div class="art-byline">
+            <time datetime={meta.date}>{formatNewsDate(meta.date)}</time>
+            <span>·</span>
+            <span>CM CRAFTS &amp; GIFTS</span>
+            <span>·</span>
+            <span>{meta.readTime}</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap art-shell">
+        <aside class="art-sidebar" aria-label="Article table of contents">
+          <div class="art-toc-box">
+            <p class="art-toc-title">IN THIS STORY</p>
+            <ol class="art-toc">
+              {tocItems.map((item, idx) => (
+                <li>
+                  <a href={`#${item.id}`}>
+                    <span>0{idx + 1}</span>
+                    <span>{item.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a class="art-toc-cta" href={withBase('/contact/')} data-open-quote>Get a Free Quote →</a>
+          </div>
+        </aside>
+
+        <article class="art-prose">
+          <p class="art-lead">
+            In the summer of 2026, football belonged to North America — and to supporters across every time zone.
+          </p>
+          <p>
+            For the first time, three nations co-hosted 48 teams and 104 matches stretching from Mexico City to New York, Vancouver to Miami. Inside our Zhongshan workshop, that unforgettable summer arrived one urgent inquiry at a time.
+          </p>
+
+          <div class="art-quotes" aria-label="Supporter inquiry snapshots">
+            <blockquote>“Can you match the exact sky-blue and white for an Argentina enamel pin? Our supporters’ club wants to hand them out in the stands.”</blockquote>
+            <blockquote>“We need 3,000 vintage-finish commemorative coins. The team colors must be spot-on — can we make the group stage kickoff?”</blockquote>
+            <blockquote>“Our sports bar is opening right as the knockout rounds start. How fast can we rush an order of keychains for matchday giveaways?”</blockquote>
+            <p class="art-quotes-note">Quotes are composite, drawn from real inquiries during the tournament period.</p>
+          </div>
+
+          <section id="a-summer-of-custom-pieces">
+            <h2>01 · A summer of custom pieces</h2>
+            <p>
+              Between June and August, more than <strong>50,000</strong> custom <a href={withBase('/products/enamel-pins/')}>enamel pins</a>, <a href={withBase('/products/challenge-coins/')}>commemorative coins</a> and <a href={withBase('/products/keychains/')}>keychains</a> left our packing tables, heading to supporters across North America, Europe and Latin America.
+            </p>
+            <p>
+              Our buyers ranged from official supporter clubs and sports lounges to independent streetwear labels and local watch-party organizers. Their quantities varied tenfold, yet every brief asked for the same thing: a tangible badge of where people belonged that summer.
+            </p>
+          </section>
+
+          <section id="more-than-just-a-badge">
+            <h2>02 · More than just a badge</h2>
+            <p>
+              On the pitch, a match is 90 minutes. In the stands and packed viewing venues, a jersey, a scarf or a 30 mm stamped metal pin all say the exact same sentence: “I stand with them.”
+            </p>
+            <p>
+              Across three months we tooled and finished over <strong>100 distinct designs</strong> — from minimalist stone-polished hard enamel crests carrying only a national color and year, to deep antique 3D relief coins in heavy cast zinc alloy, alongside thousands of vivid keychains priced for bustling pub doors.
+            </p>
+            <figure class="art-fig">
+              <img src={meta.image} alt={meta.imageAlt} width="960" height="540" loading="lazy" />
+              <figcaption>SUMMER 2026 · SUPPORTER PINS &amp; TOURNAMENT KEEPSAKES IN PRODUCTION</figcaption>
+            </figure>
+          </section>
+
+          <section id="the-color-challenge">
+            <h2>03 · The color challenge</h2>
+            <p>
+              Supporter memorabilia lives or dies on national and club color fidelity. A team’s crest is never generic “blue” or “red” — it is a specific <a href={withBase('/resources/metal-craft-guide/color-matching-artwork/')}>Pantone code</a> fans recognize in half a second.
+            </p>
+            <p>
+              Much of our summer was spent mixing custom enamel batches, curing physical swatches, verifying them under D65 booth lighting and locking formulas before bulk filling so batch one and batch five matched identically.
+            </p>
+          </section>
+
+          <section id="quality-and-delivery">
+            <h2>04 · Quality and delivery</h2>
+            <p>
+              Before sealing a single carton, every piece passed individual hand inspection — not random lot sampling, every single piece. Not one shipment missed its kickoff date, and zero orders were returned for color drift.
+            </p>
+          </section>
+
+          <section id="whats-next">
+            <h2>05 · What’s next</h2>
+            <p>
+              The final whistle has blown on the tournament, and marathon medals, corporate anniversaries and holiday gift runs now fill our floor. Even if you only have a napkin sketch or a Pantone reference, send it to <a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a> — we reply within one business hour with itemized pricing, no MOQ and honest lead-time advice.
+            </p>
+
+            <div class="art-cta-box">
+              <div>
+                <strong>In our next production story, there might be one of yours.</strong>
+                <p>No MOQ · Calibrated Pantone matching · 100% piece-by-piece inspection before dispatch.</p>
+              </div>
+              <a href={withBase('/contact/')} data-open-quote>Planning something similar? Get a free quote →</a>
+            </div>
+          </section>
+        </article>
+      </div>
+
+      <section class="art-more">
+        <div class="wrap">
+          <div class="art-more-head">
+            <p class="art-eyebrow">MORE FROM CM CRAFTS &amp; GIFTS</p>
+            <a href={withBase('/news/')}>All News ↗</a>
+          </div>
+          <div class="art-more-grid">
+            {related.map((item) => (
+              <a class="art-more-card" href={withBase(`/news/${item.slug}/`)}>
+                <span class="art-more-meta">{item.categoryLabel} · {formatNewsDate(item.date)}</span>
+                <h3>{item.title}</h3>
+                <p>{item.excerpt}</p>
+                <span class="art-more-go">Read story ↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .art-hero.hero { height: auto; min-height: 440px; padding: 148px 0 64px; background: var(--color-foundry); color: var(--color-dark-ink); }
+  .art-hero-inner { position: relative; z-index: 4; max-width: 920px; }
+  .art-crumb { display: flex; gap: 10px; margin-bottom: 20px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-dark-muted); }
+  .art-crumb a:hover { color: var(--color-accent-light); }
+  .art-kicker { margin: 0 0 14px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .14em; color: var(--color-accent-light); }
+  .art-hero h1 { margin: 0 0 18px; font: 700 var(--type-section-title)/1.08 var(--font-display); letter-spacing: -.028em; color: var(--color-dark-ink); }
+  .art-excerpt { margin: 0 0 24px; max-width: 64ch; font: 400 var(--type-lead)/1.65 var(--font-body); color: var(--color-dark-muted); }
+  .art-byline { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px solid var(--palette-a-ffffff-18); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; color: var(--color-dark-muted); }
+
+  .art-shell { display: grid; grid-template-columns: 260px minmax(0, 68ch); gap: clamp(36px, 6vw, 84px); padding: clamp(56px, 7vw, 92px) 0; align-items: start; }
+  .art-sidebar { position: sticky; top: 104px; }
+  .art-toc-box { padding: 22px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-top: 2px solid var(--color-ink); }
+  .art-toc-title { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--color-hairline); font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .12em; color: var(--color-ink-meta); }
+  .art-toc { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .art-toc a { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; padding: 7px 6px; font: 500 var(--type-caption)/1.4 var(--font-body); color: var(--color-ink-muted); border-left: 2px solid transparent; }
+  .art-toc a:hover { color: var(--color-ink); background: var(--color-plate-hover); border-left-color: var(--color-accent); }
+  .art-toc span:first-child { font: 500 var(--type-meta)/1.4 var(--font-mono); color: var(--color-accent); }
+  .art-toc-cta { display: flex; align-items: center; justify-content: center; min-height: 42px; background: var(--color-ink); color: var(--color-dark-ink); font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .art-toc-cta:hover { background: var(--color-accent); }
+
+  .art-prose .art-lead { font: 500 var(--type-lead)/1.7 var(--font-body); color: var(--color-ink); margin: 0 0 18px; }
+  .art-prose p { margin: 0 0 18px; font: 400 var(--type-body)/1.8 var(--font-body); color: var(--color-ink-muted); }
+  .art-prose strong { color: var(--color-ink); font-weight: 600; }
+  .art-prose a { color: var(--color-accent); border-bottom: 1px solid var(--color-accent); }
+  .art-prose section { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--color-hairline); scroll-margin-top: 104px; }
+  .art-prose h2 { margin: 0 0 16px; font: 600 var(--type-subtitle-sm)/1.22 var(--font-display); letter-spacing: -.02em; color: var(--color-ink); }
+
+  .art-quotes { margin: 28px 0; padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); border-left: 3px solid var(--color-accent); display: flex; flex-direction: column; gap: 14px; }
+  .art-quotes blockquote { margin: 0; font: 400 var(--type-body)/1.65 var(--font-body); color: var(--color-ink); }
+  .art-quotes-note { margin: 4px 0 0 !important; font: 400 var(--type-meta)/1.4 var(--font-mono) !important; color: var(--color-ink-meta) !important; }
+
+  .art-fig { margin: 24px 0; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); }
+  .art-fig img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .art-fig figcaption { padding: 10px 14px; font: 500 var(--type-meta)/1.3 var(--font-mono); letter-spacing: .07em; color: var(--color-ink-meta); }
+
+  .art-cta-box { margin-top: 28px; padding: 26px; background: var(--color-plate); border: 1px solid var(--color-hairline-strong); border-top: 2px solid var(--color-accent); display: flex; flex-direction: column; gap: 14px; }
+  .art-cta-box strong { font: 600 var(--type-subtitle)/1.25 var(--font-display); color: var(--color-ink); }
+  .art-cta-box p { margin: 4px 0 0 !important; }
+  .art-cta-box a { align-self: flex-start; min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; background: var(--color-ink); color: var(--color-dark-ink); border: 0; font: 500 var(--type-meta)/1 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; }
+  .art-cta-box a:hover { background: var(--color-accent); }
+
+  .art-more { padding: clamp(56px, 7vw, 88px) 0; background: var(--color-band); border-top: 1px solid var(--color-hairline); }
+  .art-more-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .art-eyebrow { margin: 0; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .1em; color: var(--color-accent); }
+  .art-more-head a { font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink); }
+  .art-more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .art-more-card { padding: 24px; background: var(--color-plate); border: 1px solid var(--color-hairline); display: flex; flex-direction: column; gap: 10px; }
+  .art-more-card:hover { border-color: var(--color-accent); background: var(--color-plate-hover); }
+  .art-more-meta { font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .06em; color: var(--color-ink-meta); }
+  .art-more-card h3 { margin: 0; font: 600 var(--type-subtitle)/1.25 var(--font-display); color: var(--color-ink); }
+  .art-more-card p { margin: 0; font: 400 var(--type-body)/1.6 var(--font-body); color: var(--color-ink-muted); }
+  .art-more-go { margin-top: auto; padding-top: 10px; font: 500 var(--type-meta)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent); }
+
+  @media (max-width: 960px) {
+    .art-shell, .art-more-grid { grid-template-columns: 1fr; }
+    .art-sidebar { position: static; }
+  }
+</style>

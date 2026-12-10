@@ -1,0 +1,587 @@
+---
+/*
+  PAGE: /projects/medal/
+  FILE: src/pages/projects/medal.astro
+  ROLE: 案例详情页 01 — Long March Spirit Hike Medal Series（3,000 枚 / 4 赛区版本 / 20 天交付）
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const requirements = [
+  'Keep four region-specific designs recognizably part of one corporate series.',
+  'Deliver a ceremonial metallic feel while staying inside a sensible per-piece budget.',
+  'Carry corporate identity and event theme across both medal relief and heat-transferred ribbon.',
+  'Complete design, sampling, mass production and four-region shipping within 20 days.',
+];
+
+const principles = [
+  {
+    no: '01 / SYSTEM',
+    title: 'One Language, Four Variants',
+    body: 'Four regional branches ran separate hikes under one program. We locked a shared outer form, silver plating and ribbon architecture, then varied the regional landmark relief so all four read as one deliberate collection.',
+  },
+  {
+    no: '02 / IDENTITY',
+    title: 'Built Around the Brand',
+    body: 'The medal had to represent an established national dairy group rather than look like a stock sports medal. Corporate identity and the Long March spirit were translated into restrained front relief and corporate-palette accents.',
+  },
+  {
+    no: '03 / VALUE',
+    title: 'Premium Feel, Controlled Budget',
+    body: 'Silver plating over precision-cast zinc alloy paired with corporate UV print and heat-transferred satin ribbons achieved an elevated ceremonial look across all 3,000 units without overspending.',
+  },
+];
+
+const buildSpecs = [
+  ['Material', 'Zinc Alloy (precision die-cast)'],
+  ['Surface Finish', 'Bright & brushed Silver Plating'],
+  ['Color Application', 'UV Direct Print · Corporate Palette'],
+  ['Ribbon System', 'Custom Woven · Full-Color Heat-Transfer Print'],
+  ['Front Face', 'Raised Relief · Corporate Mark & Hike Theme'],
+  ['Reverse Face', 'Event Marking · Regional Branch Edition'],
+  ['Dimensions', '60 mm diameter × 3.5 mm thickness'],
+  ['Total Run', '3,000 pcs across 4 Regional Designs'],
+];
+
+const schedule = [
+  ['01 · Brief', 'Aligned hike theme, corporate identity, four regional variants, budget and immovable event date.'],
+  ['02 · Design System', 'Established one shared master layout and adapted four regional landmark illustrations in parallel.'],
+  ['03 · Physical Sample', 'Approved silver plating tone, UV color registration and heat-transfer ribbon print before bulk run.'],
+  ['04 · Parallel Mass Run', 'Ran tooling, die-casting, silver plating, UV printing and 100% QC across all four variants simultaneously.'],
+  ['05 · 4-Region Dispatch', 'Sorted, packed and shipped directly to four regional branch destinations ahead of hike day.'],
+];
+
+const regionalEditions = [
+  ['01 · DESERT ROUTE VARIANT', 'Northwest · Great Wall'],
+  ['02 · MOUNTAIN ROUTE VARIANT', 'Southwest · Karst Hills'],
+  ['03 · COASTAL ROUTE VARIANT', 'Islands · Coastal Route'],
+  ['04 · JIANGNAN ROUTE VARIANT', 'East · Water Town'],
+];
+---
+
+<BaseLayout
+  surface="pewter"
+  title="Long March Spirit Hike Medal Series — Case Study | SIARETE"
+  description="A four-design commemorative medal series for a national dairy group's employee hike — 3,000 silver-plated zinc alloy pieces with heat-transferred ribbons, delivered to four regions in 20 days."
+>
+  <SiteChrome>
+    <main class="cs-page">
+      <section class="hero cs-hero">
+        <div class="wrap cs-hero-grid">
+          <div>
+            <nav class="cs-crumb" aria-label="Breadcrumb">
+              <a href={withBase('/#work')}>← Back to Selected Work</a>
+              <span>/</span>
+              <span>Case Study 01</span>
+            </nav>
+            <p class="cs-kicker">CORPORATE COMMEMORATIVE MEDAL</p>
+            <h1>Long March Spirit Hike Medal Series</h1>
+            <p class="cs-intro">
+              Four related commemorative designs built on one shared corporate language — produced in silver-plated zinc alloy with UV print and heat-transferred ribbons, with 3,000 pieces delivered to four regions in 20 days.
+            </p>
+            <div class="cs-metrics">
+              <div><strong>3,000</strong><span>Medals Produced</span></div>
+              <div><strong>4</strong><span>Regional Designs</span></div>
+              <div><strong>20 Days</strong><span>Design to 4 Regions</span></div>
+              <div><strong>60 × 3.5 mm</strong><span>Zinc Alloy Spec</span></div>
+            </div>
+          </div>
+
+          <figure class="cs-hero-fig">
+            <img src={MEDIA.projects.medalMain} alt="Long March Spirit Hike commemorative medal series" width="960" height="640" loading="eager" />
+            <figcaption>HIKE KEEPSAKE — SILVER-PLATED ZINC ALLOY · FOUR REGIONAL EDITIONS</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 01 · THE BRIEF -->
+      <section class="cs-sec">
+        <div class="wrap cs-split">
+          <div>
+            <p class="cs-eyebrow">01 · THE BRIEF</p>
+            <h2>One national program across four regional branches.</h2>
+          </div>
+          <div class="cs-prose">
+            <p>
+              The client was a national dairy and livestock enterprise running simultaneous employee hiking events across branches nationwide. Each regional branch hosted its own route, so the medal had to work on two levels at once: unified enough to read as one company-wide milestone, yet specific enough to honor each local route.
+            </p>
+            <ul class="cs-checks">
+              {requirements.map((req) => (
+                <li>{req}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · THE DESIGN -->
+      <section class="cs-sec cs-band">
+        <div class="wrap">
+          <div class="cs-head">
+            <div>
+              <p class="cs-eyebrow">02 · THE DESIGN</p>
+              <h2>One shared language, four regional editions.</h2>
+            </div>
+            <p class="cs-note">
+              The challenge was never a single medal — it was four separate tools that had to look unmistakable side by side.
+            </p>
+          </div>
+
+          <div class="cs-cards-3">
+            {principles.map((p) => (
+              <article class="cs-card">
+                <span class="cs-tag">{p.no}</span>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </article>
+            ))}
+          </div>
+
+          <div class="cs-pair-figs">
+            <figure>
+              <img src={MEDIA.projects.medalVariantA} alt="Northwest Great Wall medal variant preview" width="800" height="500" loading="lazy" />
+              <figcaption>DESIGN / 01 — NORTHWEST VARIANT · GREAT WALL</figcaption>
+            </figure>
+            <figure>
+              <img src={MEDIA.projects.medalVariantB} alt="East Water Town medal ribbon and finish preview" width="800" height="500" loading="lazy" />
+              <figcaption>DESIGN / 02 — EAST VARIANT · WATER TOWN &amp; SUBLIMATED RIBBON</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · THE BUILD -->
+      <section class="cs-sec">
+        <div class="wrap cs-split">
+          <div>
+            <p class="cs-eyebrow">03 · THE BUILD</p>
+            <h2>Scheduled backward from a 20-day deadline.</h2>
+            <p class="cs-side-p">
+              Every checkpoint — silver finish, corporate UV color match, ribbon transfer proof and parallel die-casting — was locked to a backward calendar so all four shipments cleared QC on time.
+            </p>
+
+            <dl class="cs-spec-dl">
+              {buildSpecs.map(([dt, dd]) => (
+                <div class="cs-spec-row">
+                  <dt>{dt}</dt>
+                  <dd>{dd}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div class="cs-timeline">
+            {schedule.map(([step, desc]) => (
+              <article class="cs-step">
+                <h3>{step}</h3>
+                <p>{desc}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · THE OUTCOME -->
+      <section class="cs-sec cs-band">
+        <div class="wrap">
+          <div class="cs-head">
+            <div>
+              <p class="cs-eyebrow">04 · THE OUTCOME</p>
+              <h2>3,000 medals delivered to four regions on schedule.</h2>
+            </div>
+            <p class="cs-note">
+              All four regional batches were cross-checked against a master silver sample so finish and ribbon color stayed identical nationwide.
+            </p>
+          </div>
+
+          <div class="cs-cards-4">
+            {regionalEditions.map(([code, name]) => (
+              <article class="cs-card">
+                <span class="cs-tag">{code}</span>
+                <h3>{name}</h3>
+              </article>
+            ))}
+          </div>
+
+          <blockquote class="cs-quote">
+            <p>
+              “The four designs had to feel like one company-wide program while still speaking to each region — the silver-plated finish and heat-transferred ribbon delivered a ceremonial look without going over budget, and every shipment arrived ahead of hike day.”
+            </p>
+            <footer>CLIENT FEEDBACK · NATIONAL CORPORATE EVENT PROGRAM</footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- NEXT STEP -->
+      <section class="cs-next">
+        <div class="wrap cs-next-inner">
+          <div>
+            <p class="cs-eyebrow">NEXT STEP</p>
+            <h2>Your next event can become a case study too.</h2>
+            <p>
+              Send your logo, reference sketch, estimated quantity, destination and event date — we review design system and schedule feasibility together.
+            </p>
+            <div class="cs-siblings">
+              <span>More projects:</span>
+              <a href={withBase('/projects/challenge-coin/')}>Oceanic Exploration Coin →</a>
+              <a href={withBase('/projects/keychain/')}>Etched Metal Bookmarks →</a>
+            </div>
+          </div>
+          <div class="cs-next-actions">
+            <a class="cs-btn-primary" href={withBase('/contact/?product=medals')} data-open-quote data-quote-product="Medals">
+              Request a Quote →
+            </a>
+            <a class="cs-btn-outline" href={withBase('/products/medals/')}>
+              See Product Family: Custom Medals
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .cs-hero.hero {
+    height: auto;
+    min-height: 520px;
+    padding: 136px 0 64px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+  .cs-hero-grid {
+    position: relative;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    gap: clamp(32px, 4.5vw, 60px);
+    align-items: center;
+  }
+  .cs-crumb {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-dark-muted);
+  }
+  .cs-crumb a:hover { color: var(--color-accent-light); }
+  .cs-kicker {
+    margin: 0 0 14px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .14em;
+    color: var(--color-accent-light);
+  }
+  .cs-hero h1 {
+    margin: 0 0 18px;
+    font: 700 var(--type-hero)/.98 var(--font-display);
+    letter-spacing: -.035em;
+    color: var(--color-dark-ink);
+  }
+  .cs-intro {
+    margin: 0 0 28px;
+    max-width: 58ch;
+    font: 400 var(--type-lead)/1.65 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+  .cs-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 1px solid var(--palette-a-ffffff-18);
+  }
+  .cs-metrics strong {
+    display: block;
+    font: 600 var(--type-subtitle)/1.15 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent-light);
+  }
+  .cs-metrics span {
+    display: block;
+    margin-top: 4px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-dark-muted);
+  }
+  .cs-hero-fig {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    border: 1px solid var(--palette-a-ffffff-18);
+    background: var(--palette-a-111419-92);
+  }
+  .cs-hero-fig img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-hero-fig figcaption {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 6px 10px;
+    background: var(--palette-a-111419-92);
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-dark-ink);
+  }
+  .cs-sec { padding: var(--section-space) 0; }
+  .cs-band {
+    background: var(--color-band);
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .cs-eyebrow {
+    margin: 0 0 12px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-accent);
+  }
+  .cs-split {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .cs-split h2, .cs-head h2, .cs-next h2 {
+    margin: 0;
+    font: 600 var(--type-section-title)/1.08 var(--font-display);
+    letter-spacing: -.028em;
+    color: var(--color-ink);
+  }
+  .cs-prose p, .cs-side-p {
+    margin: 0 0 20px;
+    font: 400 var(--type-body)/1.75 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .cs-side-p { margin-top: 16px; }
+  .cs-checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-hairline-strong);
+  }
+  .cs-checks li {
+    padding: 14px 0 14px 26px;
+    position: relative;
+    border-bottom: 1px solid var(--color-hairline);
+    font: 500 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink);
+  }
+  .cs-checks li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+  }
+  .cs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .cs-note {
+    margin: 0;
+    max-width: 44ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .cs-cards-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .cs-cards-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .cs-card {
+    padding: 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+  }
+  .cs-tag {
+    display: block;
+    margin-bottom: 10px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent);
+  }
+  .cs-card h3 {
+    margin: 0 0 8px;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    color: var(--color-ink);
+  }
+  .cs-card p {
+    margin: 0;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .cs-pair-figs {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .cs-pair-figs figure {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline-strong);
+  }
+  .cs-pair-figs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-pair-figs figcaption {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 10px;
+    background: var(--palette-a-111419-92);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-dark-ink);
+  }
+  .cs-spec-dl {
+    margin: 24px 0 0;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+  }
+  .cs-spec-row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .cs-spec-row:last-child { border-bottom: 0; }
+  .cs-spec-row dt {
+    font: 500 var(--type-meta)/1.35 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+  .cs-spec-row dd {
+    margin: 0;
+    font: 400 var(--type-body)/1.5 var(--font-body);
+    color: var(--color-ink);
+  }
+  .cs-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cs-step {
+    padding: 20px 22px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-ink);
+  }
+  .cs-step h3 {
+    margin: 0 0 6px;
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-ink);
+  }
+  .cs-step p {
+    margin: 0;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .cs-quote {
+    margin: 28px 0 0;
+    padding: 28px 32px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    border-left: 3px solid var(--color-accent);
+  }
+  .cs-quote p {
+    margin: 0 0 14px;
+    max-width: 68ch;
+    font: 400 var(--type-quote)/1.55 var(--font-body);
+    color: var(--color-ink);
+  }
+  .cs-quote footer {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
+  }
+  .cs-next {
+    padding: clamp(64px, 8vw, 104px) 0;
+    background: var(--color-plate);
+  }
+  .cs-next-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+  }
+  .cs-next p:not(.cs-eyebrow) {
+    margin: 14px 0 18px;
+    max-width: 56ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .cs-siblings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font: 500 var(--type-meta)/1.4 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-ink-meta);
+  }
+  .cs-siblings a {
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+  }
+  .cs-next-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: none;
+  }
+  .cs-btn-primary, .cs-btn-outline {
+    min-height: 46px;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .cs-btn-primary {
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+  .cs-btn-primary:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .cs-btn-outline {
+    background: transparent;
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+  }
+  .cs-btn-outline:hover {
+    border-color: var(--color-ink);
+    background: var(--color-band);
+  }
+
+  @media (max-width: 980px) {
+    .cs-hero-grid, .cs-split, .cs-pair-figs { grid-template-columns: 1fr; }
+    .cs-cards-3, .cs-cards-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-head, .cs-next-inner { flex-direction: column; align-items: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .cs-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-cards-3, .cs-cards-4, .cs-spec-row { grid-template-columns: 1fr; }
+    .cs-next-actions { width: 100%; }
+  }
+</style>

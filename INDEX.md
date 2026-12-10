@@ -1,7 +1,7 @@
 # SIARETE 项目索引与待办清单
 
-> **SIARETE**（定制金属制品独立站，含挑战币、奖牌、徽章、珐琅别针等），Astro 7 静态站点，共 6 个页面。
-> 本文档汇总代码架构索引、Design Tokens、素材现状与待办事项（原 `PENDING.md` 已合并至此）。工作规范、红线边界与技能加载方法见 [AGENTS.md](AGENTS.md)。
+> **SIARETE / CM Crafts & Gifts**（定制金属制品独立站，含奖牌、挑战币、珐琅徽章、钥匙扣、冰箱贴、开瓶器、纽扣徽章、袖扣领带夹等 8 大产线），Astro 7 静态站点，共 **29 个页面**。
+> 本文档汇总代码架构索引、Design Tokens、素材现状与待办事项。工作规范、红线边界与技能加载方法见 [AGENTS.md](AGENTS.md)。
 
 ---
 
@@ -12,7 +12,7 @@
 | 工作区路径 | `e:\SIARETE` |
 | 技术栈 | `astro: ^7.4.14`、`@astrojs/check: ^0.9.12`、`typescript: ^5.7.2`（`package.json` 名称 `metal-crafts-astro`） |
 | 构建与部署配置 | `astro.config.mjs`：`site: 'https://injokern.github.io'`、`base: '/siarete'`、`output: 'static'`、`build.assets: '_assets'` |
-| Git 分支与同步 | 远端 `origin = https://github.com/InjokerN/siarete.git`；唯一长期分支 `main`（无版本号，不会再有 v4/v5 等分支）；同步脚本为根目录 `pull.bat` / `push.bat`（GBK 编码） |
+| Git 分支与同步 | 远端 `origin = https://github.com/InjokerN/siarete.git`；唯一长期分支 `main`；同步脚本为根目录 `pull.bat` / `push.bat`（GBK 编码） |
 | CI/CD | `.github/workflows/deploy.yml`：监听 `main` 分支 `push` 及手动触发，Node 22 下执行 `npm ci` + `npm run build` 并部署 `dist/` 至 GitHub Pages |
 | 常用命令 | `npm run dev`（开发）/ `npm run build`（构建）/ `npm run preview`（预览）/ `npm run check`（类型与 Astro 校验） |
 
@@ -20,15 +20,15 @@
 
 | 阶段 | 目标与范围 | 状态 |
 | --- | --- | --- |
-| **Phase 1：首页设计与风格定调** | 评审并重构首页（`index.astro` + `ProductGrid` / `TestimonialConsole` / `ContactSection` / `SiteChrome` 样式），确立全站统一的视觉语言、排版尺度、色彩体系与组件规范，沉淀设计基准 | **已完成（首页 6 段全部定版：统一 `#d9dce0` 单画布、2 行居中页脚、`#products` 2×2 多图浅铝装裱画廊铭牌 + 通栏 `8+` 目录索引带、`#work` 等高紧凑吸顶光学检视台，均已通过构建与双端实景验收；待确认启动 Phase 2）** |
-| **Phase 2：二级页面设计统一** | 依据 Phase 1 定调的设计体系，统一改版其余 5 个二级页面（`products` / `about` / `contact` / `news` / `resources`）的视觉、排版、Token 与响应式布局 | **已完成（5 页全部切换浅锡灰单画布：body.surface-pewter 统一外壳 + warm/旧 palette 别名重映射 + 各页 Phase 2 覆盖层处理 Hero 暗调文字、CTA 浅色收口、墨黑/古铜按钮、eyebrow 去线与字号收敛；已过 check 0 error、build 6 页、Chrome 计算样式与 1440/390 双端溢出实测）** |
-| **Phase 3：内容改写与上线收口** | 统一全站品牌口径与商业文案、替换真实联系方式/证言/本地素材、接入表单后端与询盘弹窗、补齐 SEO/法务页面并完成多端上线验收 | 待启动 |
+| **Phase 1：首页设计与风格定调** | 评审并重构首页（`index.astro` + `ProductGrid` / `TestimonialConsole` / `ContactSection` / `SiteChrome` 样式），确立全站统一的视觉语言、排版尺度、色彩体系与组件规范，沉淀 [DESIGN.md](DESIGN.md) | **已完成** |
+| **Phase 2：二级页面设计统一** | 依据 Phase 1 定调的工业浅锡灰设计体系（`body.surface-pewter`），统一二级页面视觉、滚动态抬升标本板顶栏、排版 Token 与无障碍对比度 | **已完成** |
+| **Phase 3：全站内容重构、23 个新页面扩建与上线收口** | 对照 `site-copy` 全量扩建 29 页路由体系（8 产品详情 + 3 案例详情 + 3 新闻详情 + 1+6 制造指南 + 隐私页 + 404 页），全站清除 `AUREL` 并接入真实工厂信息/评价/联系方式/弹窗表单；后续待替换本地实拍图片与正式表单后端接口 | **进行中（29 页结构、真实商业文案、跨页互链、弹窗表单、Canonical/OG 与隐私/404 已全部落地并通过构建校验；待用户替换本地实拍图与上线前表单接口绑定）** |
 
 ---
 
 ## 二、目录结构、页面与组件索引
 
-### 2.1 目录结构
+### 2.1 目录结构（参考 `CraftsWeb` 归拢规范）
 
 ```text
 e:\SIARETE\
@@ -40,127 +40,101 @@ e:\SIARETE\
 │   ├── assets/                   # 经 Astro / Vite 处理（自动带 base 与 hash）
 │   │   ├── fonts/                # 自托管字体 4 个 woff2
 │   │   └── Home/                 # 首页首屏 3 张素材（avif / jpg）
-│   ├── components/               # 跨页复用与复杂区块组件（共 4 个）
-│   ├── content/                  # 预留内容集合目录（仅 .gitkeep）
-│   ├── data/
-│   │   ├── site.ts               # 站点 meta、轮播、产品、证言、流程、案例、FAQ 等数据
-│   │   └── media.ts              # 素材路径唯一入口（IMG / VIDEO / PREVIEW_IMG / 清单）
-│   ├── layouts/BaseLayout.astro  # HTML 外壳、字体 preload、悬浮滚动条 .overlay-scrollbar-thumb
-│   ├── pages/                    # 6 个页面路由
-│   └── styles/global.css         # 全局样式与 Design Tokens（含首页 #home 浅锡灰覆盖层）
+│   ├── components/               # 跨页共用骨架与首页核心区块组件（共 7 个）
+│   │   ├── SiteChrome.astro
+│   │   ├── QuoteDialogForm.astro
+│   │   ├── ProductGrid.astro
+│   │   ├── TestimonialConsole.astro
+│   │   ├── ContactSection.astro
+│   │   ├── ProductDetailLayout.astro
+│   │   └── GuideDetailLayout.astro
+│   ├── data/                     # 轻量跨页索引元数据与集中媒体映射（共 7 个）
+│   │   ├── site.ts               # withBase()、站点真实联系方式、轮播、案例、流程、买家评价
+│   │   ├── media.ts              # 全站唯一图片/视频路径入口（按业务域 MEDIA 集中收口预览图）
+│   │   ├── products.ts           # 8 大产品目录与双端描述（desc / mobileDesc）
+│   │   ├── crafts.ts             # 定制工艺、特效、包装与电镀标签页数据
+│   │   ├── manufacturing-process.ts # 8 个产品详情页共享的 6 步生产与质检流程
+│   │   ├── news-list.ts          # 3 篇新闻列表元数据与 getRelatedNews() 自动互链函数
+│   │   └── resources.ts          # 资源下载清单与 1+6 制造工艺指南索引及上下篇串联
+│   ├── layouts/BaseLayout.astro  # HTML 外壳、Canonical/OG、可选 noindex、字体 preload、悬浮滚动条
+│   ├── pages/                    # 全站 29 个静态页面路由（层级与 URL 1:1 对应）
+│   │   ├── index.astro
+│   │   ├── about.astro
+│   │   ├── contact.astro
+│   │   ├── resources.astro
+│   │   ├── privacy.astro
+│   │   ├── 404.astro
+│   │   ├── products/             # index.astro + 8 个独立产品详情页
+│   │   ├── projects/             # medal / challenge-coin / keychain 3 个真实案例页
+│   │   ├── news/                 # index.astro + 3 篇报道详情页
+│   │   └── resources/            # metal-craft-guide.astro + metal-craft-guide/ 下 6 篇深度专题
+│   └── styles/global.css         # 全局样式与两层 Design Tokens（含 .surface-pewter 工业浅锡灰外壳）
 ├── AGENTS.md                     # 工作规范与技能触发矩阵
-├── DESIGN.md                     # 全站视觉设计系统基准（工业浅锡灰 + 哑光古铜）
+├── DESIGN.md                     # 全站视觉设计系统基准
 ├── INDEX.md                      # 本文件（索引 + 待办）
 ├── pull.bat / push.bat           # Windows 同步与推送脚本（GBK / cp936）
-├── astro.config.mjs / package.json / tsconfig.json
-└── [排除目录] .astro/、dist/、node_modules/、.git/、.workbuddy/、参考内容/
+└── astro.config.mjs / package.json / tsconfig.json
 ```
 
-### 2.2 页面清单（6 页）
+### 2.2 全站页面清单（共 29 页，统一 `surface="pewter"` 浅锡灰外壳）
 
-| 路由 / 文件 | 视觉主题 | 区块与交互说明 |
-| --- | --- | --- |
-| `/` (`src/pages/index.astro`) | 工业浅锡灰一体化（Hero 为深色纯视觉序幕；滚出 Hero 后顶栏、抽屉、浮钮与页脚均统一为浅锡灰） | 6 段架构：`hero`（100dvh 视频+双图轮播，零按钮/零滚动提示）→ `ProductGrid`（2×2 浅铝装裱多图画廊铭牌 + 通栏 `8+` 延伸品类索引带）→ `about`（无框视差图文）→ `process`（无围框 5 步细线轨）→ `work`（吸顶光学检视台 + 等高紧凑规格工单）→ `TestimonialConsole` → `ContactSection` |
-| `/products/` (`src/pages/products.astro`) | 工业浅锡灰单画布（Hero 暗调序幕） | Hero + `intro-strip` + `01` 产品主推与 4 卡网格 + `02` 工艺细节 + `03` 表面处理选择器（`.custom-visual`）+ `04` 灵感陈列 + `05` 工艺实验室（4 Tab：`Techniques` / `Add-on` / `Package` / `Plating & Color`）+ `06` CTA |
-| `/about/` (`src/pages/about.astro`) | 工业浅锡灰单画布（Hero 暗调序幕） | Hero + 宣言 + 工坊故事 + 5 项制造能力（含 `/products/#...` 跳转）+ 数字栏 + 4 项制造标准 + 引言带 + CTA |
-| `/contact/` (`src/pages/contact.astro`) | 工业浅锡灰单画布（Hero 暗调序幕） | Hero + 导语 + `#enquiry-form` 完整询盘表单（含 `#artwork` 文件选择预览、日期最小限制、toast 演示提示）+ 侧栏直联信息 + 4 步跟进流程 + CTA |
-| `/news/` (`src/pages/news.astro`) | 工业浅锡灰单画布（Hero 暗调序幕） | Hero + 滚动条 + 精选专题 + 可筛选文章索引（`all`/`craft`/`design`/`news`）+ 工坊简讯 + `#newsletter-form` 订阅演示 + CTA |
-| `/resources/` (`src/pages/resources.astro`) | 工业浅锡灰单画布（Hero 暗调序幕） | Hero + 导语 + 快捷导航 + 可筛选 PDF 资料库（6 张占位卡片）+ 技术指南列表（6 个外链占位）+ 咨询引导 + CTA |
+| 分类 | 路由 | 源码文件 | 核心内容与交互 |
+| --- | --- | --- | --- |
+| 首页 | `/` | `src/pages/index.astro` | 100dvh 视频轮播序幕 → `ProductGrid`（2×2 旗舰多图展板 + 4 列紧凑标本卡，8 大产品全直达详情页）→ 中山自有工厂硬指标 → 5 步透明流程 → `#work` 吸顶光学检视台（3 个真实案例直跳 `/projects/*`）→ 3 条真实买家评价 → 直联询盘 |
+| 关于我们 | `/about/` | `src/pages/about.astro` | **无传统 Hero · 一镜到底贯穿式暗房工坊底片**：全页吸顶双底片图层随滚动驱动镜头推拉、聚光移位与光学取景器 HUD + 错落 4 项产能遥测卡 + 左右交替半透暗钢叙事舱（4 条合作承诺、可切换 4 道车间工位控制台、2015–2025 十年轨迹 + ISO/BSCI 认证铭牌、8 大产线直跳与 5 条工厂 FAQ） |
+| 联系我们 | `/contact/` | `src/pages/contact.astro` | **同色连续画布无边界序章**：底层铸币制图同心圆弧/十字准星几何线稿 + 左侧对话引导与快捷预填芯片 + 右侧错落 3 张器物感承诺卡片簇（≤1h 实时响应暗房卡 / 几何印章免费画稿&NDA 卡 / 毫米刻度 7 天实样卡），无硬分割无缝衔接下方 8 品类询盘表单、直联侧栏与 5 条 FAQ |
+| 资源中心 | `/resources/` | `src/pages/resources.astro` | **`100dvh` 满屏大片 Hero + 底部冷锡灰雾化溶解**（零黑白硬切线）+ 3 格快捷导引浮岛跨界桥接 → 原版 6 卡可筛选 PDF 下载中心在前 → 制造工艺指南在后（顶部 `START HERE` 独立通栏长矩形总览入口 + 下方 `G / 01–06` 单列细线列表） |
+| 隐私政策 | `/privacy/` | `src/pages/privacy.astro` | 5 章清晰条款（收集范围、用途、第三方传输、7 工作日删除承诺、GDPR/UK GDPR 权利） |
+| 404 页面 | `/404` | `src/pages/404.astro` | `noindex, follow` 错误引导页（返回首页/产品目录主次入口 + 4 大核心板块导航卡） |
+| 产品目录 | `/products/` | `src/pages/products/index.astro` | **零 Hero · 首屏直入工业标本展厅**：紧凑顶栏铭牌 + 交互检索与双视图控制台（用途场景实时过滤 + `Showroom` 非对称 Bento 8 品类双图滑切展墙 / `Spec Sheet` 横向高密度工程参数对比总表一键切换）+ 5 步下单流程 + `[data-finish]` 表面滤镜选择器 + 4-Tab 工艺定制矩阵 |
+| 产品详情 (×8) | `/products/medals/`<br>`/products/challenge-coins/`<br>`/products/enamel-pins/`<br>`/products/keychains/`<br>`/products/fridge-magnets/`<br>`/products/bottle-openers/`<br>`/products/button-badges/`<br>`/products/cufflinks/` | `src/pages/products/*.astro` | 共享 `ProductDetailLayout`（吸顶罗马数字 `PRODUCT DOSSIER` 目录 + 关联案例横带 + 产品专属询盘），各页内联专属硬核章节（如三面铸币与压铸/冲压对比、软/硬珐琅与 5 种扣具、5 类钥匙扣五金权衡、冰箱贴 6 种墙面磁吸判定表、开瓶器钩型三参数与皇冠盖实测、纽扣徽章 25–58mm 与 3mm 出血规范、袖扣 16mm 冲压与第 3-4 扣法则） |
+| 案例详情 (×3) | `/projects/medal/`<br>`/projects/challenge-coin/`<br>`/projects/keychain/` | `src/pages/projects/*.astro` | `01 The Brief` → `02 The Design` → `03 The Build`（规格表 + 排期/难点）→ `04 The Outcome`（多赛区版本/正反双面拆解 + 客户原声）→ `Next Step`（回链对应产品家族 + 兄弟案例互链） |
+| 新闻列表与详情 (1+3) | `/news/`<br>`/news/dota2-ti-2026/`<br>`/news/summer-2026/`<br>`/news/china-canton-fair-2025/` | `src/pages/news/*.astro` | 列表页采用 **`100dvh` 满屏大片 Hero + 底部雾化溶解 + 主推深度报道大卡跨界上浮桥接**，由 `news-list.ts` 驱动分类筛选；详情页配左侧吸顶 `IN THIS STORY` 目录、买家询盘原声引用块、分章叙事与底部 `getRelatedNews()` 自动交叉推荐 |
+| 制造工艺指南 (1+6) | `/resources/metal-craft-guide/`<br>`.../soft-vs-hard-enamel/`<br>`.../metal-forming-mold-fees/`<br>`.../color-matching-artwork/`<br>`.../plating-durability/`<br>`.../attachments-packaging/`<br>`.../quality-control-tolerances/` | `src/pages/resources/metal-craft-guide.astro` & `metal-craft-guide/*.astro` | 总览页串联 8 步生产链、6 大专题决策摘要与询价前 3 问；6 篇深度专题共享 `GuideDetailLayout`（吸顶目录 + `The Short Answer` + 截面/模具/色差/镀层结构示意框 + 技术对照表 + `The Decision` + 关联产品与上下篇翻页） |
 
-### 2.3 布局与组件职责（1 布局 + 4 组件）
+### 2.3 布局与共用组件职责（1 布局 + 7 组件）
 
-- `src/layouts/BaseLayout.astro`：引入 `global.css`、预加载 4 个自托管 `.woff2` 字体（`?url` 相对导入）、渲染 `#overlay-scrollbar-thumb` 悬浮滚动条及拖拽/定位脚本。
-- `src/components/SiteChrome.astro`：全站外壳——顶部固定导航（带 `BASE_URL` 兼容的 `.is-active` 高亮与 `.is-scrolled` / `.is-menu-open` 状态切换）、页脚（品牌 + `COMPANY` + `PRODUCTS` 8 类双列 + `CONTACT` + 法务声明）、`<dialog id="quote-dialog">` 询盘弹窗骨架、`fab-stack` 右下角 WhatsApp 与回到顶部按钮（`scrollY > 500` 同步显隐）。
-- `src/components/ProductGrid.astro`：首页建筑画廊铭牌展陈（2×2 浅铝抬升装裱展板，4 大旗舰品类各置 2–3 张差异化构图：主图+右下双联镶嵌窗 / 左主图+右侧双层纵排 / 非对称双联对比 / 顶部全景+底部双联栏，零压字、零缩放，悬停古铜游标线与 `EXPLORE SPECS ↗` 滑切；底部通栏 `8+` 全目录索引带引流至 `/products/`）。
-- `src/components/TestimonialConsole.astro`：首页客户证言控制台，读取 `site.ts` 的 `testimonials`，`Inter` 正文引语 + `DM Mono` 订单参数，实现 `tablist`/`tabpanel` 与键盘导航。
-- `src/components/ContactSection.astro`：首页底部询盘联系区（含演示表单提交逻辑与待替换联系要点）。
+- `src/layouts/BaseLayout.astro`：引入 `global.css`、输出 Canonical 与 OpenGraph 元标签、支持可选 `noindex`、预加载 4 个自托管 `.woff2` 字体及 `#overlay-scrollbar-thumb` 悬浮滚动条。
+- `src/components/SiteChrome.astro`：全站外壳——支持 `chromeMode` 三种顶栏模式自适应（`auto` 兼容满屏/雾化 `.hero-dissolve`、`light` 首屏直锁浅锡灰标本板、`dark-canvas` 专供 `/about/` 全程暗房磨砂仪器顶栏直至页脚）、页脚（8 大产品详情直链 + 制造指南 + 隐私政策 + 真实邮箱/WhatsApp）、全局 `<dialog id="quote-dialog">` 弹窗容器与右下角浮动工具栏。
+- `src/components/QuoteDialogForm.astro`：嵌入全局询盘弹窗的完整表单，支持 `data-quote-product` / `data-quote-topic` 自动预填及 `idle / loading / error / success` 四态切换。
+- `src/components/ProductGrid.astro`：首页 8 大产品展陈（上方 2×2 四大主力多图装裱展板 + 下方 4 列紧凑图文标本卡 + 工厂标准与全目录入口带）。
+- `src/components/TestimonialConsole.astro`：首页真实买家评价控制台（`tablist`/`tabpanel` + 方向键无障碍切换）。
+- `src/components/ContactSection.astro`：底部直联询盘区（真实 1 小时回复承诺、邮箱、WhatsApp/WeChat、8 品类下拉与四态校验）。
+- `src/components/ProductDetailLayout.astro`：8 个产品详情页共用工程档案骨架（动态罗马数字 `I–IX` 吸顶目录、规格与对比表通用样式、关联案例横带、底部产品询盘）。
+- `src/components/GuideDetailLayout.astro`：6 篇深度工艺指南共用阅读外壳（面包屑、吸顶章节目录、`The Short Answer`、`The Decision` 与上下篇自动翻页）。
 
 ---
 
 ## 三、Design Tokens 速查（唯一定义：`src/styles/global.css :root`）
 
-### 3.1 字体族与防跳动（FOUT）
-- `--font-mono`：`DM Mono`（400 / 500，导航 / kicker / meta）
-- `--font-body`：`Inter`（400–700，正文 / 导语）
-- `--font-display`：`Space Grotesk`（400–700，Hero / 标题 / 品牌）
-- 三者均自托管于 `src/assets/fonts/`（OFL 1.1），`BaseLayout.astro` 预加载并用 `DM Mono Fallback` / `Inter Fallback` / `Space Grotesk Fallback` 对齐字宽占位。
-
-### 3.2 字号两层体系
-- **尺度层 `--fs-*`（桌面 9 档；`≤640px` 收敛为 5 档，严格 `12px` 起底 / 正文 `15px`）**：
-  `micro` (12px) / `note` (13px) / `body` (15px) / `lead` (17px) / `card` (22px → 18px) / `sub` (26px → 22px) / `section` (`clamp(28px,3.8vw,48px)` → `clamp(26px,7vw,34px)`) / `hero-title` (`clamp(42px,6.2vw,84px)` → `clamp(34px,9.5vw,52px)`) / `hero` (`clamp(56px,8.5vw,132px)` → `clamp(40px,11vw,64px)`).
-- **语义层 `--type-*`（17 个角色，组件唯一引用层）**：
-  `hero` / `display` / `section-title` / `stat` / `brand` / `brand-sub` / `subtitle-lg` / `subtitle` / `subtitle-sm` / `body` / `lead` / `caption` / `meta` / `quote` / `quote-lg` / `table` / `nav`。
-
-### 3.3 颜色体系与主题双轨
-- **高对比冷瓷白 + 精密铸造黑语义层（当前首页预览版，由 `src/styles/global.css` 统一控制）**：
-  `--color-canvas` (`#f7f8fa`) / `--color-band` (`#eceff4`) / `--color-plate` (`#ffffff`) / `--color-plate-hover` (`#f1f4f8`) / `--color-ink` (`#111317`) / `--color-ink-muted` (`#424854`) / `--color-ink-meta` (`#59616e`) / `--color-accent` (`#7a5a30`) / `--color-accent-light` (`#d1b789`) / `--color-hairline` / `--color-hairline-strong` / `--color-foundry` (`#14171c`) / `--color-dark-ink` (`#f4f6f8`) / `--color-success` (`#1f6b47`)。
-- **既有兼容层**：保留原冷白基础 6 条、`--color-*-warm` 二级页暖金 9 条及既有 `--palette-*` 变量（含 6 个待 Phase 2 清理的 `*nan` 命名），确保未改版的 5 个二级页面在 Phase 2 前正常渲染。
+- **字体族**：`--font-mono` (`DM Mono`) / `--font-body` (`Inter`) / `--font-display` (`Space Grotesk`)，全站自托管且零局部未加载字体覆盖。
+- **字号两层体系**：尺度层 `--fs-*`（严格 `12px` 起底 / 正文 `15px`）→ 语义层 `--type-*`（17 个角色，组件与页面唯一引用层）。
+- **颜色两层体系**：调色板 `--palette-*` → 语义层 `--color-*`（`body.surface-pewter` 统一承载浅锡灰/冷瓷白画布、抬升标本板、深碳墨主字、哑光古铜单重点色，以及满屏雾化过渡 `--palette-a-canvas-*`、暗房磨砂玻璃 `--color-foundry-glass*` 与制图线稿 `--color-blueprint-*`）。
 
 ---
 
-## 四、素材现状与媒体策略
+## 四、待办事项（PENDING — 上线前收口清单）
 
-### 4.1 素材现状（以 `src/data/media.ts` 与目录实况为准）
+### P0 · 真实素材与后端接口绑定（待用户侧提供/确认）
+1. **替换临时预览图片为工厂实拍图**：
+   - 当前全站所有页面临时复用的网络预览图已按业务域（`heroes` / `products` / `projects` / `crafts` / `about` / `news`）统一集中收口在 `src/data/media.ts` 的 `MEDIA` 与 `PREVIEW_IMG` 中，零散落硬编码外链。
+   - 后续投放实拍图至 `src/assets/` 或 `public/images/` 后，只需在 `src/data/media.ts` 对应字段替换即可一键更新全站。
+2. **绑定正式表单接收服务与实体 PDF 下载文件**：
+   - `QuoteDialogForm.astro`、`ContactSection.astro`、`contact.astro`、`ProductDetailLayout.astro` 当前均具备完整的前端校验与四态反馈，但按商业安全红线**未硬编码任何明文第三方 API Key**；上线前需接入正式表单端点（如后端 Worker / 环境变量注入的表单服务）。
+   - `resources.astro` 下载库当前点击会唤起预填文档主题的索取弹窗（避免未投放 PDF 时的 404 死链）；实体 PDF 放入 `public/` 后可随时切换为直接下载链接。
 
-| 位置 | 当前文件 | 状态与引用方式 |
-| --- | --- | --- |
-| `src/assets/Home/` | `pexels-photo-7708806.avif`、`home-hero-1.jpg`、`home-hero-2.jpg` | **已就位**；由 `index.astro` 用 `getImage({ format: 'jpg', quality: 80 })` 优化输出（非 WebP），分别用于首屏屏 0 视频底衬与屏 1/2 |
-| `public/videos/` | `metal-craft-hero.mp4`（约 6.95MB）、`metal-craft-hero.webm`（约 2.28MB） | **已就位**；`index.astro` 首屏 `<video>` 采用 `preload="auto"`（无 `loop`、无 `poster`，播放结束自动切至屏 1，开播后淡入底衬图） |
-| `public/images/` | 仅 `.gitkeep`（12 张本地图片均未投放） | **待投放**；当前首页产品/案例/关于配图走 `media.ts` 中 `USE_PREVIEW = true` 的 `PREVIEW_IMG`（9 条 Pexels 外链） |
-| 二级页面配图 | 无本地资源 | `products` / `about` / `contact` / `news` / `resources` 内含 20+ 处硬编码 Unsplash 外链，未纳入 `media.ts` 管理 |
-
-### 4.2 Astro 7 媒体约定
-- **图片**：放入 `src/assets/`，使用 `astro:assets`（`<Image />` / `<Picture />` / `getImage()`）自动转换现代格式、生成响应式尺寸并防 CLS。
-- **视频**：Astro 不处理视频，继续放在 `public/videos/`，通过 `import.meta.env.BASE_URL` 引用并用 WebM (VP9) + MP4 双格式投放（后续可按需接入视频托管/CDN）。
-
----
-
-## 五、待办事项（PENDING）
-
-### P0 · 上线阻塞（真实内容与交互接入）
-1. **统一品牌名称与邮箱**：`SiteChrome.astro` 品牌为 `SIARETE` / `CM Crafts & Gifts`，而 `products.astro`（含 `<title>`）、`about.astro`、`contact.astro`、`news.astro`、`resources.astro` 中仍大量使用 `AUREL METAL WORKS`、`AUREL` 及 `hello@aurelmetalworks.com`，需统一口径。
-2. **替换占位联系方式**：
-   - `src/data/site.ts`：`siteMeta.whatsapp` 仍为占位号 `8613800000000`（会直接影响 `SiteChrome.astro` 页脚与右下角浮动按钮 `wa.me` 链接）。
-   - `src/components/SiteChrome.astro`：页脚 `Email Us` 仍为 `mailto:hello@example.com`。
-   - `src/components/ContactSection.astro`：联系要点仍为 `[WITHIN XX HOURS]`、`[YOUR@EMAIL.COM]`、`[AVAILABLE / NOT AVAILABLE]`。
-3. **接入表单后端与弹窗表单**：
-   - `src/components/ContactSection.astro`（首页询盘）、`src/pages/contact.astro`（`#enquiry-form` 含文件上传仅前端预览）、`src/pages/news.astro`（`#newsletter-form`）目前均为前端拦截演示，尚未连接表单接口 / Email / CRM，且需补齐 `loading` / `error` 状态反馈。
-   - `src/components/SiteChrome.astro`：`<dialog id="quote-dialog">` 弹窗内仍是占位提示文本，待接入独立询盘表单组件。
-4. **替换占位证言与未确认数据**：
-   - `src/data/site.ts`：`testimonials`（Nordik Outdoor Guild 等 4 条）为参考稿占位数据，含具体公差与数量（`0.25mm`、`12,000` 等），上线前须替换为经客户授权的真实内容。
-   - `src/components/ProductGrid.astro`（`craftProfiles`）与 `src/data/site.ts`（`products`、`flagshipSpecs`）中的工艺参数、尺寸范围及页脚法务主体 `CM Crafts & Gifts` 声明均需与业务/法务最终确认。
-5. **替换外部预览图与占位素材**：
-   - 将真实摄影素材放入 `public/images/`（或迁移至 `src/assets/` 走 `astro:assets`），并把 `src/data/media.ts` 的 `USE_PREVIEW` 改为 `false`（注：首页案例区主卡 `.gallery-piece.is-lead .gallery-media` 为 `4:5`，次卡为 `16:10`）。
-   - 清理或替换 5 个二级页面中硬编码的 Unsplash 外链。
-
-### P1 · 功能缺陷、死链与 SEO/合规缺口
-1. **修复跨页锚点失效**：`src/pages/about.astro` 跳转至 `/products/#coins`、`#medals`、`#badges`、`#pins`、`#accessories`，但 `src/pages/products.astro` 中并无对应 `id` 锚点。
-2. **补全 `products.astro` 第 03 节表面处理预览样式**：`src/pages/products.astro` 点击 `.finish-option` 会给 `.custom-visual` 设置 `data-finish`，但缺少对应的 `[data-finish]` CSS 滤镜/视觉响应规则。
-3. **补全或收口内容页占位链接**：
-   - `src/pages/news.astro`：6 篇文章链接 `#article-01`–`#article-06` 无对应正文锚点或详情页。
-   - `src/pages/resources.astro`：6 个 PDF 下载路径（`assets/pdfs/*.pdf`）与 6 个技术指南链接（`technical/*.html`）均未创建文件且未拼接 `import.meta.env.BASE_URL`。
-4. **补齐 SEO 与法务合规基础**：
-   - `src/layouts/BaseLayout.astro` 缺少 OpenGraph（`og:title` / `og:description` / `og:image` / `og:url`）、`<link rel="canonical">`；项目缺少 `robots.txt` 与 `sitemap.xml`。
-   - `SiteChrome.astro` 页脚缺少独立的 Privacy Policy 与 Terms of Service 页面入口。
-
-### P2 · 代码与样式技术债
-1. ~~**清除二级页过时字体覆盖**~~ — **Phase 2 已解决**：`contact` / `news` / `resources` 的 `--font-body: "DM Sans"` 与 `--font-display: "Manrope"` 局部覆盖已删除，回归全局自托管 `Inter` / `Space Grotesk` / `DM Mono`。
-2. **清理兼容层异常命名（可收口）**：`src/styles/global.css :root` 中保留 6 个历史 `*nan` 调色板变量（`--palette-7777nan` / `eeeenan` / `2222nan` / `1111nan` / `ffffnan` / `0000nan`）。Phase 2 后部分已无引用（如 `products.astro` 原 `--palette-1111nan` 的按钮文字已被覆盖层替换），可安全删除或重命名；`global.css` 的 `body.surface-pewter` 兼容映射块内如需引用请一并核对。
-3. **清理冗余数据**：`src/data/site.ts` 中 `flagshipSpecs`、`trustSignals`、`faqs` 及 `products[].spec`（含 `MOQ [XXX]` 占位文案）当前已无组件消费（`slides` 上方“第二行以金色强调”注释亦已过时）；`src/data/media.ts` 中 `unusedAssets` 所列 `public/videos/13646294_1920_1080_24fps.mp4` 已不存在，可一并清理。
-4. **悬浮滚动条微调（非阻塞）**：`BaseLayout.astro` 中 `.overlay-scrollbar-thumb` 当前常显（无 idle 淡出计时器）；`ResizeObserver` 仅监听 `html`/`body`，动态图片加载可能延后刷新高度。
-
-### P3 · 验证缺口
-- 本轮已通过 `npm.cmd run check`（0 errors）与 `npm.cmd run build`（6 页完成），并通过本地浏览器完成桌面 `1440×900` 与移动 `390×844` 首页实景及 `/products/` 回归验收。
-- **尚未验证**：真机移动端、跨浏览器（Safari / Firefox）、表单实际提交及 Lighthouse / Core Web Vitals 实测。
+### P1 · 可选增强项
+1. **SEO 站点地图与爬虫声明**：上线自定义正式域名时补充 `public/robots.txt` 与 `@astrojs/sitemap` 自动生成 `sitemap-index.xml`，并配置默认社交分享图 `og:image`。
+2. **历史兼容调色板清理**：`src/styles/global.css :root` 中保留的 6 个历史 `*nan` 调色板变量可在视觉最终冻结后统一清理。
+3. **跨端实测**：真机 iOS Safari / Android Chrome、真实表单投递及 Lighthouse Core Web Vitals 线上实测。
 
 ---
 
-## 六、已完成里程碑（截至 Phase 1）
+## 五、已完成里程碑
 
-- 升级至 Astro 7（`^7.4.14`）、配置 `/siarete` 子路径及 `.github/workflows/deploy.yml` 自动部署至 GitHub Pages，配套 `pull.bat` / `push.bat` 同步脚本。
-- 全站自托管 `DM Mono` / `Inter` / `Space Grotesk` 字体并配置预加载与度量匹配 Fallback。
-- **Phase 1 完成**：确立 [DESIGN.md](DESIGN.md)（工业浅锡灰 + 深碳墨 + 哑光古铜）；完成首页 6 段深度重构与精细打磨（Pure-Hook Hero 零按钮、全正文统一 `#d9dce0` 单画布、`ProductGrid` 2×2 浅铝装裱多图画廊铭牌 + 通栏 `8+` 全品类索引带、无围框 5 步工艺轨、`#work` 吸顶光学检视台与等高紧凑规格栈、`TestimonialConsole` 正文优化、浅锡灰一体化顶栏/抽屉/浮钮与 2 行全宽居中页脚声明）；彻底清理 `global.css` 三层历史覆盖与死样式，建立 `12px`/`15px` 起底的两层 Token 体系。
-- **Phase 2 完成（二级页面设计统一）**：`BaseLayout` 新增 `surface` prop，全站 6 页统一以 `body.surface-pewter` 承载浅锡灰外壳；`global.css` 全部 `#home` 规则迁移为 `.surface-pewter` 并在该作用域把 `--color-*-warm` 与旧深色 palette 别名重映射到首页语义层；5 个二级页删除 `<span id=home>` hack 与全屏噪点遮罩，清除 DM Sans / Manrope 未加载字体覆盖，并以页尾覆盖层统一 Hero 暗调序幕文字、图片暗底说明、CTA 浅色收口、墨黑主按钮 hover 古铜、eyebrow 去装饰横线与字号收敛。验证：`npm run check` 0 errors / 0 warnings，`npm run build` 6 页通过，Chrome 计算样式实测 5 页 body 背景 `#d9dce0` / 文字 `#141619` / CTA `#cfd3d8` / 按钮 `#141619`，滚动后顶栏 `rgba(217,220,224,0.81~0.92)`，桌面 1440 与移动 390 均无横向溢出。
-- **Phase 2 导航精修**：滚动态顶栏由与画布同色的半透明叠加改为**抬升标本板**（`--color-plate` `#e6e8eb` + 顶边高光 + 2px 古铜底边 + 品牌左侧 3px 古铜游标 + 克制投影），顶部透明态保持不变；同步移除 `SiteChrome.astro` 中已失效的 `--header-alpha` 渐变脚本与 `global.css` 默认层的对应变量。验证：check 0 errors、build 6 页通过、Chrome CDP 实测顶部 `transparent` / 滚动态 `rgb(230,232,235)` + `2px rgb(110,82,46)` + 游标 `3px rgb(110,82,46)`、1440 无溢出、截图观感确认。
-- **首页视觉修正（回退过度"去装饰"）**：前一轮以"去杂志味"为名误将多处视觉重量下调，本轮按"功能控件不可削弱 / 标题回归 token 基准"修正：① Hero 轮播点从 `7×7` 菱形（且误用未定义 token `--palette-a-ffffff-42` 导致非激活态透明、只剩 1 个可见）恢复为 `18×10` 矩形 + 激活态 `34px` 古铜，非激活用已存在的 `--palette-a-ffffff-32`，透明伪元素把点击热区扩至 44px；② Hero h1 从 `--type-section-title`/600 恢复到 `--type-hero`/700/`-.035em`（84px）+ 左侧 2px 古铜游标；③ `.section-heading h2`/`.about-text h2`/`.contact h2` 从 `--type-subtitle`(22px) 恢复到 `--type-section-title`(48px)，消除 about 两栏头重脚轻；④ 区块 padding / 标题下边距恢复 `--section-space`/44px；⑤ fab 从深墨改回浅铝（白底 + 深墨字 + 描边），与白色设计一致；⑥ `ProductGrid` 的 `.pa-index` 重设层级——品类清单升为主体（正文级 + `--color-ink`）、`08+` 标签降为中性注记、`ALL PRODUCTS` 改描边次级按钮。验证：check 0 errors / 0 warnings、build 6 页通过、Chrome CDP 实测 h1=84px/700、三个轮播点全部可见（34px 古铜 + 2×18px 32% 白）、fab 白底深墨字、品类 15px 深墨 > 标签 12px 灰、1440 无横向溢出、截图逐屏确认。**教训已固化进 DESIGN.md：去装饰只删装饰（准星/CAM/公差/VERIFIED），不得削弱控件可见性或下调标题字号。**
-- **首页无障碍与语义修复（按 6 套设计技能审计后的第 1 层硬伤）**：① `prefers-reduced-motion` 下暂停 Hero 视频、露出静帧并手动启动轮播（原 `ended` 不触发会导致卡死）；② 非激活规格卡移除 `opacity:.56`，改用 Token 色阶（`#434952` / `#525a65`），实测对比度 6.60:1 / 5.07:1 过 WCAG AA；③ 移除 `<article data-opt-item>` 的裸 click 与 `cursor:pointer`，交互统一交给左侧原生 `.opt-pick` button，滚动联动保留（消除 article 内嵌链接的交互嵌套）；④ 首页 4 张实物图补 `width/height`。技能审计结论：首页视觉规范本身已高度合规（字距 ≤-0.04em、无 eyebrow、浏览器表面已主题化），真正缺口集中在无障碍与真实性内容（后者属 Phase 3，未动）。验证：check 0 errors、build 6 页、CDP 实测 reduced/normal 两态视频行为正确、色阶计算值符合预期、1440 无溢出。
+- **Phase 1 & Phase 2 完成**：Astro 7 + `/siarete` 子路径自动部署架构、自托管三字体与防跳动 Fallback、工业浅锡灰全站单画布系统（`body.surface-pewter`）、滚动态抬升标本板顶栏及 WCAG AA 无障碍修复。
+- **Phase 3 核心架构与全量 29 页内容落地**：
+  - 彻底清除全站 `AUREL` 虚构品牌名、占位手机号/邮箱与虚构证言，统一为 **`SIARETE` / `CM Crafts & Gifts`** 真实工厂数据（`info@siarete.com`、`+86 153 4321 5723`、广东中山小榄厂址、ISO 9001:2015 & BSCI、真实买家评价）；
+  - 参考 `CraftsWeb` 目录组织规范，将产品与新闻归拢为目录路由并扩建 **23 个新静态页**（8 产品详情页 + 3 精选案例详情页 + 3 新闻详情页 + 1 制造指南总览 + 6 深度工艺指南 + 隐私政策页 + 404 页），全站共 **29 页** 全部互通无死链；
+  - 实装全局询盘弹窗 `QuoteDialogForm.astro`、修复 `/products/` 表面处理 `[data-finish]` 视觉滤镜、补齐 `BaseLayout` Canonical / OpenGraph / `noindex` 支持，并将全站网络预览图按业务域集中收口至 `src/data/media.ts`；
+  - **一级页面差异化首屏与互动体验升级**：打破千篇一律的模板式半屏 Hero——`/about/` 升级为一镜到底贯穿工坊底片 + 滚动镜头推拉叙事，`/products/` 升级为零 Hero 首屏直入 Bento/工程总表双视图标本展厅，`/resources/` 与 `/news/` 升级为 `100dvh` 满屏大片 + 底部雾化溶解与跨界浮岛桥接，`/contact/` 升级为同色连续画布上的制图几何装饰与错落三卡片铺垫序章。

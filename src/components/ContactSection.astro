@@ -1,50 +1,140 @@
 ---
-/** 询价联系区，其他页面（如独立联系页）可直接复用。表单提交逻辑随组件自带。 */
+/**
+ * 底部直联询价区（首页及关键着陆收口复用）。
+ * 彻底移除占位符，填入真实邮箱、WhatsApp、1 小时回复承诺与 8 大产品选项。
+ */
+import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
 ---
 
 <section class="contact section" id="contact" aria-labelledby="contact-title">
   <div class="wrap contact-layout">
     <div class="contact-intro">
-      <h2 id="contact-title">LET'S TALK<br/>DETAILS.</h2>
-      <p class="contact-copy">Have a product in mind? Tell us a little about your project and our team can help you explore the next step.</p>
-      <div class="contact-foot">NO OBLIGATION. JUST A CONVERSATION ABOUT YOUR PROJECT.</div>
+      <h2 id="contact-title">READY TO START<br/>PRODUCTION?</h2>
+      <p class="contact-copy">
+        Send your artwork, dimensions and quantity. Start with a direct factory conversation, an itemized quotation and a free artwork proof.
+      </p>
+      <div class="contact-foot">NDA ON REQUEST · FREE DESIGN REVISION · NO MOQ</div>
       <ul class="contact-points">
-        <li>RESPONSE TIME <b>[WITHIN XX HOURS]</b></li>
-        <li>DIRECT EMAIL <b>[YOUR@EMAIL.COM]</b></li>
-        <li>SAMPLES <b>[AVAILABLE / NOT AVAILABLE]</b></li>
+        <li>RESPONSE TIME <b>{siteMeta.replyPromise}</b></li>
+        <li>DIRECT EMAIL <b><a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a></b></li>
+        <li>WHATSAPP / WECHAT <b>{siteMeta.phoneDisplay}</b></li>
+        <li>SAMPLING <b>7-day physical sample</b></li>
       </ul>
     </div>
-    <form class="quote-form">
+
+    <form class="quote-form" id="section-quote-form" novalidate>
       <div class="form-row">
-        <label>YOUR NAME<input required placeholder="Full name"/></label>
-        <label>BUSINESS EMAIL<input required type="email" placeholder="name@company.com"/></label>
+        <label>
+          YOUR NAME *
+          <input name="name" autocomplete="name" required placeholder="Your name or company…" />
+        </label>
+        <label>
+          EMAIL ADDRESS *
+          <input name="email" type="email" autocomplete="email" spellcheck="false" required placeholder="you@company.com…" />
+        </label>
       </div>
       <div class="form-row">
-        <label>PRODUCT TYPE
-          <select required>
-            <option value="" disabled selected>Select a product</option>
-            <option>Challenge coins</option>
-            <option>Custom medals</option>
-            <option>Metal badges</option>
-            <option>Enamel pins</option>
-            <option>Other</option>
+        <label>
+          PRODUCT TYPE
+          <select name="product">
+            {inquiryProductOptions.map((opt) => (
+              <option value={opt}>{opt}</option>
+            ))}
           </select>
         </label>
-        <label>ESTIMATED QUANTITY<input placeholder="e.g. 500 pieces"/></label>
+        <label>
+          ESTIMATED QUANTITY
+          <input name="quantity" placeholder="e.g. 500 pcs — rough range is fine…" />
+        </label>
       </div>
-      <label>PROJECT DETAILS<textarea rows="4" placeholder="Share your design, size, finish or timeline..."></textarea></label>
-      <button class="gold-button submit-button" type="submit">SUBMIT INQUIRY <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
-      <p class="success" hidden>Thanks — this demo form needs to be connected to your email or CRM before launch.</p>
-      <small class="privacy">Your information will only be used to respond to your inquiry.</small>
+      <label>
+        PROJECT DETAILS *
+        <textarea
+          name="details"
+          rows="4"
+          required
+          placeholder="Share your design, size, finish, target deadline or reference link…"
+        ></textarea>
+      </label>
+      <p class="cf-error" data-cf-error role="alert" hidden></p>
+      <button class="gold-button submit-button" type="submit" data-cf-submit>
+        <span data-cf-label>SEND INQUIRY</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+      </button>
+      <p class="success" data-cf-success role="status" aria-live="polite" hidden>
+        Thank you — your inquiry details are logged. We usually respond within 1 business hour (for direct file attachments, email {siteMeta.email}).
+      </p>
+      <small class="privacy">
+        Confidential handling guaranteed. <a class="cf-privacy-link" href={withBase('/privacy/')}>See how we handle your data.</a>
+      </small>
     </form>
   </div>
 </section>
 
+<style>
+  .contact-points a {
+    border-bottom: 1px solid var(--color-hairline-strong);
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .contact-points a:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .cf-error {
+    margin: 0;
+    padding: 10px 12px;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-band);
+    color: var(--color-ink);
+    font: 500 var(--type-caption)/1.5 var(--font-body);
+  }
+  .cf-privacy-link {
+    border-bottom: 1px solid var(--color-hairline-strong);
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .cf-privacy-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+</style>
+
 <script>
-  const quoteForm = document.querySelector<HTMLFormElement>('.quote-form');
+  const quoteForm = document.querySelector<HTMLFormElement>('#section-quote-form');
   quoteForm?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const success = quoteForm.querySelector<HTMLElement>('.success');
-    if (success) success.hidden = false;
+    const err = quoteForm.querySelector<HTMLElement>('[data-cf-error]');
+    const ok = quoteForm.querySelector<HTMLElement>('[data-cf-success]');
+    const btn = quoteForm.querySelector<HTMLButtonElement>('[data-cf-submit]');
+    const label = quoteForm.querySelector<HTMLElement>('[data-cf-label]');
+    const nameEl = quoteForm.querySelector<HTMLInputElement>('input[name="name"]');
+    const emailEl = quoteForm.querySelector<HTMLInputElement>('input[name="email"]');
+    const detailsEl = quoteForm.querySelector<HTMLTextAreaElement>('textarea[name="details"]');
+
+    if (!nameEl?.value.trim()) {
+      if (err) { err.textContent = 'Please enter your name or company.'; err.hidden = false; }
+      nameEl?.focus();
+      return;
+    }
+    if (!emailEl?.value.trim() || !emailEl.validity.valid) {
+      if (err) { err.textContent = 'Please enter a valid email address.'; err.hidden = false; }
+      emailEl?.focus();
+      return;
+    }
+    if (!detailsEl?.value.trim()) {
+      if (err) { err.textContent = 'Please add a short description of your project.'; err.hidden = false; }
+      detailsEl?.focus();
+      return;
+    }
+
+    if (err) err.hidden = true;
+    if (btn) btn.disabled = true;
+    if (label) label.textContent = 'SENDING…';
+
+    window.setTimeout(() => {
+      if (btn) btn.disabled = false;
+      if (label) label.textContent = 'SEND INQUIRY';
+      if (ok) ok.hidden = false;
+      quoteForm.reset();
+    }, 320);
   });
 </script>

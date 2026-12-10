@@ -1,0 +1,293 @@
+---
+/*
+  PAGE: /products/challenge-coins/
+  FILE: src/pages/products/challenge-coins.astro
+  ROLE: 挑战币产品详情页 — 正反侧三面设计体系、压铸 vs 冲压成型对比、5 种工艺细节、应用场景、质检清单与 FAQ
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { standardProductionSixSteps } from '../../data/manufacturing-process';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'craft', label: 'Design & Craft' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'production', label: 'Production & Quality' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['MOQ', 'No MOQ'],
+  ['Typical Size', '38–55 mm diameter (1.5"–2.2"); custom silhouettes available'],
+  ['Thickness', '3.0–4.5 mm, calibrated for hand weight and 3D relief depth'],
+  ['Material', 'Solid brass, zinc alloy, copper'],
+  ['Plating', 'Gold, silver, bronze, antique finishes, black nickel, dual-tone'],
+  ['Front Face', '3D sculpted relief + soft/hard enamel, print or bare antique'],
+  ['Reverse Face', '3D relief, unit motto, laser-engraved names or sequential serial IDs'],
+  ['Edge (3rd Face)', 'Diamond-cut reeded, cross-cut, rope, smooth polished, or edge-engraved'],
+  ['Packaging', 'Individual OPP bag, acrylic coin capsule, velvet pouch, presentation box'],
+];
+
+const threeFaces = [
+  {
+    tag: 'FACE 01 · IDENTITY SIDE',
+    title: 'Front Face',
+    body: 'The primary emblem, unit crest or corporate mark sits highest in the relief so the center reads first — both in the hand and in photography.',
+  },
+  {
+    tag: 'FACE 02 · STORY SIDE',
+    title: 'Reverse Face',
+    body: 'Core values, dates, coordinates or sequential serial numbers carry the supporting narrative. Planned as one visual system with the front, never filler.',
+  },
+  {
+    tag: 'FACE 03 · MASS & GRIP',
+    title: 'Machined Edge',
+    body: 'Diamond-cut, reeded, rope-patterned or laser-engraved — the perimeter sets tactile mass the instant the coin is handed over.',
+  },
+];
+
+const craftOptions = [
+  ['01 · 3D Relief', 'Depth first', 'Artwork is separated into raised crests and recessed fields before CNC die cutting so light and shadow read without relying on ink.'],
+  ['02 · Edge Machining', 'The third surface', 'Diamond-cut facets, reeded grooves or edge-engraved serial numbers machined after forming for unmistakable mint presence.'],
+  ['03 · Dual-Tone & Antique', 'Layered contrast', 'Hand-relieved antique recesses paired with brushed high points, or masked gold-and-silver dual plating on one coin.'],
+  ['04 · Enamel & Baked Color', 'Color discipline', 'Recessed soft enamel, flush stone-polished hard enamel, kiln-cured baked enamel, or offset print for fine crests.'],
+  ['05 · Collector Upgrades', 'Limited editions', 'Sequential laser numbering, openwork cutouts, glow-in-the-dark fills and custom acrylic display capsules.'],
+];
+
+const applications = [
+  ['Military & Units', 'Unit coins, deployment coins, commander’s recognition and branch anniversaries — the tradition the format was born in.', 'DEPLOYMENT · COMMANDER’S COIN'],
+  ['First Responders', 'Police, fire and EMS coins for commendation, promotion, memorials and academy graduation.', 'RECOGNITION · ACADEMY'],
+  ['Corporate Programs', 'Employee milestones, executive handovers, safety awards and anniversary keepsakes.', 'MILESTONES · EXECUTIVE GIFTS'],
+  ['Commemorative Runs', 'Centennials, retirements and heritage vessels — often serial-numbered on the rim or reverse.', 'SERIALIZED · LIMITED RUN'],
+  ['Esports & Fan Drops', 'Collector coins for gaming tournaments, sports clubs and pop-culture community releases.', 'COLLECTIBLE · ESPORTS'],
+  ['Events & Memberships', 'Challenge finishers, fundraiser tokens and lifetime membership identifiers.', 'MEMBERSHIP · FUNDRAISER'],
+];
+
+const qcChecklist = [
+  'Approved front, reverse and edge profile artwork proof',
+  'Unplated first-shot blank checked for relief height before plating',
+  'Dual-tone masking boundary & Pantone enamel verification under D65 light',
+  'Sequential laser serial-number audit against roster list',
+  'Capsule fit and cushioned carton inspection prior to dispatch',
+];
+
+const faqs = [
+  {
+    q: 'What is the minimum order quantity?',
+    a: 'There is no minimum order quantity. Small 50-piece unit runs and multi-thousand corporate programs are both welcome, with unit price and mold fee quoted transparently.',
+  },
+  {
+    q: 'Should we choose die-struck brass or die-cast zinc alloy?',
+    a: 'Choose die-struck brass when maximum density in the hand and crisp 2D/3D minting are top priority. Choose die-cast zinc alloy when your coin has non-round cutouts, intricate 3D sculptures or larger 50–65 mm diameters at a controlled weight and cost.',
+  },
+  {
+    q: 'Can both sides and the edge be fully custom-designed?',
+    a: 'Yes. Front, reverse and edge are engineered together. Each face can carry independent 3D relief, enamel colors and plating contrast.',
+  },
+  {
+    q: 'What thickness feels right in the hand?',
+    a: 'Standard coins start at 3.0 mm; 3.5–4.0 mm is the sweet spot for deep dual-sided 3D relief and diamond-cut edges without feeling bulky in a capsule.',
+  },
+  {
+    q: 'Can you add sequential serial numbers or individual names?',
+    a: 'Yes. Sequential numbers (e.g. 001/500) or individual roster names are laser-engraved on a dedicated reverse panel or along a smooth rim after plating.',
+  },
+  {
+    q: 'How long do sampling and production take?',
+    a: 'Physical samples take about 7 working days after proof sign-off. Bulk orders typically dispatch around 7 days after sample approval; dual-tone plating or diamond-cut edges may add 2–3 days, confirmed upfront.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Challenge Coins — 3D Relief & Dual Plating | SIARETE"
+  description="Custom challenge coins with deep 3D relief, diamond-cut edges and dual-tone plating for military units, first responders, corporate teams and collectors. No MOQ, 7-day samples."
+  productName="Challenge Coins"
+  kicker="CUSTOM CHALLENGE COINS"
+  headline="A coin built to be held."
+  intro="Born in military units and carried into boardrooms, the challenge coin is a recognition object with unmistakable physical mass — two sculpted faces and one machined edge, built to be handed over and kept."
+  statements={['Weight in the hand.', 'Detail on both faces.', 'A piece worth keeping.']}
+  quickFacts={['No MOQ', '3.0–4.5 mm heavy gauge', '7-day physical sample']}
+  heroImages={[
+    { src: MEDIA.products.challengeCoins, alt: 'Custom 3D die-struck challenge coin', caption: 'Deep 3D relief & antique hand-relieved finish' },
+    { src: MEDIA.projects.coinMain, alt: 'Dual-tone commemorative challenge coin', caption: 'Dual-tone antique bronze & silver plating' },
+    { src: MEDIA.crafts.pkgCapsule, alt: 'Challenge coin in optical acrylic capsule', caption: 'Optical acrylic capsule presentation' },
+  ]}
+  sections={sections}
+  caseStudy={{
+    href: '/projects/challenge-coin/',
+    text: 'See how a 55 mm non-standard marine commemorative coin combined dual-tone bronze/silver plating with sharp openwork relief across 500 pieces.',
+  }}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Every dimension shapes the hand feel.</h2>
+    <p class="pdl-lead">
+      Diameter, thickness, base alloy and rim profile determine whether a coin feels like an heirloom or a token.
+    </p>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>38–55 mm</strong>
+        <span>3.0–4.5 MM GAUGE · DUAL-SIDED 3D</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · DESIGN & CRAFT -->
+  <section class="pdl-sec" id="craft">
+    <p class="pdl-kicker">II · DESIGN &amp; CRAFT</p>
+    <h2 class="pdl-h2">Two faces, one edge, two forming paths.</h2>
+    <p class="pdl-lead">
+      A challenge coin is judged from every angle. We plan front, reverse and perimeter together, then match the alloy route to your relief geometry.
+    </p>
+
+    <div class="pdl-grid-3">
+      {threeFaces.map((f) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{f.tag}</span>
+          <h3>{f.title}</h3>
+          <p>{f.body}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="pdl-table-wrap">
+      <table class="pdl-table">
+        <thead>
+          <tr>
+            <th>Forming Route</th>
+            <th>Base Metal</th>
+            <th>How It Forms</th>
+            <th>Best Fit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Die-Cast</strong></td>
+            <td>Zinc Alloy</td>
+            <td>Molten alloy injected under pressure, capturing complex 3D sculptures, cutouts and non-round silhouettes.</td>
+            <td>Intricate 3D crests, custom cutouts, larger 50–65 mm diameters &amp; balanced unit cost.</td>
+          </tr>
+          <tr>
+            <td><strong>Die-Struck</strong></td>
+            <td>Solid Brass / Copper</td>
+            <td>Solid metal blank struck between hardened dies under high tonnage for maximum density and vertical walls.</td>
+            <td>Heaviest hand weight, classic round minting, razor-sharp lettering &amp; flush hard enamel.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pdl-grid-2">
+      {craftOptions.map(([tag, sub, body]) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{tag}</span>
+          <h3>{sub}</h3>
+          <p>{body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- III · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">III · APPLICATIONS</p>
+    <h2 class="pdl-h2">Where a coin carries weight.</h2>
+    <p class="pdl-lead">
+      From squadron handshakes to numbered esports collector editions.
+    </p>
+
+    <div class="pdl-grid-3">
+      {applications.map(([title, desc, meta]) => (
+        <article class="pdl-card">
+          <h3>{title}</h3>
+          <p>{desc}</p>
+          <span class="pdl-card-meta">{meta}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · PRODUCTION & QUALITY -->
+  <section class="pdl-sec" id="production">
+    <p class="pdl-kicker">IV · PRODUCTION &amp; QUALITY</p>
+    <h2 class="pdl-h2">Checked at the unplated blank first.</h2>
+    <p class="pdl-lead">
+      Relief depth cannot be rescued after plating. We inspect raw struck/cast blanks before electroplating, enamel curing and laser serialization.
+    </p>
+
+    <div class="pdl-steps">
+      {standardProductionSixSteps.map((st) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{st.no}</span>
+          <h3>{st.title}</h3>
+          <p>{st.summary}</p>
+          <span class="pdl-step-gate">{st.checkpoint}</span>
+        </article>
+      ))}
+    </div>
+
+    <div class="qc-box">
+      <h3>5-Point Coin Release Checklist</h3>
+      <ul>
+        {qcChecklist.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- V · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">V · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>
+
+<style>
+  .qc-box {
+    margin-top: 22px;
+    padding: 22px 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    border-left: 3px solid var(--color-accent);
+  }
+  .qc-box h3 {
+    margin: 0 0 12px;
+    font: 600 var(--type-lead)/1.3 var(--font-display);
+    color: var(--color-ink);
+  }
+  .qc-box ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  @media (max-width: 640px) {
+    .qc-box ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

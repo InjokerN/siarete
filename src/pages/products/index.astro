@@ -1,0 +1,1756 @@
+---
+/*
+  PAGE: /products/
+  FILE: src/pages/products/index.astro
+  ROLE: 产品总目录页（零 Hero 直入标本展厅）— 顶部一行检索/双视图控制台 + 非对称 Bento 8 品类动态展墙 / 工程参数总表 + 5 步下单流程 + 表面处理滤镜选择器 + 4-Tab 工艺定制矩阵
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { productCatalog } from '../../data/products';
+import { craftTechniques, craftAddons, packageGroups, platingSwatches } from '../../data/crafts';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+type UseGroup = 'awards' | 'wearables' | 'edc';
+
+const engineeringSpecs: Record<
+  string,
+  {
+    group: UseGroup;
+    groupLabel: string;
+    metals: string;
+    forming: string;
+    dimensions: string;
+    leadTime: string;
+  }
+> = {
+  medals: {
+    group: 'awards',
+    groupLabel: 'Awards & Recognition',
+    metals: 'Zinc Alloy · Brass · Iron',
+    forming: '3D Die-Cast / Stamped + Sublimated Ribbon',
+    dimensions: '50–90 mm · 3.0–5.0 mm thick',
+    leadTime: '~7d sample · 10–14d bulk',
+  },
+  'challenge-coins': {
+    group: 'awards',
+    groupLabel: 'Awards & Recognition',
+    metals: 'Brass · Heavy Zinc Alloy',
+    forming: 'Dual-Sided 3D Relief + Diamond-Cut Edge',
+    dimensions: '38–50 mm · 3.0–4.0 mm thick',
+    leadTime: '~7d sample · 10–14d bulk',
+  },
+  'enamel-pins': {
+    group: 'wearables',
+    groupLabel: 'Pins & Wearables',
+    metals: 'Iron · Brass · Zinc Alloy',
+    forming: 'Hard Enamel / Soft Enamel + Custom Card',
+    dimensions: '18–45 mm · 1.2–2.0 mm thick',
+    leadTime: '~7d sample · 7–12d bulk',
+  },
+  keychains: {
+    group: 'edc',
+    groupLabel: 'EDC & Functional',
+    metals: 'Zinc Alloy · Stamped Iron · Leather',
+    forming: '2D/3D Cast + Matched Split Ring & Clasp',
+    dimensions: '35–65 mm · 2.0–3.5 mm thick',
+    leadTime: '~7d sample · 10–12d bulk',
+  },
+  cufflinks: {
+    group: 'wearables',
+    groupLabel: 'Pins & Wearables',
+    metals: 'Stamped Brass · Zinc Alloy',
+    forming: '16 mm Micro-Relief + Swivel Toggle & Box',
+    dimensions: '15–20 mm cuff · 50–58 mm clip',
+    leadTime: '~7d sample · 10–14d bulk',
+  },
+  'bottle-openers': {
+    group: 'edc',
+    groupLabel: 'EDC & Functional',
+    metals: 'Heavy Zinc Alloy · Stainless Steel',
+    forming: '26 mm Cap-Tested Hook + Relief / Laser',
+    dimensions: '55–120 mm · 2.5–4.5 mm thick',
+    leadTime: '~7d sample · 10–14d bulk',
+  },
+  'fridge-magnets': {
+    group: 'edc',
+    groupLabel: 'EDC & Functional',
+    metals: 'Zinc Alloy · Tinplate · Soft PVC',
+    forming: '0.5–1.0 mm Pull-Tested Rubber / N52 Disc',
+    dimensions: '45–85 mm · Custom silhouette',
+    leadTime: '~7d sample · 8–12d bulk',
+  },
+  'button-badges': {
+    group: 'wearables',
+    groupLabel: 'Pins & Wearables',
+    metals: 'Tinplate Shell + Mylar Film',
+    forming: 'Full-Color Wrapped Print (No Mold Fee)',
+    dimensions: '25 / 32 / 38 / 44 / 58 mm',
+    leadTime: '3–5d sample · 5–7d bulk',
+  },
+};
+
+const enrichedCatalog = productCatalog.map((item) => ({
+  ...item,
+  spec: engineeringSpecs[item.slug] ?? {
+    group: 'edc' as UseGroup,
+    groupLabel: 'Custom Metal',
+    metals: 'Zinc Alloy · Brass',
+    forming: item.craftLine,
+    dimensions: 'Custom size',
+    leadTime: '~7d sample',
+  },
+  hoverImage: item.secondaryImages[0]?.src ?? null,
+  hoverAlt: item.secondaryImages[0]?.alt ?? item.title,
+}));
+
+const orderSteps = [
+  ['01', 'Share Your Idea', 'Send us your artwork, reference sketch, quantity, approximate size or target deadline.'],
+  ['02', 'Get a Quote', 'We review the requirements and return itemized unit pricing, tooling cost and lead time.'],
+  ['03', 'Approve the Proof', 'Receive a free digital artwork proof, revised until the layout is right. Nothing is cut before you sign off.'],
+  ['04', '7-Day Sample', 'Hold a physical sample in about 7 working days so you can verify the relief, plating and weight in hand.'],
+  ['05', 'Production & Shipping', 'Bulk run, 100% inspection, packing and worldwide delivery — typically ~7 days after sample approval.'],
+] as const;
+---
+
+<BaseLayout
+  surface="pewter"
+  title="Custom Metal Products Catalog — SIARETE | CM Crafts & Gifts"
+  description="Browse every category we make — medals, challenge coins, enamel pins, keychains, fridge magnets, bottle openers, button badges and cufflinks. No MOQ, free design & proof, 7-day samples."
+>
+  <SiteChrome chromeMode="light">
+    <main class="catalog-page">
+      <!-- 01 / ZERO-HERO INDUSTRIAL SPECIMEN SHOWROOM (点开首屏直入酷炫产品展墙与工程检索台) -->
+      <section class="showroom-stage" id="catalog">
+        <div class="wrap">
+          <!-- 紧凑建筑感顶栏铭牌（不占半屏，直接把首屏空间留给 8 款产品矩阵） -->
+          <header class="showroom-mast">
+            <div class="mast-title-group">
+              <div class="mast-heading-row">
+                <h1>Product Archive</h1>
+                <span class="mast-count" id="showroom-count">08 / 08 LINES</span>
+              </div>
+              <p>
+                Every custom metal category we tool, plate and inspect under one Zhongshan roof — click any specimen to open its full engineering dossier.
+              </p>
+            </div>
+
+            <ul class="mast-assurances" aria-label="Factory assurances">
+              <li>NO MOQ</li>
+              <li>FREE PROOF</li>
+              <li>7-DAY SAMPLE</li>
+              <li>ISO 9001:2015</li>
+            </ul>
+          </header>
+
+          <!-- 交互控制舱：场景实时过滤 + 展板 Bento / 横向工程参数表 双视图切换 -->
+          <div class="showroom-deck" role="region" aria-label="Catalog filters and view mode">
+            <div class="deck-filters" role="group" aria-label="Filter products by application">
+              <button type="button" class="deck-pill is-active" data-cat-filter="all">
+                All Categories <b>08</b>
+              </button>
+              <button type="button" class="deck-pill" data-cat-filter="awards">
+                Awards &amp; Coins <b>02</b>
+              </button>
+              <button type="button" class="deck-pill" data-cat-filter="wearables">
+                Pins &amp; Wearables <b>03</b>
+              </button>
+              <button type="button" class="deck-pill" data-cat-filter="edc">
+                EDC &amp; Functional <b>03</b>
+              </button>
+            </div>
+
+            <div class="deck-right">
+              <a class="deck-jump" href="#customization">Craft &amp; Plating Lab ↓</a>
+              <div class="view-switch" role="group" aria-label="Switch display mode">
+                <button
+                  type="button"
+                  class="view-btn is-active"
+                  data-view-mode="bento"
+                  aria-pressed="true"
+                  title="Specimen Bento View"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>
+                  <span>Showroom</span>
+                </button>
+                <button
+                  type="button"
+                  class="view-btn"
+                  data-view-mode="table"
+                  aria-pressed="false"
+                  title="Engineering Spec Table View"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                  <span>Spec Sheet</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VIEW A: 非对称 Bento 工业标本展墙（默认首屏直出） -->
+          <div class="bento-wall" id="bento-wall" data-filtered="false">
+            {enrichedCatalog.map((item) => (
+              <a
+                class:list={[
+                  'specimen-tile',
+                  item.tier === 'flagship' ? 'is-flagship' : 'is-core',
+                ]}
+                id={item.anchorId}
+                href={withBase(`/products/${item.slug}/`)}
+                data-product-group={item.spec.group}
+              >
+                <!-- 媒体暗房视窗（支持双图微距滑切、十字标尺角标与动态古铜游标） -->
+                <div class="tile-viewport">
+                  <img
+                    class="tile-img-primary"
+                    src={item.image}
+                    alt={item.title}
+                    width={item.tier === 'flagship' ? '960' : '640'}
+                    height={item.tier === 'flagship' ? '600' : '400'}
+                    loading={item.tier === 'flagship' ? 'eager' : 'lazy'}
+                  />
+                  {item.hoverImage && (
+                    <img
+                      class="tile-img-hover"
+                      src={item.hoverImage}
+                      alt={item.hoverAlt}
+                      width="720"
+                      height="450"
+                      loading="lazy"
+                    />
+                  )}
+                  <span class="tile-corner-no">{item.no}</span>
+                  <span class="tile-dim-chip">{item.spec.dimensions}</span>
+                  <span class="tile-caliper" aria-hidden="true"></span>
+                </div>
+
+                <!-- 标本信息与悬停工程参数抽屉 -->
+                <div class="tile-body">
+                  <div class="tile-head-row">
+                    <span class="tile-group-tag">{item.spec.groupLabel}</span>
+                    <span class="tile-lead-tag">{item.spec.leadTime}</span>
+                  </div>
+
+                  <h2>{item.title}</h2>
+                  <p class="desc-desktop">{item.desc}</p>
+                  <p class="desc-mobile">{item.mobileDesc}</p>
+
+                  <dl class="tile-specs">
+                    <div>
+                      <dt>BASE METALS</dt>
+                      <dd>{item.spec.metals}</dd>
+                    </div>
+                    <div>
+                      <dt>CRAFT ROUTE</dt>
+                      <dd>{item.spec.forming}</dd>
+                    </div>
+                  </dl>
+
+                  <div class="tile-foot">
+                    <div class="tile-pills">
+                      {item.tags.slice(0, item.tier === 'flagship' ? 4 : 2).map((t) => (
+                        <span>{t}</span>
+                      ))}
+                    </div>
+                    <span class="tile-open">
+                      Open Dossier
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <!-- VIEW B: 高密度横向工程参数对比总表（一键切换，采购快速比对） -->
+          <div class="spec-sheet-view" id="spec-sheet-view" hidden>
+            <div class="spec-table-scroll">
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th>Line</th>
+                    <th>Category</th>
+                    <th>Base Metals</th>
+                    <th>Primary Forming &amp; Finish</th>
+                    <th>Typical Dimensions</th>
+                    <th>Lead Time</th>
+                    <th>Dossier</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {enrichedCatalog.map((item) => (
+                    <tr data-product-group={item.spec.group}>
+                      <td class="col-no">{item.no}</td>
+                      <td class="col-cat">
+                        <a class="table-cat-link" href={withBase(`/products/${item.slug}/`)}>
+                          <img src={item.image} alt={item.title} width="64" height="44" loading="lazy" />
+                          <div>
+                            <strong>{item.title}</strong>
+                            <span>{item.spec.groupLabel}</span>
+                          </div>
+                        </a>
+                      </td>
+                      <td>{item.spec.metals}</td>
+                      <td>{item.spec.forming}</td>
+                      <td class="col-mono">{item.spec.dimensions}</td>
+                      <td class="col-mono">{item.spec.leadTime}</td>
+                      <td class="col-act">
+                        <a class="table-open-btn" href={withBase(`/products/${item.slug}/`)}>
+                          Inspect →
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 / HOW TO ORDER -->
+      <section class="cat-sec cat-band" id="how-to-order">
+        <div class="wrap">
+          <div class="cat-head">
+            <div>
+              <h2>From your idea to the finished product.</h2>
+            </div>
+            <p class="cat-note">Five controlled steps, with your written sign-off at every key checkpoint.</p>
+          </div>
+
+          <div class="cat-steps">
+            {orderSteps.map(([no, title, body]) => (
+              <article class="cat-step">
+                <span class="cat-step-no">{no}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 / SURFACE FINISH DIRECTION SELECTOR (with real [data-finish] CSS visual filters!) -->
+      <section class="cat-sec">
+        <div class="wrap cat-finish-shell">
+          <div class="cat-finish-copy">
+            <h2>One relief.<br/>Different metal moods.</h2>
+            <p>
+              Plating tone changes how light reads across raised lines and recessed valleys. Switch finishes on the specimen viewport to preview common metallurgy directions.
+            </p>
+            <a class="cat-text-link" href={withBase('/resources/metal-craft-guide/plating-durability/')}>
+              Read the plating durability guide →
+            </a>
+          </div>
+
+          <div class="custom-visual" data-finish="antique">
+            <img
+              id="finishImage"
+              src={MEDIA.crafts.platingMacro}
+              alt="Electroplated relief specimen preview"
+              width="1200"
+              height="750"
+              loading="lazy"
+            />
+            <div class="finish-ui">
+              <div class="finish-label">EXPLORE FINISH DIRECTIONS</div>
+              <div class="finish-options">
+                <button type="button" class="finish-option" data-finish="antique" aria-pressed="true">Antique bronze</button>
+                <button type="button" class="finish-option" data-finish="silver" aria-pressed="false">Bright silver</button>
+                <button type="button" class="finish-option" data-finish="black" aria-pressed="false">Black nickel</button>
+                <button type="button" class="finish-option" data-finish="gold" aria-pressed="false">Satin 24K gold</button>
+              </div>
+              <p class="finish-description" id="finishDescription">
+                Hand-relieved dark oxidized recesses paired with brushed bronze highlights to accentuate 3D relief.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 / CUSTOMIZATION MATRIX (4 Tabs linked to Craft Guides) -->
+      <section class="cat-sec cat-band" id="customization">
+        <div class="wrap">
+          <div class="cat-head">
+            <div>
+              <h2>Make the product your own.</h2>
+            </div>
+            <div>
+              <p class="cat-note">
+                Choose from different crafts, special effects, packaging tiers and platings to build an object around your artwork.
+              </p>
+              <a class="cat-text-link" href={withBase('/resources/metal-craft-guide/')}>
+                Explore Manufacturing Guides →
+              </a>
+            </div>
+          </div>
+
+          <div class="lab-nav" role="tablist" aria-label="Customization options">
+            <button class="lab-tab active" type="button" role="tab" id="tab-techniques" aria-controls="pane-techniques" aria-selected="true" data-pane="pane-techniques">
+              <span>01 / CORE PROCESSES</span>
+              <strong>Techniques</strong>
+            </button>
+            <button class="lab-tab" type="button" role="tab" id="tab-addon" aria-controls="pane-addon" aria-selected="false" data-pane="pane-addon">
+              <span>02 / SPECIAL EFFECTS</span>
+              <strong>Add-on</strong>
+            </button>
+            <button class="lab-tab" type="button" role="tab" id="tab-package" aria-controls="pane-package" aria-selected="false" data-pane="pane-package">
+              <span>03 / PRESENTATION</span>
+              <strong>Package</strong>
+            </button>
+            <button class="lab-tab" type="button" role="tab" id="tab-plating" aria-controls="pane-plating" aria-selected="false" data-pane="pane-plating">
+              <span>04 / METALLURGY</span>
+              <strong>Plating &amp; Color</strong>
+            </button>
+          </div>
+
+          <!-- Tab 1: Techniques -->
+          <div id="pane-techniques" class="lab-pane active" role="tabpanel" aria-labelledby="tab-techniques">
+            <div class="lab-cards-grid">
+              {craftTechniques.map((tech) => (
+                <article class="lab-card">
+                  <div class="lab-card-img">
+                    <img src={tech.image} alt={tech.name} width="640" height="380" loading="lazy" />
+                    <span>{tech.no} · {tech.badge}</span>
+                  </div>
+                  <div class="lab-card-body">
+                    <h3>{tech.name}</h3>
+                    <p class="desc-desktop">{tech.desc}</p>
+                    <p class="desc-mobile">{tech.mobileDesc}</p>
+                    {tech.guideHref && (
+                      <a class="lab-guide-link" href={withBase(tech.guideHref)}>
+                        {tech.guideLabel ?? 'Read the guide'} →
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <!-- Tab 2: Add-on -->
+          <div id="pane-addon" class="lab-pane" role="tabpanel" aria-labelledby="tab-addon">
+            <div class="lab-cards-grid">
+              {craftAddons.map((addon) => (
+                <article class="lab-card">
+                  <div class="lab-card-img">
+                    <img src={addon.image} alt={addon.name} width="640" height="380" loading="lazy" />
+                    <span>{addon.no} · {addon.tag}</span>
+                  </div>
+                  <div class="lab-card-body">
+                    <h3>{addon.name}</h3>
+                    <p class="desc-desktop">{addon.desc}</p>
+                    <p class="desc-mobile">{addon.mobileDesc}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <!-- Tab 3: Package -->
+          <div id="pane-package" class="lab-pane" role="tabpanel" aria-labelledby="tab-package">
+            <div class="pkg-groups">
+              {packageGroups.map((grp) => (
+                <article class="pkg-group-card">
+                  <div class="pkg-group-media">
+                    <img src={grp.image} alt={grp.group} width="720" height="420" loading="lazy" />
+                  </div>
+                  <div class="pkg-group-body">
+                    <h3 class="pkg-group-title">{grp.group}</h3>
+                    <p class="pkg-summary">{grp.summary}</p>
+                    <ul class="pkg-items">
+                      {grp.items.map((it) => (
+                        <li>
+                          <strong>{it.name}</strong>
+                          <span>{it.note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <p class="pkg-guide-note">
+              Need backing-card dimensions or clutch pairing rules?
+              <a href={withBase('/resources/metal-craft-guide/attachments-packaging/')}>Read the Attachments &amp; Packaging guide →</a>
+            </p>
+          </div>
+
+          <!-- Tab 4: Plating & Color -->
+          <div id="pane-plating" class="lab-pane" role="tabpanel" aria-labelledby="tab-plating">
+            <div class="plating-box">
+              <div class="plating-controls">
+                <h3>Shiny, antique, satin matte &amp; dual-tone.</h3>
+                <p class="plating-intro">
+                  Standard platings include shiny gold, silver, nickel and bronze, hand-relieved antique finishes, micro-blasted satin matte and masked dual-tone combinations.
+                </p>
+                <div class="swatch-list" id="platingSwatches">
+                  {platingSwatches.map((sw, idx) => (
+                    <button
+                      type="button"
+                      class:list={['swatch-btn', idx === 0 && 'active']}
+                      data-code={sw.code}
+                      data-desc={sw.desc}
+                      data-filter={sw.filter}
+                    >
+                      <span class:list={['swatch-dot', `tone-${sw.tone}`]}></span>
+                      <span>{sw.name}</span>
+                    </button>
+                  ))}
+                </div>
+                <a class="cat-text-link" href={withBase('/resources/metal-craft-guide/plating-durability/')}>
+                  Read the plating guide →
+                </a>
+              </div>
+
+              <div class="plating-stage">
+                <figure class="plating-frame" id="platingFrame">
+                  <img src={MEDIA.crafts.platingMacro} alt="Electroplating surface macro" width="960" height="640" loading="lazy" />
+                  <figcaption class="plating-readout">
+                    <strong id="platingCode">{platingSwatches[0].code}</strong>
+                    <span id="platingDesc">{platingSwatches[0].desc}</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing CTA -->
+      <section class="cat-cta">
+        <div class="wrap cat-cta-inner">
+          <div>
+            <h2>Let’s make something worth keeping.</h2>
+            <p>
+              Send artwork, quantity, size and deadline — you will receive suitable craft options, tooling cost and lead time in one clear reply.
+            </p>
+          </div>
+          <a class="cat-primary-btn" href={withBase('/contact/')}>Start Your Project →</a>
+        </div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  /* ===== 01 · ZERO-HERO INDUSTRIAL SHOWROOM STAGE ===== */
+  .showroom-stage {
+    padding: calc(82px + clamp(28px, 3.5vw, 44px)) 0 var(--section-space);
+    background: var(--color-canvas);
+  }
+
+  .showroom-mast {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--color-hairline-strong);
+  }
+
+  .mast-heading-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .showroom-mast h1 {
+    margin: 0;
+    font: 700 var(--type-section-title)/1.02 var(--font-display);
+    letter-spacing: -.032em;
+    color: var(--color-ink);
+  }
+
+  .mast-count {
+    padding: 4px 10px;
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .1em;
+  }
+
+  .mast-title-group p {
+    margin: 10px 0 0;
+    max-width: 64ch;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .mast-assurances {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .mast-assurances li {
+    padding: 7px 12px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    font: 500 var(--type-meta)/1.1 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink);
+  }
+
+  /* 交互检索与双视图控制台 */
+  .showroom-deck {
+    margin: 18px 0 24px;
+    padding: 12px 14px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .deck-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .deck-pill {
+    min-height: 38px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--color-hairline);
+    background: var(--color-canvas);
+    color: var(--color-ink-muted);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+  }
+
+  .deck-pill b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent);
+  }
+
+  .deck-pill:hover,
+  .deck-pill.is-active {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  .deck-pill:hover b,
+  .deck-pill.is-active b {
+    color: var(--color-accent-light);
+  }
+
+  .deck-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .deck-jump {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+    padding-bottom: 2px;
+  }
+
+  .view-switch {
+    display: inline-flex;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-canvas);
+  }
+
+  .view-btn {
+    min-height: 38px;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink-muted);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+  }
+
+  .view-btn + .view-btn {
+    border-left: 1px solid var(--color-hairline-strong);
+  }
+
+  .view-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .view-btn.is-active {
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  /* VIEW A: 12-Column Asymmetric Bento Wall */
+  .bento-wall {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .bento-wall[hidden] {
+    display: none;
+  }
+
+  .specimen-tile {
+    grid-column: span 4;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    scroll-margin-top: 104px;
+    position: relative;
+    transition: border-color .24s ease, transform .24s cubic-bezier(.22, 1, .36, 1), background-color .24s ease;
+  }
+
+  /* 两大王牌品类在全量视图下占 6+6 双雄宽幅暗房展位 */
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship {
+    grid-column: span 6;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    border-color: var(--color-foundry);
+  }
+
+  /* 分类过滤激活时，自动均衡铺满行宽，避免残缺空洞 */
+  .bento-wall[data-filtered="true"] .specimen-tile {
+    grid-column: span 6;
+  }
+
+  .specimen-tile.is-hidden {
+    display: none;
+  }
+
+  .specimen-tile:hover {
+    border-color: var(--color-accent);
+    transform: translateY(-3px);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship:hover {
+    border-color: var(--color-accent-light);
+  }
+
+  .tile-viewport {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    margin: 10px 10px 0;
+    overflow: hidden;
+    background: var(--color-foundry);
+  }
+
+  .tile-viewport img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity .42s ease, transform .65s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .tile-img-hover {
+    opacity: 0;
+  }
+
+  .specimen-tile:hover .tile-img-primary {
+    transform: scale(1.04);
+  }
+
+  .specimen-tile:hover .tile-img-hover {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  .tile-corner-no {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    padding: 4px 9px;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+    font: 500 var(--type-meta)/1.1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .1em;
+    color: var(--color-accent-light);
+  }
+
+  .tile-dim-chip {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+    padding: 5px 10px;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+    font: 500 var(--type-meta)/1.1 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-dark-ink);
+  }
+
+  /* 悬停古铜卡尺游标扫过线 */
+  .tile-caliper {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    z-index: 3;
+    background: var(--color-accent-light);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .34s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .specimen-tile:hover .tile-caliper {
+    transform: scaleX(1);
+  }
+
+  .tile-body {
+    flex: 1;
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tile-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-head-row {
+    color: var(--color-dark-muted);
+  }
+
+  .tile-lead-tag {
+    color: var(--color-accent);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-lead-tag {
+    color: var(--color-accent-light);
+  }
+
+  .tile-body h2 {
+    margin: 0;
+    font: 600 var(--type-subtitle)/1.2 var(--font-display);
+    letter-spacing: -.018em;
+    color: var(--color-ink);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-body h2 {
+    font-size: var(--type-subtitle-sm);
+    color: var(--color-dark-ink);
+  }
+
+  .tile-body p {
+    margin: 0;
+    font: 400 var(--type-body)/1.58 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-body p {
+    color: var(--color-dark-muted);
+  }
+
+  .tile-specs {
+    margin: 4px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--color-hairline);
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 12px;
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-specs {
+    border-top-color: var(--color-dark-hairline);
+  }
+
+  .tile-specs dt {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-ink-meta);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-specs dt {
+    color: var(--color-accent-light);
+  }
+
+  .tile-specs dd {
+    margin: 4px 0 0;
+    font: 500 var(--type-caption)/1.45 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-specs dd {
+    color: var(--color-dark-ink);
+  }
+
+  .tile-foot {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-foot {
+    border-top-color: var(--color-dark-hairline);
+  }
+
+  .tile-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tile-pills span {
+    padding: 4px 8px;
+    background: var(--color-band);
+    border: 1px solid var(--color-hairline);
+    font: 500 var(--type-meta)/1.15 var(--font-mono);
+    color: var(--color-ink);
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-pills span {
+    background: var(--palette-a-ffffff-06);
+    border-color: var(--color-dark-hairline);
+    color: var(--color-dark-ink);
+  }
+
+  .tile-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .bento-wall[data-filtered="false"] .specimen-tile.is-flagship .tile-open {
+    color: var(--color-accent-light);
+  }
+
+  .tile-open svg {
+    width: 14px;
+    height: 14px;
+    transition: transform .2s ease;
+  }
+
+  .specimen-tile:hover .tile-open svg {
+    transform: translateX(4px);
+  }
+
+  /* VIEW B: Engineering Spec Table */
+  .spec-sheet-view[hidden] {
+    display: none;
+  }
+
+  .spec-table-scroll {
+    overflow-x: auto;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 880px;
+    text-align: left;
+  }
+
+  .spec-table th {
+    padding: 14px 16px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .spec-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--color-hairline);
+    font: 400 var(--type-table)/1.5 var(--font-body);
+    color: var(--color-ink);
+    vertical-align: middle;
+  }
+
+  .spec-table tr.is-hidden {
+    display: none;
+  }
+
+  .spec-table tbody tr:hover td {
+    background: var(--color-plate-hover);
+  }
+
+  .col-no {
+    font: 500 var(--type-meta)/1 var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-accent) !important;
+  }
+
+  .col-mono {
+    font: 500 var(--type-meta)/1.4 var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table-cat-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .table-cat-link img {
+    width: 60px;
+    height: 42px;
+    object-fit: cover;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline);
+    flex: none;
+  }
+
+  .table-cat-link strong {
+    display: block;
+    font: 600 var(--type-body)/1.25 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .table-cat-link span {
+    display: block;
+    font: 400 var(--type-meta)/1.3 var(--font-mono);
+    color: var(--color-ink-meta);
+  }
+
+  .table-open-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border: 1px solid var(--color-hairline-strong);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    white-space: nowrap;
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+  }
+
+  .table-open-btn:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  /* ===== DOWNSTREAM SECTIONS (02–04 & CTA) ===== */
+  .cat-sec {
+    padding: var(--section-space) 0;
+    scroll-margin-top: 96px;
+  }
+
+  .cat-band {
+    background: var(--color-band);
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .cat-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+
+  .cat-head h2,
+  .cat-finish-copy h2,
+  .cat-cta h2 {
+    margin: 0;
+    font: 600 var(--type-section-title)/1.08 var(--font-display);
+    letter-spacing: -.028em;
+    color: var(--color-ink);
+  }
+
+  .cat-note {
+    margin: 0;
+    max-width: 46ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .cat-text-link {
+    display: inline-block;
+    margin-top: 12px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+    padding-bottom: 3px;
+  }
+
+  .desc-mobile {
+    display: none;
+  }
+
+  /* 5-Step How to Order */
+  .cat-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .cat-step {
+    padding: 22px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    border-top: 2px solid var(--color-ink);
+  }
+
+  .cat-step-no {
+    display: inline-block;
+    margin-bottom: 10px;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .1em;
+    color: var(--color-accent);
+  }
+
+  .cat-step h3 {
+    margin: 0 0 8px;
+    font: 600 var(--type-lead)/1.28 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .cat-step p {
+    margin: 0;
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  /* 03 Surface Finish Selector + [data-finish] CSS visual filters */
+  .cat-finish-shell {
+    display: grid;
+    grid-template-columns: .88fr 1.12fr;
+    gap: clamp(28px, 4.5vw, 56px);
+    align-items: center;
+  }
+
+  .cat-finish-copy p {
+    margin: 16px 0 8px;
+    max-width: 46ch;
+    font: 400 var(--type-body)/1.7 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .custom-visual {
+    position: relative;
+    min-height: 440px;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline-strong);
+    overflow: hidden;
+  }
+
+  .custom-visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter .35s ease;
+  }
+
+  .custom-visual[data-finish="antique"] img {
+    filter: sepia(0.82) brightness(0.84) contrast(1.2);
+  }
+
+  .custom-visual[data-finish="silver"] img {
+    filter: grayscale(1) brightness(1.12) contrast(1.08);
+  }
+
+  .custom-visual[data-finish="black"] img {
+    filter: grayscale(0.6) brightness(0.72) contrast(1.24);
+  }
+
+  .custom-visual[data-finish="gold"] img {
+    filter: sepia(0.76) saturate(1.25) brightness(1.06) contrast(1.05);
+  }
+
+  .finish-ui {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    z-index: 2;
+    padding: 18px 20px;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+  }
+
+  .finish-label {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .12em;
+    color: var(--color-accent-light);
+    margin-bottom: 12px;
+  }
+
+  .finish-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .finish-option {
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--palette-a-ffffff-25);
+    background: transparent;
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+
+  .finish-option[aria-pressed="true"] {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent-light);
+    color: var(--color-foundry);
+  }
+
+  .finish-description {
+    margin: 12px 0 0;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  /* 04 Customization Lab Tabs */
+  .lab-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-plate);
+    margin-bottom: 24px;
+  }
+
+  .lab-tab {
+    padding: 18px 20px;
+    border: 0;
+    border-right: 1px solid var(--color-hairline);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: background-color .2s ease, color .2s ease;
+  }
+
+  .lab-tab:last-child {
+    border-right: 0;
+  }
+
+  .lab-tab span {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
+  }
+
+  .lab-tab strong {
+    font: 600 var(--type-lead)/1.2 var(--font-display);
+  }
+
+  .lab-tab.active {
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  .lab-tab.active span {
+    color: var(--color-accent-light);
+  }
+
+  .lab-pane {
+    display: none;
+  }
+
+  .lab-pane.active {
+    display: block;
+  }
+
+  .lab-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .lab-card {
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab-card-img {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-foundry);
+  }
+
+  .lab-card-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lab-card-img span {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: 4px 8px;
+    background: var(--palette-a-111419-92);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-dark-ink);
+  }
+
+  .lab-card-body {
+    flex: 1;
+    padding: 18px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lab-card-body h3 {
+    margin: 0;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .lab-card-body p {
+    margin: 0;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .lab-guide-link {
+    margin-top: auto;
+    padding-top: 12px;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .pkg-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .pkg-group-card {
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pkg-group-media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-foundry);
+  }
+
+  .pkg-group-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pkg-group-body {
+    padding: 22px 24px;
+  }
+
+  .pkg-group-title {
+    margin: 0 0 8px;
+    font: 600 var(--type-subtitle)/1.22 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .pkg-summary {
+    margin: 0 0 16px;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pkg-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .pkg-items li {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .pkg-items strong {
+    font: 600 var(--type-body)/1.4 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .pkg-items span {
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pkg-guide-note {
+    margin: 18px 0 0;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pkg-guide-note a {
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+    margin-left: 6px;
+  }
+
+  .plating-box {
+    display: grid;
+    grid-template-columns: .95fr 1.05fr;
+    gap: 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+    padding: 24px;
+    align-items: center;
+  }
+
+  .plating-controls h3 {
+    margin: 0 0 10px;
+    font: 600 var(--type-subtitle-sm)/1.2 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .plating-intro {
+    margin: 0 0 18px;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .swatch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .swatch-btn {
+    padding: 12px 14px;
+    border: 1px solid var(--color-hairline-strong);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 500 var(--type-caption)/1.3 var(--font-mono);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .swatch-btn.active {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  .swatch-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1px solid var(--color-hairline-strong);
+    flex: none;
+  }
+
+  .tone-gold { background: var(--color-accent-light); }
+  .tone-silver { background: var(--color-band); }
+  .tone-bronze { background: var(--color-accent); }
+  .tone-black { background: var(--color-foundry); }
+
+  .plating-frame {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: var(--color-foundry);
+    transition: filter .35s ease;
+  }
+
+  .plating-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .plating-readout {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    padding: 12px 14px;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+    color: var(--color-dark-ink);
+  }
+
+  .plating-readout strong {
+    display: block;
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-accent-light);
+    margin-bottom: 4px;
+  }
+
+  .plating-readout span {
+    display: block;
+    font: 400 var(--type-caption)/1.5 var(--font-body);
+    color: var(--color-dark-muted);
+  }
+
+  .cat-cta {
+    padding: clamp(64px, 8vw, 108px) 0;
+    background: var(--color-plate);
+  }
+
+  .cat-cta-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+  }
+
+  .cat-cta p {
+    margin: 14px 0 0;
+    max-width: 56ch;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .cat-primary-btn {
+    min-height: 48px;
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+
+  .cat-primary-btn:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  @media (max-width: 1060px) {
+    .showroom-mast {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .mast-assurances {
+      justify-content: flex-start;
+    }
+    .specimen-tile,
+    .bento-wall[data-filtered="false"] .specimen-tile.is-flagship,
+    .bento-wall[data-filtered="true"] .specimen-tile {
+      grid-column: span 6;
+    }
+    .lab-cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cat-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cat-finish-shell,
+    .plating-box {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .pkg-groups {
+      grid-template-columns: 1fr;
+    }
+    .lab-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cat-head,
+    .cat-cta-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .deck-jump {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .desc-desktop {
+      display: none;
+    }
+    .desc-mobile {
+      display: block;
+    }
+    .specimen-tile,
+    .bento-wall[data-filtered="false"] .specimen-tile.is-flagship,
+    .bento-wall[data-filtered="true"] .specimen-tile {
+      grid-column: 1 / -1;
+    }
+    .tile-specs {
+      grid-template-columns: 1fr;
+    }
+    .lab-cards-grid,
+    .cat-steps,
+    .lab-nav {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // 1) 首屏标本展厅：用途场景筛选 + Showroom Bento / Spec Sheet 双视图切换
+  const filterPills = [...document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]')];
+  const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view-mode]')];
+  const bentoWall = document.getElementById('bento-wall');
+  const specView = document.getElementById('spec-sheet-view');
+  const countEl = document.getElementById('showroom-count');
+  const bentoTiles = [...document.querySelectorAll<HTMLElement>('#bento-wall [data-product-group]')];
+  const tableRows = [...document.querySelectorAll<HTMLElement>('#spec-sheet-view tr[data-product-group]')];
+
+  filterPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const target = pill.dataset.catFilter ?? 'all';
+      filterPills.forEach((p) => p.classList.toggle('is-active', p === pill));
+      if (bentoWall) bentoWall.dataset.filtered = String(target !== 'all');
+
+      let visible = 0;
+      bentoTiles.forEach((tile) => {
+        const match = target === 'all' || tile.dataset.productGroup === target;
+        tile.classList.toggle('is-hidden', !match);
+        if (match) visible += 1;
+      });
+      tableRows.forEach((row) => {
+        const match = target === 'all' || row.dataset.productGroup === target;
+        row.classList.toggle('is-hidden', !match);
+      });
+
+      if (countEl) {
+        countEl.textContent = `${String(visible).padStart(2, '0')} / 08 LINES`;
+      }
+    });
+  });
+
+  viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.viewMode ?? 'bento';
+      viewBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (bentoWall) bentoWall.hidden = mode !== 'bento';
+      if (specView) specView.hidden = mode !== 'table';
+    });
+  });
+
+  // 2) 表面处理滤镜选择器
+  const finishCopy: Record<string, string> = {
+    antique: 'Hand-relieved dark oxidized recesses paired with brushed bronze highlights to accentuate 3D relief.',
+    silver: 'A clean, bright metallic surface that gives fine lines and crisp lettering a contemporary architectural feel.',
+    black: 'A deep gunmetal mirror tone creating dramatic contrast against bright hard enamel and polished edges.',
+    gold: 'Micro-blasted 24K satin gold plating that diffuses glare while preserving warm precious-metal presence.',
+  };
+
+  const finishDescription = document.getElementById('finishDescription');
+  const visual = document.querySelector<HTMLElement>('.custom-visual');
+  document.querySelectorAll<HTMLButtonElement>('.finish-option').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.finish-option').forEach((item) => item.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      const key = btn.dataset.finish || 'antique';
+      if (finishDescription) finishDescription.textContent = finishCopy[key] || '';
+      if (visual) visual.setAttribute('data-finish', key);
+    })
+  );
+
+  // 3) 4-Tab 工艺定制矩阵
+  const labTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.lab-tab'));
+  const labPanes = Array.from(document.querySelectorAll<HTMLElement>('.lab-pane'));
+  labTabs.forEach((tab) =>
+    tab.addEventListener('click', () => {
+      labTabs.forEach((item) => {
+        item.classList.remove('active');
+        item.setAttribute('aria-selected', 'false');
+      });
+      labPanes.forEach((pane) => pane.classList.remove('active'));
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      document.getElementById(tab.dataset.pane || '')?.classList.add('active');
+    })
+  );
+
+  // 4) 电镀色板切换
+  const swatchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.swatch-btn'));
+  const platingFrame = document.getElementById('platingFrame');
+  const platingCode = document.getElementById('platingCode');
+  const platingDesc = document.getElementById('platingDesc');
+  swatchBtns.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      swatchBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (platingCode && btn.dataset.code) platingCode.textContent = btn.dataset.code;
+      if (platingDesc && btn.dataset.desc) platingDesc.textContent = btn.dataset.desc;
+      if (platingFrame && btn.dataset.filter) platingFrame.style.filter = btn.dataset.filter;
+    })
+  );
+</script>

@@ -1,0 +1,172 @@
+---
+/*
+  PAGE: /resources/metal-craft-guide/metal-forming-mold-fees/
+  FILE: src/pages/resources/metal-craft-guide/metal-forming-mold-fees.astro
+  ROLE: 指南 02 — Metal Forming & Mold Fees（冲压 vs 压铸、模具结构、模具费构成、摊薄曲线、寿命与所有权）
+*/
+import GuideDetailLayout from '../../../components/GuideDetailLayout.astro';
+
+const sections = [
+  { id: 'two-ways', number: '01', title: 'Two ways to move metal' },
+  { id: 'what-die-is', number: '02', title: 'What the die actually is' },
+  { id: 'cost-split', number: '03', title: 'What the mold fee is made of' },
+  { id: 'economics', number: '04', title: 'Why the fee does not scale' },
+  { id: 'design-limits', number: '05', title: 'What each path lets you draw' },
+  { id: 'tool-life', number: '06', title: 'How long a tool actually lasts' },
+  { id: 'our-tooling', number: '07', title: 'Why our tooling lasts longer' },
+  { id: 'ownership', number: '08', title: 'Who owns the tool' },
+];
+
+const costSplit = [
+  ['Design & 3D CAM programming', '10–15%', 'Converting vector art into relief toolpaths and EDM electrode geometry.'],
+  ['CNC cavity machining', '30–40%', 'High-speed roughing and micro-cutter finishing in tool steel — the largest line.'],
+  ['EDM electrodes & burning', '15–25%', 'Spark-eroding tight inner corners and micro-textures rotary cutters cannot reach.'],
+  ['Tool steel & vacuum hardening', '10–20%', 'Cr12MoV / SKD11 or H13 steel blocks plus vacuum heat treatment & tempering.'],
+  ['Hand shut-off fitting & T1/T2 shots', '10–15%', 'Matching die halves to zero-flash clearance and measuring first-article blanks.'],
+  ['Cavity polish & archiving', '5–10%', 'Mirror/matte cavity finishing, stamping ID and rack storage setup.'],
+];
+
+const pathLimits = [
+  ['Typical wall / body thickness', '0.8–3.5 mm uniform sheet', '1.5–4.5+ mm variable sculpt', 'Molten zinc requires channel cross-section to flow before freezing'],
+  ['Outer edge character', 'Crisp sheared vertical edge', 'Slight draft angle for ejection', 'Cast parts must release cleanly from closed steel halves'],
+  ['3D sculptural hollows & cutouts', 'Requires secondary piercing die', 'Formed in a single shot', 'Closed cavity + slides form complex 3D cutouts directly'],
+  ['Minimum raised metal line', '≈ 0.15–0.20 mm', '≈ 0.25–0.30 mm', 'High-pressure strike fills hairlines sharper than molten flow'],
+  ['Primary wear driver', 'Impact tonnage & sheet hardness', 'Thermal cycling & melt erosion', 'Maintained on separate shot-count intervals'],
+];
+---
+
+<GuideDetailLayout
+  slug="metal-forming-mold-fees"
+  excerpt="Two ways to turn a drawing into a metal body — and why the hardened steel tool that makes it is a separate engineering asset, priced once and reused for years."
+  caveat="Part of the manufacturing guide. Mold fees follow cavity complexity and relief stations, quoted transparently as a separate invoice line."
+  shortAnswer="A mold fee is never a per-unit markup. It is the one-time engineering cost of cutting, hardening and fitting a physical block of tool steel with your artwork inside it. Because unit cost = (mold fee ÷ quantity) + piece price, doubling your quantity halves the tooling share per piece — and repeat orders within 3–5 years pay zero mold fee."
+  sections={sections}
+  decisionItems={[
+    ['Flat plate with crisp lines, high density, repeat runs', 'Stamp it in brass or iron — treat the die as a multi-year asset.'],
+    ['Sculptural 3D depth, open cutouts, non-round silhouette', 'Die-cast it in zinc alloy — captures all cutouts and heights in one cavity.'],
+    ['Comparing “free mold fee” quotes', 'Check whether the fee was quietly amortized into unit price or locks tool ownership away from you.'],
+  ]}
+  practiceLinks={[
+    { label: 'Challenge Coins', href: '/products/challenge-coins/' },
+    { label: 'Custom Medals', href: '/products/medals/' },
+    { label: 'Bottle Openers', href: '/products/bottle-openers/' },
+  ]}
+>
+  <section class="gd-chap" id="two-ways">
+    <p class="gd-chap-tag">01 · PROCESS</p>
+    <h2>Two ways to move metal</h2>
+    <p>
+      Every custom metal product begins either as a solid sheet deformed under impact (<strong>stamping / die-striking</strong>) or as a closed steel cavity injected with molten alloy (<strong>die-casting</strong>). The drawing — not the budget — picks the route: crisp flat badges and dense round coins belong to stamping, while sculpted 3D medals with internal cutouts belong to die-casting.
+    </p>
+    <div class="gd-diagram" role="img" aria-label="Stamping die versus die-casting mold schematic">
+      <p class="gd-diag-head">FORMING MECHANICS · STAMPING VS. DIE-CASTING</p>
+      <div class="gd-diag-cols">
+        <div class="gd-diag-box">
+          <strong>STAMPING · PUNCH + DIE</strong>
+          <p>High-tonnage press drives hardened punch into brass/iron strip; metal flows vertically into sharp-walled cells while preserving high density.</p>
+        </div>
+        <div class="gd-diag-box">
+          <strong>DIE-CASTING · CLOSED CAVITY</strong>
+          <p>Molten zinc alloy injects under pressure into two locked H13 steel halves, forming complex 3D sculptures, cutouts and loops in one cycle.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="what-die-is">
+    <p class="gd-chap-tag">02 · TOOLING ARCHITECTURE</p>
+    <h2>What the die actually is</h2>
+    <p>
+      A production tool is a precision multi-plate assembly (upper shoe, punch plate, stripper, hardened cavity insert and lower shoe aligned to hundredths of a millimeter on guide pillars). Moving an artwork line by 0.2 mm after steel is cut is not a quick file edit — it requires re-machining the insert, burning a new EDM electrode and re-fitting shut-off faces. That is why nothing is cut in our shop before you sign the 1:1 proof.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="cost-split">
+    <p class="gd-chap-tag">03 · COST BREAKDOWN</p>
+    <h2>What the mold fee is made of</h2>
+    <p> Raw steel is less than a fifth of a mold fee; 80%+ is CNC spindle hours, EDM electrodes, vacuum heat treatment and hand fitting.</p>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Engineering Stage</th>
+            <th>Typical Share</th>
+            <th>What Happens</th>
+          </tr>
+        </thead>
+        <tbody>
+          {costSplit.map(([st, pct, desc]) => (
+            <tr>
+              <td><strong>{st}</strong></td>
+              <td><strong>{pct}</strong></td>
+              <td>{desc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="economics">
+    <p class="gd-chap-tag">04 · ECONOMICS</p>
+    <h2>Why the fee does not scale</h2>
+    <p>
+      Unit cost follows one equation: <strong>Total Unit Cost = (Tooling ÷ Quantity) + Piece Price</strong>. At 50 pieces, tooling can match the goods value; at 500 pieces it drops to the weight of a packaging upgrade; on your second annual reorder it drops to <strong>zero</strong>.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="design-limits">
+    <p class="gd-chap-tag">05 · GEOMETRIC LIMITS</p>
+    <h2>What each path lets you draw</h2>
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Design Axis</th>
+            <th>Stamped (Brass / Iron)</th>
+            <th>Die-Cast (Zinc Alloy)</th>
+            <th>Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pathLimits.map(([ax, st, dc, why]) => (
+            <tr>
+              <td><strong>{ax}</strong></td>
+              <td>{st}</td>
+              <td>{dc}</td>
+              <td>{why}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="tool-life">
+    <p class="gd-chap-tag">06 · TOOL LIFE</p>
+    <h2>How a tool ages over thousands of cycles</h2>
+    <p>
+      Precision drifts in a predictable sequence: <strong>01 outer edge sharpness rounds first</strong> → <strong>02 micro-serifs soften</strong> → <strong>03 wide flat fields drift</strong> → <strong>04 overall dimensions move last</strong>. Scheduled cavity re-polishing and replaceable inserts restore sharpness before buyers ever see drift.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="our-tooling">
+    <p class="gd-chap-tag">07 · OUR WORKSHOP STANDARD</p>
+    <h2>Five reasons our in-house dies hold detail longer</h2>
+    <p>
+      <strong>01 Documented tool steel</strong> (Cr12MoV / SKD11 for stamping, H13 for casting).
+      <strong>02 Vacuum hardening before final finish cut</strong> so geometry never warps post-cut.
+      <strong>03 Rough + fine dual-pass EDM &amp; hand cavity polish</strong>.
+      <strong>04 Measured T1/T2 first-article trials</strong> rather than eyeball checks.
+      <strong>05 Modular cavity inserts + 3–5 year free climate-controlled storage</strong>.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="ownership">
+    <p class="gd-chap-tag">08 · OWNERSHIP</p>
+    <h2>Who owns the tool</h2>
+    <p>
+      When you pay the itemized mold line, your design rights stay yours: we store and maintain the die free for 3–5 years exclusively for your reorders, never run your cavity for third parties, and destroy the mold permanently upon written NDA request.
+    </p>
+  </section>
+</GuideDetailLayout>

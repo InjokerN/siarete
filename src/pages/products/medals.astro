@@ -1,0 +1,220 @@
+---
+/*
+  PAGE: /products/medals/
+  FILE: src/pages/products/medals.astro
+  ROLE: 奖牌产品详情页 — 规格、四大核心工艺 + 6 步生产轨、六大应用场景、FAQ 与关联长征徒步奖牌案例
+*/
+import ProductDetailLayout from '../../components/ProductDetailLayout.astro';
+import { standardProductionSixSteps } from '../../data/manufacturing-process';
+import { withBase } from '../../data/site';
+import { MEDIA } from '../../data/media';
+
+const sections = [
+  { id: 'specifications', label: 'Specifications' },
+  { id: 'craft', label: 'Craft & Process' },
+  { id: 'applications', label: 'Applications' },
+  { id: 'faq', label: 'FAQ' },
+];
+
+const specs = [
+  ['MOQ', 'No MOQ'],
+  ['Typical Size', '40–90 mm diameter; custom cutouts & thicknesses'],
+  ['Material', 'Zinc alloy, brass, iron, stainless steel'],
+  ['Plating', 'Gold, silver, bronze, antique gold / silver / bronze, black nickel'],
+  ['Craft', 'Die-cast, stamped, soft enamel, hard enamel, 3D relief, UV printing'],
+  ['Attachment', 'Woven or heat-transfer sublimated ribbon, lanyard, V-stitch clip'],
+  ['Packaging', 'OPP bag, velvet pouch, presentation gift box, custom backing card'],
+  ['Quality Control', '100% piece-by-piece inspection before packing'],
+];
+
+const crafts = [
+  {
+    tag: '01 · COLOR & TEXTURE',
+    title: 'Soft Enamel',
+    body: 'Bright, dimensional color settled between raised metal ridges. A vivid, high-contrast choice for marathon, triathlon and tournament medals.',
+  },
+  {
+    tag: '02 · FLUSH CEREMONIAL',
+    title: 'Hard Enamel',
+    body: 'Overfilled and stone-polished level with the metal lines for a smooth, jewelry-grade face suited to institutional and long-service awards.',
+  },
+  {
+    tag: '03 · SCULPTED MASS',
+    title: '3D Multi-Level Relief',
+    body: 'Adds sculpted architectural depth to landmarks, mascots, figures and championship emblems — highlighted by antique or sandblasted contrast.',
+  },
+  {
+    tag: '04 · SILHOUETTE',
+    title: 'Custom Cutouts & Spinners',
+    body: 'Internal die-cast openings, custom perimeter outlines and rotating center elements that make an event medal immediately recognizable.',
+  },
+];
+
+const applications = [
+  ['Sports Events', 'Marathons, triathlons, cycling races, tournaments, championships and finisher medals.'],
+  ['Corporate Recognition', 'Company anniversaries, employee milestones, sales awards and leadership summits.'],
+  ['Education', 'Graduations, academic olympiads, school athletics, varsity clubs and honors programs.'],
+  ['Service & Organizations', 'Long-service medals, commemorative awards, unit achievements and civic honors.'],
+  ['Community & Charity', 'Charity runs, cultural festivals, memorial hikes and regional competitions.'],
+  ['Brands & Collectors', 'Limited commemorative drops, fan collaborations and numbered boxed editions.'],
+];
+
+const faqs = [
+  {
+    q: 'What is the minimum order quantity?',
+    a: 'There is no minimum order quantity. You can start with a small ceremonial batch and scale up as entries grow; unit price and tooling are itemized on your quotation.',
+  },
+  {
+    q: 'How long does sampling take?',
+    a: 'Sampling normally takes about 7 working days after artwork approval. Bulk dispatch typically follows around 7 days after sample sign-off; larger or multi-variant runs are scheduled backward from your race or event date.',
+  },
+  {
+    q: 'Can you make custom shapes and internal cutouts?',
+    a: 'Yes. We tool fully custom silhouettes, open interior cutouts, multi-piece hinged medals and deep 3D relief using precision zinc-alloy die-casting or brass stamping.',
+  },
+  {
+    q: 'Do you print and sew the ribbons in-house?',
+    a: 'Yes. Custom 25–38 mm satin or grosgrain ribbons with full-bleed CMYK heat-transfer sublimation are matched to Pantone references and V-stitched directly onto the medal loop.',
+  },
+  {
+    q: 'Do you keep the mold after production?',
+    a: 'Yes. We store your custom mold free of charge for 3–5 years so annual reorders normally require no new tooling fee (or update only a date insert).',
+  },
+  {
+    q: 'Can I mix gold, silver and bronze finishes in one order?',
+    a: 'Yes. First-, second- and third-place plating splits (gold, silver and bronze) run off the same die without extra mold fees — simply specify the quantity per finish.',
+  },
+];
+---
+
+<ProductDetailLayout
+  title="Custom Medals — Metal Crafts Manufacturer | SIARETE"
+  description="Made for the moment worth remembering. Custom race, sports and commemorative metal medals with no MOQ, 7-day samples and custom sublimated ribbons."
+  productName="Medals"
+  kicker="CUSTOM MEDALS"
+  headline="Made for the moment worth remembering."
+  intro="We turn your races, ceremonies and organizational milestones into heavy-gauge custom metal medals — paired with sublimated ribbons and inspected one by one."
+  statements={['The finish line.', 'The final score.', 'The standing ovation.']}
+  quickFacts={['No MOQ', 'Sampling ~7 working days', 'Dispatch ~7 days after sample approval']}
+  heroImages={[
+    { src: MEDIA.products.medals, alt: 'Custom commemorative medal with deep 3D metal relief', caption: 'High-relief zinc alloy & antique plating' },
+    { src: MEDIA.products.medalsDetail, alt: 'Award medal surface detail', caption: 'Multi-tier recessed & polished finish' },
+    { src: MEDIA.products.medalsRibbon, alt: 'Custom medal with sublimated event ribbon', caption: 'Heat-transfer woven ribbon assembly' },
+  ]}
+  sections={sections}
+  caseStudy={{
+    href: '/projects/medal/',
+    text: 'See how 3,000 silver-plated hike medals across four regional designs moved from artwork to four-region delivery in 20 days.',
+  }}
+>
+  <!-- I · SPECIFICATIONS -->
+  <section class="pdl-sec" id="specifications">
+    <p class="pdl-kicker">I · SPECIFICATIONS</p>
+    <h2 class="pdl-h2">Built to your spec.</h2>
+    <p class="pdl-lead">
+      From alloy weight and relief height to ribbon width and presentation boxes, every line is tailored to your event brief.
+    </p>
+
+    <div class="pdl-spec-wrap">
+      <div class="pdl-spec-badge">
+        <strong>No MOQ</strong>
+        <span>GOLD · SILVER · BRONZE SPLITS FROM ONE MOLD</span>
+      </div>
+
+      <dl class="pdl-spec-dl">
+        {specs.map(([dt, dd]) => (
+          <div class="pdl-spec-row">
+            <dt>{dt}</dt>
+            <dd>{dd}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- II · CRAFT & PROCESS -->
+  <section class="pdl-sec" id="craft">
+    <p class="pdl-kicker">II · CRAFT &amp; PROCESS</p>
+    <h2 class="pdl-h2">Make this medal your own.</h2>
+    <p class="pdl-lead">
+      Choose from the forming and color routes most effective on event and ceremonial medals, backed by a controlled six-step in-house line.
+    </p>
+
+    <div class="pdl-grid-2">
+      {crafts.map((c) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">{c.tag}</span>
+          <h3>{c.title}</h3>
+          <p>{c.body}</p>
+        </article>
+      ))}
+    </div>
+
+    <h3 class="sub-h3">Six controlled steps — from artwork to packed ribbons</h3>
+    <div class="pdl-steps">
+      {standardProductionSixSteps.map((st) => (
+        <article class="pdl-step">
+          <span class="pdl-step-no">{st.no}</span>
+          <h3>{st.title}</h3>
+          <p>{st.summary}</p>
+          <span class="pdl-step-gate">{st.checkpoint}</span>
+        </article>
+      ))}
+    </div>
+
+    <div class="pdl-callout">
+      <div>
+        <h4>Want a deeper technical walkthrough?</h4>
+        <p>
+          Compare soft vs. hard enamel cross-sections, stamping vs. die-casting mold fees, and micron plating wear in our manufacturing guides.
+        </p>
+      </div>
+      <a href={withBase('/resources/metal-craft-guide/')}>Explore Craft Guides →</a>
+    </div>
+  </section>
+
+  <!-- III · APPLICATIONS -->
+  <section class="pdl-sec" id="applications">
+    <p class="pdl-kicker">III · APPLICATIONS</p>
+    <h2 class="pdl-h2">Where it fits.</h2>
+    <p class="pdl-lead">
+      From 25,000-runner marathon finish lines to boardroom long-service awards — six programs custom medals are engineered for.
+    </p>
+
+    <div class="pdl-grid-3">
+      {applications.map(([title, desc], idx) => (
+        <article class="pdl-card">
+          <span class="pdl-card-tag">0{idx + 1}</span>
+          <h3>{title}</h3>
+          <p>{desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- IV · FAQ -->
+  <section class="pdl-sec" id="faq">
+    <p class="pdl-kicker">IV · FAQ</p>
+    <h2 class="pdl-h2">Frequently asked questions.</h2>
+    <p class="pdl-lead">
+      Still deciding on ribbon width or thickness? Send your event date and rough quantity below and we will recommend a proven build.
+    </p>
+
+    <div class="pdl-faq-list">
+      {faqs.map((f) => (
+        <details class="pdl-faq">
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</ProductDetailLayout>
+
+<style>
+  .sub-h3 {
+    margin: 36px 0 16px;
+    font: 600 var(--type-subtitle)/1.25 var(--font-display);
+    color: var(--color-ink);
+  }
+</style>

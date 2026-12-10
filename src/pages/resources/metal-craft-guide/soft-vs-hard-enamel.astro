@@ -1,0 +1,183 @@
+---
+/*
+  PAGE: /resources/metal-craft-guide/soft-vs-hard-enamel/
+  FILE: src/pages/resources/metal-craft-guide/soft-vs-hard-enamel.astro
+  ROLE: 指南 01 — Soft Enamel vs. Hard Enamel（截面几何、表面老化、稿件极限、磨损、成本构成与 5 步验样）
+*/
+import GuideDetailLayout from '../../../components/GuideDetailLayout.astro';
+
+const sections = [
+  { id: 'terminology', number: '01', title: 'Two names, one confusing vocabulary' },
+  { id: 'cross-section', number: '02', title: 'The cross-section explains the rest' },
+  { id: 'perception', number: '03', title: 'What you see and what you feel' },
+  { id: 'artwork-limits', number: '04', title: 'Where the artwork breaks' },
+  { id: 'durability', number: '05', title: 'What actually fails first' },
+  { id: 'cost', number: '06', title: 'Where the price difference comes from' },
+  { id: 'verification', number: '07', title: 'How to verify it on a sample' },
+];
+
+const surfaceRows = [
+  ['Soft, matte', 'Scatters light; every metal wall throws a fine shadow', 'Reads slightly lighter & flatter than chip', 'Dust settles into wells over time'],
+  ['Soft, gloss', 'Brighter highlights, metal ridges still break plane', 'Slightly deeper than matte', 'Shows handling marks on raised metal'],
+  ['Soft + epoxy dome', 'Continuous glassy resin reflection over ridges', 'Rich and saturated at arm’s length', 'Resin can micro-scratch or yellow under long UV'],
+  ['Hard, stone-polished', 'Reflects the room as one flat mirror plane', 'Reads deeper & uniform; picks up room light', 'Fine scratches show on dark fields; wipes clean'],
+];
+
+const limitRows = [
+  ['Minimum metal line', '≈ 0.20 mm', '≈ 0.30 mm', 'Grinding rounds thin crests before reducing width'],
+  ['Smallest isolated cell', '≈ 0.30 mm', '≈ 0.40 mm', 'Surface tension + belt grinding opens tiny voids'],
+  ['Reversed-out metal text', '≥ 1.2 mm stroke', '≥ 1.5 mm stroke', 'Polishing thins letter strokes from the top down'],
+  ['Gradients & halftones', 'Needs UV/offset print', 'Needs UV/offset print', 'Enamel is one solid pigment mix per closed cell'],
+  ['Multi-level 3D relief', 'Possible', 'Not possible', 'Belt grinding levels all heights to a single plane'],
+  ['Wide open color fields', 'Forgiving', 'Dishing risk', 'Wide cells can concave slightly under abrasive belts'],
+];
+---
+
+<GuideDetailLayout
+  slug="soft-vs-hard-enamel"
+  excerpt="Same metal body, same die, two different surfaces. What the fill actually changes — in the hand, in the artwork, in the wear pattern, and in the price."
+  caveat="Part of the manufacturing guide. Figures below represent typical shop ranges — exact line tolerances are confirmed on your 1:1 proof."
+  shortAnswer="Soft enamel leaves the metal lines standing proud above the color; hard enamel grinds them flush and polishes the entire face flat. Neither is universally superior: soft enamel is more forgiving on line-heavy artwork and 15–35% lower in unit cost, while hard enamel delivers the uniform, glass-flat reflection of a collector piece."
+  sections={sections}
+  decisionItems={[
+    ['Handled in bulk, line-heavy art, fixed budget', 'Choose Soft Enamel — crisp carved shadows and maximum detail retention.'],
+    ['Sold one by one, bold color blocks, retail shelf', 'Choose Hard Enamel — stone-polished flush surface that reads as jewelry.'],
+    ['Both tiers in one campaign', 'Split the run off the exact same steel die — soft for giveaways, hard for boxed VIP editions.'],
+  ]}
+  practiceLinks={[
+    { label: 'Custom Enamel Pins', href: '/products/enamel-pins/' },
+    { label: 'Custom Medals', href: '/products/medals/' },
+    { label: 'Cufflinks & Tie Clips', href: '/products/cufflinks/' },
+  ]}
+>
+  <section class="gd-chap" id="terminology">
+    <p class="gd-chap-tag">01 · TERMINOLOGY</p>
+    <h2>Two names, one confusing vocabulary</h2>
+    <p>
+      Both processes start from the exact same stamped or die-cast metal blank with recessed cells. Soft enamel (<strong>烤漆</strong>) is filled once and kiln-cured below the metal walls — cured soft enamel is physically hard to the fingernail, not squishy. Hard enamel (<strong>仿珐琅</strong>, imitation cloisonné) is overfilled, baked at higher temperature, ground flat on wet abrasive belts, stone-polished and electroplated afterwards.
+    </p>
+    <p>
+      Three questions settle any quotation label immediately: <strong>Is the color flush with the metal lines? Was the face ground and polished after filling? Was it plated after polishing?</strong> Three yes answers mean true hard enamel.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="cross-section">
+    <p class="gd-chap-tag">02 · PROCESS GEOMETRY</p>
+    <h2>The cross-section explains the rest</h2>
+    <p>
+      A pin body is typically 1.5–3.0 mm thick with cells cut 0.3–0.5 mm deep and metal ridges 0.25–0.40 mm wide. Every visual, tactile and price difference comes from where the pigment stops relative to that ridge.
+    </p>
+
+    <div class="gd-diagram" role="img" aria-label="Cross-section comparison of soft enamel versus hard enamel">
+      <p class="gd-diag-head">SCHEMATIC CROSS-SECTION · NOT TO SCALE</p>
+      <div class="gd-diag-cols">
+        <div class="gd-diag-box">
+          <strong>SOFT ENAMEL · 0.05–0.15 MM RECESS</strong>
+          <p>Plated first → filled once → cured. Surface tension pulls enamel slightly below the plated crest, casting crisp micro-shadows along every line.</p>
+        </div>
+        <div class="gd-diag-box">
+          <strong>HARD ENAMEL · 0.00 MM FLUSH PLANE</strong>
+          <p>Overfilled 2–3 passes → baked → wet-belt ground level with raw metal → stone-polished → electroplated as one continuous plane.</p>
+        </div>
+      </div>
+      <p class="gd-diag-note">Because grinding removes top metal, hard enamel requires slightly wider starting lines on the die.</p>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="perception">
+    <p class="gd-chap-tag">03 · PERCEPTION</p>
+    <h2>What you see and what you feel</h2>
+    <p>
+      Tilt soft enamel under a desk lamp and every metal wall throws a letterpress-like shadow; drag a fingernail across it and you feel distinct steps. Tilt hard enamel under the same lamp and the entire face returns one continuous glass-tile reflection.
+    </p>
+
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Surface Variant</th>
+            <th>Under Raking Light</th>
+            <th>Color Reading</th>
+            <th>Aging Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          {surfaceRows.map(([s, l, c, a]) => (
+            <tr>
+              <td><strong>{s}</strong></td>
+              <td>{l}</td>
+              <td>{c}</td>
+              <td>{a}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="artwork-limits">
+    <p class="gd-chap-tag">04 · ARTWORK LIMITS</p>
+    <h2>Where the artwork breaks</h2>
+    <p>
+      If your drawing relies on delicate thin strokes, small reversed-out lettering or multi-level 3D relief, it was drawn for soft enamel. Forcing fine serifs through hard-enamel belt grinding thins and softens the metal strokes.
+    </p>
+
+    <div class="gd-table-wrap">
+      <table class="gd-table">
+        <thead>
+          <tr>
+            <th>Constraint</th>
+            <th>Soft Enamel</th>
+            <th>Hard Enamel</th>
+            <th>Mechanical Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {limitRows.map(([k, s, h, w]) => (
+            <tr>
+              <td><strong>{k}</strong></td>
+              <td>{s}</td>
+              <td>{h}</td>
+              <td>{w}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="durability">
+    <p class="gd-chap-tag">05 · DURABILITY</p>
+    <h2>What actually fails first</h2>
+    <div class="gd-cards-2">
+      <div class="gd-card">
+        <h3>Soft Enamel Wear Pattern</h3>
+        <p>Raised metal walls take pocket and bag rubbing first, shielding the recessed pigment from scratches while metal crests brighten gradually.</p>
+      </div>
+      <div class="gd-card">
+        <h3>Hard Enamel Wear Pattern</h3>
+        <p>The flat face meets abrasion evenly across pigment and metal — resisting dust buildup and wiping clean easily, though dark fields reveal micro-swirls sooner.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gd-chap" id="cost">
+    <p class="gd-chap-tag">06 · COST DRIVERS</p>
+    <h2>Where the 15–35% price difference comes from</h2>
+    <p>
+      Both methods share the exact same steel mold fee. Hard enamel prices <strong>15–35% higher per unit</strong> purely from post-fill hand labor: 2–3 overfill/bake cycles, manual wet-belt levelling on every piece, compound polishing, post-grind electroplating and a stricter reject rate on wide flat fields. Because that gap is hand labor per piece, doubling order volume does not erase it.
+    </p>
+  </section>
+
+  <section class="gd-chap" id="verification">
+    <p class="gd-chap-tag">07 · VERIFICATION</p>
+    <h2>Five 60-second checks on a physical sample</h2>
+    <p>
+      <strong>1. Rake the light</strong> (shadows along walls = soft; one continuous sheet reflection = hard).
+      <strong>2. Drag a fingernail</strong> (catches on ridges = soft; glides flat = hard).
+      <strong>3. Check rim under 10× macro</strong> (meniscus dip = soft; flush meet = hard).
+      <strong>4. Inspect the reverse</strong> (smooth plated reverse confirms post-grind plating).
+      <strong>5. Write process into the PO</strong> (“color ground flush, stone-polished, plated after polishing”).
+    </p>
+  </section>
+</GuideDetailLayout>

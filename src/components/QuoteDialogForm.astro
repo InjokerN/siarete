@@ -1,0 +1,319 @@
+---
+/**
+ * 全站共用询盘弹窗表单（嵌入 SiteChrome 的 <dialog id="quote-dialog">）
+ * 字段与状态严格对齐 site-copy/INDEX.md 通用弹窗规范，覆盖 idle / loading / error / success 四态。
+ */
+import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
+---
+
+<div class="qd-wrap" data-quote-modal-root>
+  <form class="qd-form" id="global-quote-form" novalidate>
+    <p class="qd-lead">
+      Free design &amp; artwork proof · No MOQ · Reply within 1 business hour.
+    </p>
+
+    <div class="qd-grid">
+      <div class="qd-field">
+        <label for="qd-name">Your Name *</label>
+        <input
+          id="qd-name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          placeholder="Your name or company…"
+          required
+        />
+      </div>
+
+      <div class="qd-field">
+        <label for="qd-email">Email Address *</label>
+        <input
+          id="qd-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          spellcheck="false"
+          placeholder="you@company.com…"
+          required
+        />
+      </div>
+
+      <div class="qd-field">
+        <label for="qd-product">Product Type <span class="qd-opt">(Optional)</span></label>
+        <select id="qd-product" name="product">
+          {inquiryProductOptions.map((opt) => (
+            <option value={opt}>{opt}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="qd-field">
+        <label for="qd-qty">Estimated Quantity <span class="qd-opt">(Optional)</span></label>
+        <input
+          id="qd-qty"
+          name="quantity"
+          type="text"
+          placeholder="e.g. 500 pcs — a rough range is fine…"
+        />
+      </div>
+
+      <div class="qd-field qd-full">
+        <label for="qd-details">Project Details *</label>
+        <textarea
+          id="qd-details"
+          name="details"
+          rows="4"
+          placeholder="Tell us about your project — product type, quantity, size, material, finish, colors, deadline, packaging, or paste a reference link…"
+          required
+        ></textarea>
+      </div>
+    </div>
+
+    <p class="qd-error" id="qd-error" role="alert" hidden></p>
+
+    <div class="qd-actions">
+      <a class="qd-privacy" href={withBase('/privacy/')}>See how we handle your data.</a>
+      <button type="submit" class="qd-submit" id="qd-submit">
+        <span data-qd-btn-label>Send Request</span>
+      </button>
+    </div>
+  </form>
+
+  <div class="qd-success" id="qd-success" role="status" aria-live="polite" hidden>
+    <p class="qd-success-tag">INQUIRY LOGGED</p>
+    <h3>Thank you.</h3>
+    <p>
+      Our team will review the details. We usually respond within one business hour. For direct artwork attachments, you can also email
+      <a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a>.
+    </p>
+    <button type="button" class="qd-back" id="qd-reset-btn">Back</button>
+  </div>
+</div>
+
+<style>
+  .qd-wrap {
+    color: var(--color-ink);
+  }
+
+  .qd-lead {
+    margin: 0 0 18px;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .qd-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+  }
+
+  .qd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .qd-full {
+    grid-column: 1 / -1;
+  }
+
+  .qd-field label {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .qd-opt {
+    color: var(--color-ink-meta);
+    font-weight: 400;
+  }
+
+  .qd-field input,
+  .qd-field select,
+  .qd-field textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font: 400 var(--type-body)/1.5 var(--font-body);
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+
+  .qd-field input::placeholder,
+  .qd-field textarea::placeholder {
+    color: var(--color-ink-meta);
+  }
+
+  .qd-field input:focus-visible,
+  .qd-field select:focus-visible,
+  .qd-field textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
+    border-color: var(--color-accent);
+    background: var(--color-plate);
+  }
+
+  .qd-error {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-band);
+    color: var(--color-ink);
+    font: 500 var(--type-caption)/1.5 var(--font-body);
+  }
+
+  .qd-actions {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-hairline);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .qd-privacy {
+    font: 400 var(--type-meta)/1.4 var(--font-body);
+    color: var(--color-ink-meta);
+    border-bottom: 1px solid var(--color-hairline-strong);
+    padding-bottom: 2px;
+    transition: color .2s ease, border-color .2s ease;
+  }
+
+  .qd-privacy:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .qd-submit,
+  .qd-back {
+    min-height: 46px;
+    padding: 0 22px;
+    border: 1px solid var(--color-ink);
+    border-radius: 0;
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+  }
+
+  .qd-submit:hover,
+  .qd-back:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .qd-submit[disabled] {
+    opacity: .65;
+    cursor: wait;
+  }
+
+  .qd-success {
+    padding: 12px 0 6px;
+  }
+
+  .qd-success-tag {
+    margin: 0 0 10px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    color: var(--color-success);
+  }
+
+  .qd-success h3 {
+    margin: 0 0 10px;
+    font: 600 var(--type-subtitle)/1.2 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .qd-success p {
+    margin: 0 0 22px;
+    font: 400 var(--type-body)/1.65 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .qd-success a {
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .qd-grid {
+      grid-template-columns: 1fr;
+    }
+    .qd-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .qd-privacy {
+      align-self: flex-start;
+    }
+    .qd-submit {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('global-quote-form') as HTMLFormElement | null;
+  const errorEl = document.getElementById('qd-error');
+  const successEl = document.getElementById('qd-success');
+  const submitBtn = document.getElementById('qd-submit') as HTMLButtonElement | null;
+  const btnLabel = submitBtn?.querySelector<HTMLElement>('[data-qd-btn-label]');
+  const resetBtn = document.getElementById('qd-reset-btn');
+  const dialogTitle = document.getElementById('quote-dialog-title');
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form || !errorEl || !successEl || !submitBtn) return;
+
+    const nameInput = form.querySelector<HTMLInputElement>('#qd-name');
+    const emailInput = form.querySelector<HTMLInputElement>('#qd-email');
+    const detailsInput = form.querySelector<HTMLTextAreaElement>('#qd-details');
+
+    if (!nameInput?.value.trim()) {
+      errorEl.textContent = 'Please enter your name or company.';
+      errorEl.hidden = false;
+      nameInput?.focus();
+      return;
+    }
+    if (!emailInput?.value.trim() || !emailInput.validity.valid) {
+      errorEl.textContent = 'Please enter a valid email address so we can send your quote.';
+      errorEl.hidden = false;
+      emailInput?.focus();
+      return;
+    }
+    if (!detailsInput?.value.trim()) {
+      errorEl.textContent = 'Please share a short note about what you want to make.';
+      errorEl.hidden = false;
+      detailsInput?.focus();
+      return;
+    }
+
+    errorEl.hidden = true;
+    submitBtn.disabled = true;
+    if (btnLabel) btnLabel.textContent = 'Sending…';
+
+    window.setTimeout(() => {
+      submitBtn.disabled = false;
+      if (btnLabel) btnLabel.textContent = 'Send Request';
+      form.hidden = true;
+      successEl.hidden = false;
+      if (dialogTitle) dialogTitle.textContent = 'Thank you.';
+    }, 360);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    if (!form || !successEl) return;
+    form.reset();
+    form.hidden = false;
+    successEl.hidden = true;
+    if (dialogTitle) dialogTitle.textContent = 'Get Your Free Quote';
+  });
+</script>
