@@ -3,10 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 ---
 
-<BaseLayout title="Resources | SIARETE" description="AUREL Metal Works Resource Center — product catalogs, technical guides, material references and production resources.">
+<BaseLayout surface="pewter" title="Resources | SIARETE" description="AUREL Metal Works Resource Center — product catalogs, technical guides, material references and production resources.">
   <SiteChrome>
     <main class="resources-page">
-      <span id="home" aria-hidden="true"></span>
 <section class="hero">
       <div class="hero-bg" role="img" aria-label="Technical documents and reference materials arranged on a work surface"></div>
       <div class="hero-content">
@@ -165,9 +164,6 @@ import SiteChrome from '../components/SiteChrome.astro';
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     position: relative;
-    --font-mono: "DM Mono",monospace;
-    --font-body: "DM Sans",sans-serif;
-    --font-display: "Manrope",sans-serif;
   }
   .resources-page:after {
     content: "";
@@ -813,6 +809,31 @@ import SiteChrome from '../components/SiteChrome.astro';
       transform: none;
     }
   }
+
+  /* ===== Phase 2 · 对齐首页工业浅锡灰设计规范（覆盖层，不改上方布局与交互） ===== */
+  .resources-page:after { display: none; }
+  .eyebrow { color: var(--color-accent); letter-spacing: .08em; }
+  .eyebrow:before { display: none; }
+  h1, h2, h3 { font-family: var(--font-display); }
+  h1 { letter-spacing: -.035em; }
+  .quick-card strong, .section-title, .cta h2 { letter-spacing: -.028em; }
+
+  /* Hero 暗调序幕，内部文字浅色 */
+  .hero { background: var(--color-foundry); color: var(--color-dark-ink); }
+  .hero-kicker { color: var(--color-accent-light); }
+  .hero h1 span { -webkit-text-stroke-color: var(--color-accent-light); }
+  .hero-bottom p { color: var(--color-dark-muted); }
+  .hero-code { color: var(--color-accent-light); }
+
+  /* 筛选器激活态：墨黑底浅字 */
+  .filter:hover, .filter.active { background: var(--color-ink); color: var(--color-dark-ink); }
+
+  /* CTA 浅色收口 */
+  .cta { background: var(--color-band); color: var(--color-ink); }
+  .cta .eyebrow { color: var(--color-ink); }
+  .cta .eyebrow:before { background: var(--color-ink); }
+  .cta a { color: var(--color-ink); border-bottom-color: var(--color-hairline-strong); }
+  .cta a:hover { color: var(--color-accent); border-bottom-color: var(--color-accent); }
   </style>
 
 <script>

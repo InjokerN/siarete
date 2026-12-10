@@ -444,23 +444,25 @@ const secondaryCategories = [
 
   /* 底部全宽延伸品类索引带 */
   .pa-index {
-    margin-top: clamp(40px, 4.8vw, 56px);
-    padding: 22px 0;
+    margin-top: clamp(32px, 3.6vw, 44px);
+    padding: 18px 0;
     border-top: 1px solid var(--color-hairline-strong);
     border-bottom: 1px solid var(--color-hairline-strong);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 18px 36px;
+    gap: 14px 32px;
   }
 
+  /* 分区注记：从强调古铜降为中性小标，去"数字英雄"式重音 */
   .pa-index-label {
     font: 500 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .09em;
-    color: var(--color-accent);
+    letter-spacing: .08em;
+    color: var(--color-ink-meta);
     white-space: nowrap;
   }
 
+  /* 品类是主体内容：提升到正文级字号与正文墨色，信息不再像脚注 */
   .pa-index-tags {
     list-style: none;
     margin: 0;
@@ -469,8 +471,8 @@ const secondaryCategories = [
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 22px;
-    font: 400 var(--type-caption)/1.5 var(--font-body);
-    color: var(--color-ink-muted);
+    font: 500 var(--type-body)/1.5 var(--font-body);
+    color: var(--color-ink);
   }
 
   .pa-index-tags li {
@@ -490,14 +492,14 @@ const secondaryCategories = [
     justify-content: center;
     gap: 10px;
     min-height: 44px;
-    padding: 0 20px;
-    background: var(--color-ink);
-    border: 1px solid var(--color-ink);
-    color: var(--color-dark-ink);
+    padding: 0 16px;
+    background: transparent;
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
     font: 500 var(--type-meta)/1 var(--font-mono);
     letter-spacing: .08em;
     white-space: nowrap;
-    transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease;
+    transition: background-color .22s ease, border-color .22s ease, color .22s ease;
   }
 
   .pa-index-btn svg {
@@ -506,9 +508,9 @@ const secondaryCategories = [
 
   .pa-index-btn:hover,
   .pa-index-btn:focus-visible {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    box-shadow: 0 6px 18px var(--palette-a-141619-18);
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-dark-ink);
   }
 
   .pa-index-btn:hover svg,

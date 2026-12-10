@@ -3,10 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 ---
 
-<BaseLayout title="Contact | SIARETE" description="Start a custom metalwork project with AUREL Metal Works. Tell us about your coins, medals, badges or enamel pins.">
+<BaseLayout surface="pewter" title="Contact | SIARETE" description="Start a custom metalwork project with AUREL Metal Works. Tell us about your coins, medals, badges or enamel pins.">
   <SiteChrome>
     <main class="contact-page">
-      <span id="home" aria-hidden="true"></span>
 <section class="hero">
       <div class="hero-bg" role="img" aria-label="Abstract close-up of precision technology and material"></div>
       <div class="hero-content">
@@ -149,9 +148,6 @@ import SiteChrome from '../components/SiteChrome.astro';
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     position: relative;
-    --font-mono: "DM Mono",monospace;
-    --font-body: "DM Sans",sans-serif;
-    --font-display: "Manrope",sans-serif;
   }
   .contact-page::after {
     content: "";
@@ -832,6 +828,48 @@ import SiteChrome from '../components/SiteChrome.astro';
       transform: none;
     }
   }
+
+  /* ===== Phase 2 · 对齐首页工业浅锡灰设计规范（覆盖层，不改上方布局与交互） ===== */
+  /* 首页无全屏噪点遮罩，移除 */
+  .contact-page::after { display: none; }
+  .eyebrow { color: var(--color-accent); letter-spacing: .08em; }
+  .eyebrow:before { display: none; }
+  h1, h2, h3 { font-family: var(--font-display); }
+  h1 { letter-spacing: -.035em; }
+  .form-head h2, .steps-head h2, .closing h2 { letter-spacing: -.028em; }
+
+  /* Hero 保留暗调序幕，内部文字回归浅色 */
+  .hero { background: var(--color-foundry); color: var(--color-dark-ink); }
+  .hero-kicker { color: var(--color-accent-light); }
+  .hero h1 span { -webkit-text-stroke-color: var(--color-accent-light); }
+  .hero-foot p { color: var(--color-dark-muted); }
+  .hero-code { color: var(--color-accent-light); }
+
+  /* 表单抬升面回归首页输入规范 */
+  .form-panel { background: var(--color-plate); border: 1px solid var(--color-hairline); }
+  .field input, .field select, .field textarea {
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--palette-a-6e522e-18);
+  }
+
+  /* 主按钮：墨黑底浅字 hover 古铜（首页规范） */
+  .submit {
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+  .submit:hover { background: var(--color-accent); color: var(--color-dark-ink); }
+
+  /* CTA 浅色收口 */
+  .closing { background: var(--color-band); color: var(--color-ink); }
+  .closing .eyebrow { color: var(--color-ink); }
+  .closing .eyebrow:before { background: var(--color-ink); }
+  .closing a { color: var(--color-ink); border-bottom-color: var(--color-hairline-strong); }
+  .closing a:hover { color: var(--color-accent); border-bottom-color: var(--color-accent); }
   </style>
 
 <script>

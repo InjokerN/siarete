@@ -10,9 +10,11 @@ import dmMono500Font from '../assets/fonts/dm-mono-500.woff2?url';
 interface Props {
   title?: string;
   description?: string;
+  // 'pewter' 启用首页同款工业浅锡灰外壳；'dark' 保留旧深色兼容（默认）
+  surface?: 'pewter' | 'dark';
 }
 
-const { title = siteMeta.title, description = siteMeta.description } = Astro.props;
+const { title = siteMeta.title, description = siteMeta.description, surface = 'dark' } = Astro.props;
 ---
 
 <!doctype html>
@@ -28,7 +30,7 @@ const { title = siteMeta.title, description = siteMeta.description } = Astro.pro
     <link rel="preload" href={dmMono400Font} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmMono500Font} as="font" type="font/woff2" crossorigin />
   </head>
-  <body>
+  <body class={surface === 'pewter' ? 'surface-pewter' : undefined}>
     <slot />
     <div class="overlay-scrollbar-thumb" id="overlay-scrollbar-thumb" aria-hidden="true"></div>
     <script>

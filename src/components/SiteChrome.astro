@@ -137,19 +137,17 @@ const isCurrent = (rawHref: string) => {
     header?.classList.remove('is-menu-open');
   }));
 
-  // 顶栏状态：兼容二级页 --header-alpha，同时在 #home 下按首屏临界切换浅锡灰磨砂顶栏（.is-scrolled）。
-  function updateHeaderOpacity() {
+  // 顶栏状态：顶部保持纯透明，滚过 Hero 临界后切换为浅铝抬升标本板（.is-scrolled）。
+  // 原 --header-alpha 渐变在浅锡灰外壳下已被 transparent 覆盖，属失效逻辑，已移除。
+  function updateHeaderState() {
     if (!header) return;
     const heroHeight = hero?.offsetHeight ?? window.innerHeight;
-    const range = heroHeight * (2 / 3);
-    const progress = range > 0 ? Math.min(window.scrollY / range, 1) : 0;
-    header.style.setProperty('--header-alpha', (progress * 0.9).toFixed(3));
     const threshold = hero ? Math.max(80, heroHeight - 96) : 80;
     header.classList.toggle('is-scrolled', window.scrollY > threshold);
   }
-  window.addEventListener('scroll', updateHeaderOpacity, { passive: true });
-  window.addEventListener('resize', updateHeaderOpacity, { passive: true });
-  updateHeaderOpacity();
+  window.addEventListener('scroll', updateHeaderState, { passive: true });
+  window.addEventListener('resize', updateHeaderState, { passive: true });
+  updateHeaderState();
 
   // 浮动按钮：滚过 FAB_SHOW_AT 像素后两个一起出现。
   // 原来分别用「0.6 屏」和「hero 滚出视口」两个阈值，在屏幕较高的机器上会拖到产品区才出现，

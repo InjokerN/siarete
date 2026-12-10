@@ -61,36 +61,73 @@
 
 ## 3. 技能触发矩阵与跨目录加载指南
 
-本项目专用技能库安装在 `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\`（由 `skills-lock.json` 锁定版本）。由于在工作区 `e:\SIARETE` 之外，**代理不会自动发现它们**，命中触发条件时必须主动用文件读取工具按路径读取。
+### 3.0 技能库路径发现（跨电脑适配，最高优先级）
 
-| 技能名 | 来源 | `SKILL.md` 精确路径 | 核心职责 | 触发时机（何时必读） |
+本项目专用技能库**不固定盘符**：不同电脑上 `find-skills` 可能装在不同位置，代理每次会话必须按以下顺序**主动探测**，命中第一个存在的目录即为 `SKILL_ROOT`（其下含 `.agents/skills/` 与 `skills-lock.json`）：
+
+1. `D:\AI\FindSkills`（当前主力机，2026-12-10 起）
+2. `F:\AI\Find-Skills\siarete-web-skills`（旧机历史路径，若盘符存在）
+3. 用户在此前对话中明确告知过的其他路径
+
+探测方法：用文件读取工具逐条检查 `<候选>\.agents\skills\find-skills\SKILL.md` 是否存在。命中后把该路径记为本次会话的 `SKILL_ROOT`，下文表格中的 `SKILL.md` 路径均相对它展开（即 `<SKILL_ROOT>\.agents\skills\<技能名>\SKILL.md`）。
+
+**找不到任何候选路径时**：
+1. **立即停下并明确告知用户**：列出已尝试的全部路径，请用户告知本机 `find-skills` 技能库的实际位置；严禁在未读取的情况下假装已按技能规范执行。
+2. 用户提供路径后，先验证该路径下是否存在 `.agents\skills\find-skills\SKILL.md` 与 `skills-lock.json`。
+3. 若路径存在但**缺少本任务需要的技能**，代理须**自行通过 `find-skills` 安装缺失技能到该路径内**（按 3.3 节流程，先核查来源与安全，装完复核 `SKILL.md` 存在）；若路径本身不存在，先请用户确认路径拼写或新建一个目录再安装。
+4. 安装成功后，把新路径追加到本节候选清单顶部，供后续会话直接使用。
+
+由于技能库始终在工作区 `e:\SIARETE` 之外，**代理不会自动发现它们**，命中触发条件时必须主动按 `SKILL_ROOT` 用文件读取工具读取。
+
+| 技能名 | 来源 | `SKILL.md` 路径（相对 `SKILL_ROOT`） | 核心职责 | 触发时机（何时必读） |
 | --- | --- | --- | --- | --- |
-| `frontend-design` | `anthropics/skills` | `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\frontend-design\SKILL.md` | 资深前端审美定调、排版色彩构思、反“AI 模板味” | 新建页面、重定首页/品牌视觉、大幅改版或搭建核心组件前 |
-| `impeccable` | `pbakaus/impeccable` | `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\impeccable\SKILL.md` | 设计工程精修与评审（`reference/` 含 `shape`/`critique`/`audit`/`polish`/`typeset`/`layout` 等） | 需沉淀 `DESIGN.md`、优化排版动效微交互、做设计评审与视觉打磨时 |
-| `web-design-guidelines` | `vercel-labs/agent-skills` | `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\web-design-guidelines\SKILL.md` | Vercel 100+ 项 UI/UX、交互、表单、性能与无障碍审查 | 页面开发完成、重构验收或上线前质检时 |
-| `cro` | `coreyhaines31/marketingskills` | `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\cro\SKILL.md` | 着陆页/定价页/表单转化率优化（含 `references/`） | 优化首屏转化路径、产品展示、询盘表单或排查转化摩擦时 |
-| `copywriting` | `coreyhaines31/marketingskills` | `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\copywriting\SKILL.md` | 高转化商业文案与去 AI 腔（含 `references/ai-tells.md` 等） | 撰写/重写标题、价值主张、卖点、CTA 与 FAQ 时 |
-| `seo-audit` | `coreyhaines31/marketingskills` | `F:\AI\Find-Skills\siarete-web-skills\.agents\skills\seo-audit\SKILL.md` | 技术 SEO、索引/Canonical/TDK、CWV 诊断（含 `references/`） | 规划语义结构、配置 Meta/OG/Sitemap 或上线前 SEO 排查时 |
+| `frontend-design` | `anthropics/skills` | `.agents\skills\frontend-design\SKILL.md` | 资深前端审美定调、排版色彩构思、反“AI 模板味” | 新建页面、重定首页/品牌视觉、大幅改版或搭建核心组件前 |
+| `impeccable` | `pbakaus/impeccable` | `.agents\skills\impeccable\SKILL.md` | 设计工程精修与评审（`reference/` 含 `shape`/`critique`/`audit`/`polish`/`typeset`/`layout` 等） | 需沉淀 `DESIGN.md`、优化排版动效微交互、做设计评审与视觉打磨时 |
+| `web-design-guidelines` | `vercel-labs/agent-skills` | `.agents\skills\web-design-guidelines\SKILL.md` | Vercel 100+ 项 UI/UX、交互、表单、性能与无障碍审查 | 页面开发完成、重构验收或上线前质检时 |
+| `cro` | `coreyhaines31/marketingskills` | `.agents\skills\cro\SKILL.md` | 着陆页/定价页/表单转化率优化（含 `references/`） | 优化首屏转化路径、产品展示、询盘表单或排查转化摩擦时 |
+| `copywriting` | `coreyhaines31/marketingskills` | `.agents\skills\copywriting\SKILL.md` | 高转化商业文案与去 AI 腔（含 `references/ai-tells.md` 等） | 撰写/重写标题、价值主张、卖点、CTA 与 FAQ 时 |
+| `seo-audit` | `coreyhaines31/marketingskills` | `.agents\skills\seo-audit\SKILL.md` | 技术 SEO、索引/Canonical/TDK、CWV 诊断（含 `references/`） | 规划语义结构、配置 Meta/OG/Sitemap 或上线前 SEO 排查时 |
+| `find-skills` | `vercel-labs/skills` | `.agents\skills\find-skills\SKILL.md` | 发现与安装新技能的元技能 | 3.0 路径探测失败、需要补充新技能时 |
 
 ### 3.1 加载与闭环规范
 - **标准闭环**：定调搭建（`frontend-design`）→ 信息与文案（`copywriting` + `cro`）→ 视觉精修（`impeccable`）→ 上线验收（`web-design-guidelines` + `seo-audit`）。
 - **按需读取**：每次仅读最相关的 **1–2 个** `SKILL.md`（及对应 `reference/` 或 `references/` 子文档），避免全量载入稀释注意力。
-- **沙箱边界**：若当前运行时无法访问 `F:` 盘，必须**明确告知用户并说明缺失路径**，严禁在未读取的情况下假装已按技能规范执行。
+- **沙箱边界**：按 3.0 探测到的 `SKILL_ROOT` 读取；若所有候选路径均不可访问，必须**明确告知用户并列出已尝试路径**，严禁在未读取的情况下假装已按技能规范执行。
 - **脚本安全**：`impeccable\scripts\` 内含辅助脚本（如 `impeccable.cmd`、`live-browser*.js`），如需执行须先审阅并征得用户同意；仅读取 Markdown 规范无需运行脚本。
-- **补充新技能**：先读 `F:\AI\Find-Skills\.agents\skills\find-skills\SKILL.md`，按五步流程核查（skills.sh 榜 → CLI 搜索 → 安装量 **1K+ 优先/<100 谨慎**、GitHub Star **<100 存疑**、官方优先、安全评估 → 汇报并等待明确授权后安装）。
+- **补充新技能**：先读 `<SKILL_ROOT>\.agents\skills\find-skills\SKILL.md`，按五步流程核查（skills.sh 榜 → CLI 搜索 → 安装量 **1K+ 优先/<100 谨慎**、GitHub Star **<100 存疑**、官方优先、安全评估 → 汇报并等待明确授权后安装）。
 
 ### 3.2 Windows PowerShell 5.1 + 代理速查（管理 `skills` CLI）
-当前系统禁用 `npx.ps1`，必须调用 `npx.cmd`；PowerShell 5.1 用 `;` 分隔命令；默认代理 `52974` 不可用，须内联 `127.0.0.1:7897` 与 `DISABLE_TELEMETRY='1'`：
+当前系统禁用 `npx.ps1`，必须调用 `npx.cmd`；PowerShell 5.1 用 `;` 分隔命令；默认代理 `52974` 不可用，须内联 `127.0.0.1:7897` 与 `DISABLE_TELEMETRY='1'`。
+**先按 3.0 探测出 `$SKILL_ROOT`**（下例以 `D:\AI\FindSkills` 演示；换机时替换为实际路径）：
 
 ```powershell
-# 查看已安装技能
-Set-Location 'F:\AI\Find-Skills\siarete-web-skills'; $env:HTTPS_PROXY='http://127.0.0.1:7897'; $env:HTTP_PROXY='http://127.0.0.1:7897'; $env:https_proxy='http://127.0.0.1:7897'; $env:http_proxy='http://127.0.0.1:7897'; $env:DISABLE_TELEMETRY='1'; npx.cmd -y skills list
+# 0) 定位技能库（首次换机时执行一次；探测 .agents\skills\find-skills\SKILL.md 是否存在）
+$SKILL_ROOT = 'D:\AI\FindSkills'
+if (-not (Test-Path (Join-Path $SKILL_ROOT '.agents\skills\find-skills\SKILL.md'))) { Write-Error '技能库未找到，请告知实际路径'; return }
 
-# 按锁文件恢复 / 搜索新技能 / 经授权后安装
-Set-Location 'F:\AI\Find-Skills\siarete-web-skills'; $env:HTTPS_PROXY='http://127.0.0.1:7897'; $env:HTTP_PROXY='http://127.0.0.1:7897'; $env:https_proxy='http://127.0.0.1:7897'; $env:http_proxy='http://127.0.0.1:7897'; $env:DISABLE_TELEMETRY='1'; npx.cmd -y skills install --frozen-lockfile
-Set-Location 'F:\AI\Find-Skills\siarete-web-skills'; $env:HTTPS_PROXY='http://127.0.0.1:7897'; $env:HTTP_PROXY='http://127.0.0.1:7897'; $env:https_proxy='http://127.0.0.1:7897'; $env:http_proxy='http://127.0.0.1:7897'; $env:DISABLE_TELEMETRY='1'; npx.cmd -y skills find "关键词"
-Set-Location 'F:\AI\Find-Skills\siarete-web-skills'; $env:HTTPS_PROXY='http://127.0.0.1:7897'; $env:HTTP_PROXY='http://127.0.0.1:7897'; $env:https_proxy='http://127.0.0.1:7897'; $env:http_proxy='http://127.0.0.1:7897'; $env:DISABLE_TELEMETRY='1'; npx.cmd -y skills add <owner/repo> --skill <skill-name> -y
+# 1) 统一代理环境（其余命令沿用）
+$env:HTTPS_PROXY='http://127.0.0.1:7897'; $env:HTTP_PROXY='http://127.0.0.1:7897'; $env:https_proxy='http://127.0.0.1:7897'; $env:http_proxy='http://127.0.0.1:7897'; $env:DISABLE_TELEMETRY='1'
+Set-Location $SKILL_ROOT
+
+# 2) 查看已安装 / 按锁文件恢复 / 搜索新技能
+npx.cmd -y skills list
+npx.cmd -y skills install --frozen-lockfile
+npx.cmd -y skills find "关键词"
+
+# 3) 安装技能：同仓库多技能务必一条命令一次装完，避免重复 clone（曾因此每次多耗数分钟）
+npx.cmd -y skills add <owner/repo> --skill <skill1> <skill2> -y -a '*'
+# 例：coreyhaines31/marketingskills 的 cro + copywriting + seo-audit 一次装完
+# npx.cmd -y skills add https://github.com/coreyhaines31/marketingskills --skill cro copywriting seo-audit -y -a '*'
 ```
+
+### 3.3 缺失技能自动补装流程（用户告知路径后执行）
+
+1. 按 3.0 验证用户给出的 `SKILL_ROOT` 有效。
+2. 对照第 3 节表格，逐个检查 `<SKILL_ROOT>\.agents\skills\<技能名>\SKILL.md` 是否存在，列出**缺失清单**。
+3. 按来源分组，同仓库技能合并为一条 `npx.cmd -y skills add <仓库> --skill <技能1> <技能2> ... -y -a '*'` 命令安装（见 3.2 示例）。
+4. 装完复核：缺失清单中每一项都应有 `SKILL.md`，且 `skills-lock.json` 已收录；CLI 不会自动写入 WorkBuddy 目录，若宿主需要 `.workbuddy\skills\`，从 `.agents\skills\` 复制对应目录。
+5. 安全告警（如 Snyk / Socket 风险）须在汇报中如实列出；`Critical Risk` 的技能使用前必须先审阅其脚本。
+6. 把本次新路径写入 3.0 候选清单顶部，供后续会话命中。
 
 ---
 

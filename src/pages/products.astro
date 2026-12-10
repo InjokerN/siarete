@@ -3,11 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 ---
 
-<BaseLayout title="Products | AUREL Metal Works" description="Explore custom challenge coins, medals, metal badges, enamel pins and bespoke metal pieces by AUREL Metal Works.">
+<BaseLayout surface="pewter" title="Products | AUREL Metal Works" description="Explore custom challenge coins, medals, metal badges, enamel pins and bespoke metal pieces by AUREL Metal Works.">
   <SiteChrome>
     <main class="products-page">
-      <span id="home" aria-hidden="true"></span>
-
       <section class="hero">
         <div class="hero-bg" role="img" aria-label="Close-up of detailed crafted metalwork in a dark studio"></div>
         <div class="hero-content">
@@ -1496,6 +1494,40 @@ import SiteChrome from '../components/SiteChrome.astro';
       transition-duration: .01ms!important;
     }
   }
+
+  /* ===== Phase 2 · 对齐首页工业浅锡灰设计规范（覆盖层，不改上方布局与交互） ===== */
+  .products-page {
+    font-family: var(--font-body);
+  }
+  h1, h2, h3, .section-title, .hero h1 {
+    font-family: var(--font-display);
+  }
+  h1 { letter-spacing: -.035em; }
+  .section-title { letter-spacing: -.028em; }
+  .eyebrow, .section-kicker { color: var(--color-accent); letter-spacing: .08em; }
+  .eyebrow:before, .section-kicker:before { display: none; }
+
+  /* Hero 保留暗调序幕（与首页同构），内部文字回归浅色 */
+  .hero { background: var(--color-foundry); color: var(--color-dark-ink); }
+  .hero .eyebrow, .hero-kicker { color: var(--color-accent-light); }
+  .hero h1 em { color: var(--color-accent-light); }
+  .hero-copy, .hero-index { color: var(--color-dark-muted); }
+  .scroll-cue { color: var(--color-accent-light); }
+
+  /* 图片暗底上的说明文字保持浅金 */
+  .feature-number, .work-caption span { color: var(--color-accent-light); }
+
+  /* CTA 浅色收口 + 墨黑主按钮（首页按钮规范） */
+  .cta { background: var(--color-band); color: var(--color-ink); }
+  .cta p { color: var(--color-ink-muted); }
+  .cta-btn {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+  .cta-btn:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-dark-ink); }
+  .lab-tab.active { background: var(--color-ink); color: var(--color-dark-ink); }
+  .lab-tab.active span { color: var(--color-dark-muted); }
   </style>
 
 <script>

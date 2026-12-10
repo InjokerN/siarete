@@ -3,10 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 ---
 
-<BaseLayout title="About Us | SIARETE" description="AUREL Metal Works — a specialist manufacturing partner for custom coins, medals, badges and enamel pins.">
+<BaseLayout surface="pewter" title="About Us | SIARETE" description="AUREL Metal Works — a specialist manufacturing partner for custom coins, medals, badges and enamel pins.">
   <SiteChrome>
     <main class="about-page">
-      <span id="home" aria-hidden="true"></span>
 <section class="hero">
       <div class="hero-image" role="img" aria-label="Dark, atmospheric close-up of a creative workshop"></div>
       <div class="hero-content">
@@ -781,6 +780,37 @@ import SiteChrome from '../components/SiteChrome.astro';
       transform: none;
     }
   }
+
+  /* ===== Phase 2 · 对齐首页工业浅锡灰设计规范（覆盖层，不改上方布局与交互） ===== */
+  .about-page { font-family: var(--font-body); }
+  h1, h2, h3, blockquote { font-family: var(--font-display); }
+  .eyebrow { color: var(--color-accent); letter-spacing: .08em; }
+  .eyebrow::before { display: none; }
+  .manifesto-main h2, .story-top h2, .cap-head h2, .standards-title h2 { letter-spacing: -.028em; }
+  .hero h1 { letter-spacing: -.035em; }
+
+  /* Hero 保留暗调序幕，内部文字回归浅色 */
+  .hero { background: var(--color-foundry); color: var(--color-dark-ink); }
+  .hero-kicker { color: var(--color-accent-light); }
+  .hero h1 span { -webkit-text-stroke-color: var(--color-accent-light); }
+  .hero-bottom p { color: var(--color-dark-muted); }
+  .hero-index, .scroll-cue { color: var(--color-accent-light); }
+  .scroll-cue::after { background: var(--color-accent-light); }
+
+  /* 图片暗底上的说明文字保持浅金 */
+  .image-caption, .image-count { color: var(--color-dark-ink); }
+
+  /* quote-band 为图片暗带，正文与 credit 用浅色 */
+  .quote-content blockquote { color: var(--color-dark-ink); letter-spacing: -.028em; }
+  .quote-content blockquote span { color: var(--color-accent-light); }
+  .quote-credit { color: var(--color-dark-muted); }
+
+  /* CTA 浅色收口：首页卡片面 + 墨黑链接 */
+  .cta { background: var(--color-band); color: var(--color-ink); }
+  .cta .eyebrow { color: var(--color-ink); }
+  .cta h2 { letter-spacing: -.028em; }
+  .cta-link { color: var(--color-ink); border-bottom-color: var(--color-hairline-strong); }
+  .cta-link:hover { color: var(--color-accent); border-bottom-color: var(--color-accent); }
   </style>
 
 <script>
