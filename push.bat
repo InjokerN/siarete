@@ -5,13 +5,9 @@ setlocal enabledelayedexpansion
 set NO_COLOR=1
 
 rem ============================================================
-rem  编码约定：本文件为 GBK / cp936。
-rem  cmd.exe 解析 UTF-8 批处理时中文行会被截断成乱码命令，
-rem  因此这里统一用 GBK，勿另存为 UTF-8。
-rem ============================================================
-rem  经代理访问 GitHub 时 HTTP/2 会握手失败，统一降为 HTTP/1.1。
-rem  代理端口自动探测：优先环境变量 GIT_PROXY_PORT，否则依次尝试
-rem  常见端口 7897 / 10809 / 54777，均未监听则直连。
+rem  编码约定：本文件为 GBK / cp936，勿另存为 UTF-8。
+rem  代理：优先 GIT_PROXY_PORT，否则探测 7897 / 10809 / 54777，均未监听则直连。
+rem  错误分类：只有网络类错误才重试；确定性错误立即退出，避免误导。
 rem ============================================================
 set "PROXY_PORT="
 if defined GIT_PROXY_PORT set "PROXY_PORT=%GIT_PROXY_PORT%"
@@ -22,7 +18,6 @@ if not defined PROXY_PORT (
     )
   )
 )
-
 set "PROXY_OPT="
 if defined PROXY_PORT (
   set "PROXY_OPT=-c http.proxy=http://127.0.0.1:!PROXY_PORT! -c https.proxy=http://127.0.0.1:!PROXY_PORT!"
@@ -38,33 +33,97 @@ where git >nul 2>&1
 if errorlevel 1 goto :fail_nogit
 
 echo ============================================
-echo     SIARETE - 推送到 GitHub (main)
+echo     SIARETE - 推送到 GitHub
 echo ============================================
 echo.
 
-echo [1/4] 当前改动：
+rem ---------- 1. 前置检查 ----------
+echo [1/5] 前置检查 ...
+set "CUR_BRANCH="
+for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD 2^>nul') do set "CUR_BRANCH=%%B"
+if not defined CUR_BRANCH (
+  echo 失败：无法读取当前分支，请确认在 Git 仓库目录运行。
+  goto :fail_precheck
+)
+if "!CUR_BRANCH!"=="HEAD" (
+  echo 失败：当前处于 detached HEAD，请先 git checkout main。
+  goto :fail_precheck
+)
+git remote get-url origin >nul 2>&1
+if errorlevel 1 (
+  echo 失败：未配置 origin 远端。
+  goto :fail_precheck
+)
+echo 通过：当前分支 !CUR_BRANCH!。
+
+rem ---------- 2. fetch + 分支确认/自愈 ----------
+echo.
+echo [2/5] 获取远端引用并确认分支 ...
+set /a FETCH_TRY=0
+:fetch_retry
+git %GITOPT% fetch origin > "%TEMP%\siarete-fetch.log" 2>&1
+set "RC=!ERRORLEVEL!"
+type "%TEMP%\siarete-fetch.log"
+if "!RC!"=="0" goto :fetch_done
+call :is_network_error "%TEMP%\siarete-fetch.log"
+if "!NETWORK_ERR!"=="0" (
+  echo 获取失败（非网络问题），不再重试。
+  goto :fail_fetch
+)
+set /a FETCH_TRY+=1
+if !FETCH_TRY! GEQ 3 goto :fail_fetch
+echo 获取中断（疑似网络），2 秒后重试 !FETCH_TRY!/3 ...
+ping -n 3 127.0.0.1 >nul
+goto :fetch_retry
+:fetch_done
+
+git show-ref --verify --quiet "refs/remotes/origin/!CUR_BRANCH!"
+if not errorlevel 1 (
+  echo 分支 !CUR_BRANCH! 在远端存在。
+  goto :branch_ready
+)
+echo 当前分支 !CUR_BRANCH! 在远端不存在（旧分支已删除），自动切换到 main ...
+git show-ref --verify --quiet "refs/remotes/origin/main"
+if errorlevel 1 (
+  echo 失败：远端也没有 main 分支，无法自动切换。
+  goto :fail_precheck
+)
+git show-ref --verify --quiet "refs/heads/main"
+if not errorlevel 1 (
+  git checkout main
+) else (
+  git checkout -b main origin/main
+)
+if errorlevel 1 (
+  echo 失败：自动切换到 main 失败，请手动处理未提交改动后重试。
+  goto :fail_precheck
+)
+set "CUR_BRANCH=main"
+echo 已切换到 main，未提交改动已带过来。
+:branch_ready
+
+rem ---------- 3. 当前改动 + 提交说明 ----------
+echo.
+echo [3/5] 当前改动：
 echo --------------------------------------------
 git status --short
 echo --------------------------------------------
 echo.
-
 set "COMMIT_MSG="
 set /p "COMMIT_MSG=提交说明（留空回车 = 按改动文件自动生成）： "
 
 echo.
-echo [2/4] 构建并提交 ...
-call npm run build >"%TEMP%\siarete-build.log" 2>&1
+echo [4/5] 构建并提交 ...
+call npm run build > "%TEMP%\siarete-build.log" 2>&1
 if errorlevel 1 goto :fail_build
 findstr /i /c:"page(s) built" "%TEMP%\siarete-build.log"
 git add -A
 
-rem 用 status --porcelain 判断，比 diff --cached --quiet 稳：
-rem racy 状态下 diff 会误报「有改动」，随后空提交失败、脚本误报成功。
+rem racy 状态下 diff 会误报，用 status --porcelain 判断是否真有改动
 set "HAS_CHANGES="
-for /f "usebackq delims=" %%F in (`git status --porcelain`) do set "HAS_CHANGES=1"
+for /f "delims=" %%F in ('git status --porcelain') do set "HAS_CHANGES=1"
 if not defined HAS_CHANGES (
-  echo.
-  echo 没有需要提交的改动，直接进入同步步骤。
+  echo 没有需要提交的改动，直接进入同步。
   goto :sync
 )
 
@@ -87,105 +146,116 @@ if not defined COMMIT_MSG (
   ) else (
     set "COMMIT_MSG=Update !FILE_COUNT! file(s): !FILE_LIST!"
   )
-  echo.
   echo 自动生成的提交说明：!COMMIT_MSG!
 )
-
 git commit -m "!COMMIT_MSG!"
-if errorlevel 1 (
-  git status --porcelain | findstr /r "." >nul
-  if errorlevel 1 (
-    echo 没有实际改动可提交，继续同步。
-    goto :sync
-  )
-  goto :fail_commit
-)
-goto :sync
+if errorlevel 1 goto :fail_commit
 
+rem ---------- 4. 同步 ----------
 :sync
 echo.
-echo [3/4] 同步远端 main 最新提交 ...
-rem 代理偶发 TLS 断连，最多尝试 3 次。
+echo 同步远端 origin/!CUR_BRANCH! ...
 set /a PULL_TRY=0
 :sync_retry
-git %GITOPT% pull --rebase origin main
-if not errorlevel 1 goto :sync_done
+git %GITOPT% pull --rebase origin !CUR_BRANCH! > "%TEMP%\siarete-sync.log" 2>&1
+set "RC=!ERRORLEVEL!"
+type "%TEMP%\siarete-sync.log"
+if "!RC!"=="0" goto :sync_done
+call :is_network_error "%TEMP%\siarete-sync.log"
+if "!NETWORK_ERR!"=="0" (
+  echo 同步失败（非网络问题，如冲突），不再重试。
+  goto :fail_pull
+)
 set /a PULL_TRY+=1
 if !PULL_TRY! GEQ 3 goto :fail_pull
-echo.
-echo 同步中断，2 秒后重试 !PULL_TRY!/3 ...
+echo 同步中断（疑似网络），2 秒后重试 !PULL_TRY!/3 ...
 ping -n 3 127.0.0.1 >nul
 goto :sync_retry
 :sync_done
 
+rem ---------- 5. 推送 ----------
 echo.
-echo [4/4] 推送到 origin/main ...
+echo [5/5] 推送到 origin/!CUR_BRANCH! ...
 rem 优先用 gh 登录凭据直连，避免 Windows 凭据管理器弹窗挂起。
-set "PUSH_TARGET=origin main"
-for /f "delims=" %%T in ('gh auth token 2^>nul') do set "PUSH_TARGET=https://x-access-token:%%T@github.com/InjokerN/siarete.git main"
-rem 代理偶发 TLS 断连，最多尝试 3 次。
+set "PUSH_TARGET=origin !CUR_BRANCH!"
+for /f "delims=" %%T in ('gh auth token 2^>nul') do set "PUSH_TARGET=https://x-access-token:%%T@github.com/InjokerN/siarete.git !CUR_BRANCH!"
 set /a PUSH_TRY=0
 :push_retry
-git %GITOPT% push %PUSH_TARGET%
-if not errorlevel 1 goto :push_done
+git %GITOPT% push %PUSH_TARGET% > "%TEMP%\siarete-push.log" 2>&1
+set "RC=!ERRORLEVEL!"
+type "%TEMP%\siarete-push.log"
+if "!RC!"=="0" goto :push_done
+call :is_network_error "%TEMP%\siarete-push.log"
+if "!NETWORK_ERR!"=="0" (
+  echo 推送失败（非网络问题，如凭据失效/远端拒绝），不再重试。
+  goto :fail_push
+)
 set /a PUSH_TRY+=1
 if !PUSH_TRY! GEQ 3 goto :fail_push
-echo.
-echo 推送中断，2 秒后重试 !PUSH_TRY!/3 ...
+echo 推送中断（疑似网络），2 秒后重试 !PUSH_TRY!/3 ...
 ping -n 3 127.0.0.1 >nul
 goto :push_retry
 :push_done
 
-rem 用 URL 推送不会更新本地 remote-tracking 引用，补一次 fetch 保持状态一致。
-git %GITOPT% fetch origin main
+rem 用 URL 推送不会更新本地 remote-tracking 引用，补一次 fetch
+git %GITOPT% fetch origin !CUR_BRANCH! >nul 2>&1
 
 echo.
 echo ============================================
-echo  成功：源码已推送到 GitHub main 分支。
+echo  成功：源码已推送到 GitHub !CUR_BRANCH! 分支。
 echo ============================================
 echo.
-echo 提示：本脚本只推送源码；GitHub Actions 会自动构建并部署到 Pages。
+echo 提示：GitHub Actions 会自动构建并部署到 Pages。
 echo       推送后可在 https://github.com/InjokerN/siarete/actions 查看部署状态。
 goto :end
 
+rem ========== 子程序：判断是否网络类错误 ==========
+:is_network_error
+set "NETWORK_ERR=0"
+findstr /i /c:"SSL" /c:"TLS" /c:"handshake" /c:"timed out" /c:"timeout" /c:"connection reset" /c:"Failed to connect" /c:"Recv failure" /c:"RPC failed" /c:"early EOF" /c:"Could not resolve proxy" /c:"curl" /c:"network" /c:"proxy" "%~1" >nul 2>&1
+if not errorlevel 1 set "NETWORK_ERR=1"
+exit /b 0
+
+rem ========== 失败出口 ==========
 :fail_nogit
 echo.
-echo 失败：找不到 git 命令。
-echo 请先安装 Git for Windows，或在系统 PATH 中加入 git。
-goto :end
-
+echo 失败：找不到 git 命令。请先安装 Git for Windows。
+goto :done_fail
+:fail_precheck
+echo.
+echo 前置检查未通过，未执行推送。
+goto :done_fail
 :fail_build
 echo.
-echo 失败：npm run build 未通过。
-echo 没有提交、也没有推送，工作区保持原样。
+echo 失败：npm run build 未通过。没有提交、也没有推送，工作区保持原样。
 echo 构建日志：%TEMP%\siarete-build.log
-goto :end
-
+goto :done_fail
 :fail_commit
 echo.
-echo 失败：git commit 未成功。
-echo 没有推送。请查看上方报错。
-goto :end
-
+echo 失败：git commit 未成功，没有推送。请查看上方报错。
+goto :done_fail
+:fail_fetch
+echo.
+echo 失败：获取远端引用未完成。疑似代理问题可设置 GIT_PROXY_PORT。
+goto :done_fail
 :fail_pull
 echo.
-echo 失败：git pull --rebase 未完成。
-echo 本地提交已保存在本机，不会丢失。
-echo.
-echo 若是冲突：先解决冲突，再运行一次本脚本。
-echo 若是 SSL 握手失败：可设置环境变量 GIT_PROXY_PORT 指定代理端口。
-goto :end
-
+echo 失败：同步远端未完成。若是冲突，请解决后重跑；本地提交不会丢失。
+goto :done_fail
 :fail_push
 echo.
-echo 失败：git push 未成功。
-echo 本地提交已保存在本机，稍后重新运行本脚本即可。
-echo.
-echo 常见原因：代理掉线、远端有新提交未同步、账号凭据失效。
-echo 可用 set GIT_PROXY_PORT=端口 指定代理端口。
-goto :end
+echo 失败：推送未完成。本地提交已保存在本机，稍后重跑即可。
+echo 常见原因：凭据失效、远端拒绝、代理掉线。
+goto :done_fail
 
 :end
 echo.
 pause
 endlocal
+exit /b 0
+
+:done_fail
+echo.
+pause
+endlocal
+exit /b 1
