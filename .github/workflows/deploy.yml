@@ -1,10 +1,10 @@
 name: Deploy SIARETE to GitHub Pages
 
 # 参考用户既有流程：push.bat 只负责推源码，发布由平台自动完成。
-# 这里监听 v3 分支的 push，自动构建并发布，无需再手动搬产物到 gh-pages。
+# 这里监听 main 分支的 push，自动构建并发布，无需再手动搬产物到 gh-pages。
 on:
   push:
-    branches: [v3]
+    branches: [main]
   workflow_dispatch:
 
 # 允许 GITHUB_TOKEN 部署到 Pages
@@ -22,10 +22,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout v3
+      - name: Checkout main
         uses: actions/checkout@v7
         with:
-          ref: v3
+          ref: main
 
       - name: Setup Node
         uses: actions/setup-node@v7

@@ -12,8 +12,8 @@
 | 工作区路径 | `e:\SIARETE` |
 | 技术栈 | `astro: ^7.4.14`、`@astrojs/check: ^0.9.12`、`typescript: ^5.7.2`（`package.json` 名称 `metal-crafts-astro`） |
 | 构建与部署配置 | `astro.config.mjs`：`site: 'https://injokern.github.io'`、`base: '/siarete'`、`output: 'static'`、`build.assets: '_assets'` |
-| Git 分支与同步 | 远端 `origin = https://github.com/InjokerN/siarete.git`；当前分支 `v3`（最新提交 `a1fda9c`，工作区含后续未提交更新）；同步脚本为根目录 `pull.bat` / `push.bat`（GBK 编码） |
-| CI/CD | `.github/workflows/deploy.yml`：监听 `v3` 分支 `push` 及手动触发，Node 22 下执行 `npm ci` + `npm run build` 并部署 `dist/` 至 GitHub Pages |
+| Git 分支与同步 | 远端 `origin = https://github.com/InjokerN/siarete.git`；唯一长期分支 `main`（无版本号，不会再有 v4/v5 等分支）；同步脚本为根目录 `pull.bat` / `push.bat`（GBK 编码） |
+| CI/CD | `.github/workflows/deploy.yml`：监听 `main` 分支 `push` 及手动触发，Node 22 下执行 `npm ci` + `npm run build` 并部署 `dist/` 至 GitHub Pages |
 | 常用命令 | `npm run dev`（开发）/ `npm run build`（构建）/ `npm run preview`（预览）/ `npm run check`（类型与 Astro 校验） |
 
 ### 1.1 开发路线图与当前阶段（每次完成任务必须同步更新）
@@ -32,7 +32,7 @@
 
 ```text
 e:\SIARETE\
-├── .github/workflows/deploy.yml  # v3 分支自动构建部署 GitHub Pages
+├── .github/workflows/deploy.yml  # main 分支自动构建部署 GitHub Pages
 ├── public/                       # 原样复制至站点根路径（不经 Astro 处理）
 │   ├── images/                   # 待投放本地图片（当前仅 .gitkeep）
 │   └── videos/                   # 已就位：metal-craft-hero.mp4、metal-craft-hero.webm

@@ -33,7 +33,7 @@
 ### 1.2 Git 版本与同步脚本约束
 - **远程仓库**：`origin = https://github.com/InjokerN/siarete.git`。
 - **历史保护**：`master` 分支上的第一版基线提交（`c3f7484`）及既有历史**严禁覆盖**——禁止 `force push`、`amend` 或改写已推送提交。
-- **分支策略**：当前活跃分支为 `v3`；推送 `v3` 会触发 `.github/workflows/deploy.yml` 自动构建并部署至 GitHub Pages。后续若需跨大版本发布，先执行 `git -c safe.directory=E:/SIARETE branch -a` 与 `git -c safe.directory=E:/SIARETE log --oneline -5` 确认现状，再新建递增分支（`v4` 等）并告知用户分支名与提交号。
+- **分支策略**：唯一长期分支为 `main`，不再使用版本号分支，也不会有 v4/v5 等后续版本分支；推送 `main` 会触发 `.github/workflows/deploy.yml` 自动构建并部署至 GitHub Pages。操作前先执行 `git -c safe.directory=E:/SIARETE branch -a` 与 `git -c safe.directory=E:/SIARETE log --oneline -5` 确认现状即可。
 - **批处理同步脚本**：项目根目录提供 `pull.bat` 与 `push.bat`（无 `.sh` 脚本）。
   - **编码要求**：两者必须保持 **GBK (cp936)** 编码，严禁另存为 UTF-8（否则 `cmd.exe` 解析中文行会报错）。
   - **代理与流程**：脚本自动探测本地端口 `7897 / 10809 / 54777`（或读 `GIT_PROXY_PORT`）并强制 HTTP/1.1 + OpenSSL；`push.bat` 会在提交推送前自动运行 `npm run build`。
