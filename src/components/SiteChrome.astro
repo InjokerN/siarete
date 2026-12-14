@@ -90,14 +90,16 @@ const isCurrent = (rawHref: string) => {
         </p>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col footer-col-company">
         <b>COMPANY</b>
-        <a href={withBase('/products/')}>Products</a>
-        <a href={withBase('/about/')}>About Us</a>
-        <a href={withBase('/resources/')}>Resources</a>
-        <a href={withBase('/resources/metal-craft-guide/')}>Manufacturing Guide</a>
-        <a href={withBase('/news/')}>News</a>
-        <a href={withBase('/privacy/')}>Privacy Policy</a>
+        <div class="footer-company-links">
+          <a href={withBase('/products/')}>Products</a>
+          <a href={withBase('/about/')}>About Us</a>
+          <a href={withBase('/resources/')}>Resources</a>
+          <a href={withBase('/resources/metal-craft-guide/')}>Production Guide</a>
+          <a href={withBase('/news/')}>News</a>
+          <a href={withBase('/privacy/')}>Privacy Policy</a>
+        </div>
       </div>
 
       <div class="footer-col footer-col-products">
