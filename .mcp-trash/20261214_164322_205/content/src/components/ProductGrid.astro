@@ -1,0 +1,758 @@
+---
+/**
+ * 首页产品橱窗：横向手风琴工艺走廊（4 + 1 结构）
+ * - 4 个主力品类：竖向窄条悬停/点击横向展开，内部锁定目标宽度配合外层 overflow:hidden 彻底消除文字折行与图片抖动；
+ * - 第 5 张常驻 CTA：VIEW ALL PRODUCTS，点击直达 /products/ 全目录；
+ * - 视觉与首页同源：冷瓷白/浅锡灰画布 + 深碳墨 + 古铜单重点，直角，严格使用两层 Design Tokens，图片全部复用 MEDIA。
+ */
+import { productCatalog } from '../data/products';
+import { withBase } from '../data/site';
+import { MEDIA } from '../data/media';
+
+interface Panel {
+  code: string;
+  tag: string;
+  name: string;
+  mat: string;
+  moq: string;
+  lead: string;
+  notes: string;
+  img: string;
+  alt: string;
+  slug: string;
+}
+
+const panelSlugs = ['medals', 'challenge-coins', 'enamel-pins', 'keychains'] as const;
+
+const panelMeta: Record<string, { code: string; tag: string; mat: string; moq: string; lead: string; notes: string; img: string; alt: string }> = {
+  medals: {
+    code: 'CAT-01',
+    tag: 'AWARDS & RECOGNITION',
+    mat: 'Zinc alloy · brass · iron — 3D die-cast or stamped with sublimated ribbon',
+    moq: 'No MOQ',
+    lead: '~7d sample · 10–14d bulk',
+    notes: 'Custom shapes, deep relief and plated finishes for races, ceremonies and long-service awards.',
+    img: MEDIA.products.medals,
+    alt: 'Custom race and award medals showcase',
+  },
+  'challenge-coins': {
+    code: 'CAT-02',
+    tag: 'IDENTITY & HERITAGE',
+    mat: 'Brass · heavy zinc alloy — dual-sided 3D relief with diamond-cut edge',
+    moq: 'No MOQ',
+    lead: '~7d sample · 10–14d bulk',
+    notes: 'Double-sided sculpting, antique plating and reeded edges for units, teams and milestones.',
+    img: MEDIA.products.challengeCoins,
+    alt: 'Custom 3D relief challenge coins showcase',
+  },
+  'enamel-pins': {
+    code: 'CAT-03',
+    tag: 'CAMPAIGNS & COLLECTIBLES',
+    mat: 'Iron · brass · zinc alloy — hard or soft enamel with custom backing card',
+    moq: 'No MOQ',
+    lead: '~7d sample · 7–12d bulk',
+    notes: 'Faithful color matching, polished or textured surfaces and retail-ready presentation cards.',
+    img: MEDIA.products.enamelPins,
+    alt: 'Custom soft and hard enamel pins showcase',
+  },
+  keychains: {
+    code: 'CAT-04',
+    tag: 'EVERYDAY CARRY & RETAIL',
+    mat: 'Zinc alloy · stamped iron · leather — matched split ring, clasp or leather loop',
+    moq: 'No MOQ',
+    lead: '~7d sample · 10–12d bulk',
+    notes: 'Die-cast or stamped bodies paired with plating-matched hardware for giveaways and retail.',
+    img: MEDIA.products.keychains,
+    alt: 'Custom metal keychains and split-ring hardware',
+  },
+};
+
+const panels: Panel[] = panelSlugs
+  .map((slug) => productCatalog.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .map((p) => ({ ...panelMeta[p.slug], name: p.title, slug: p.slug }));
+---
+
+<section class="products section" id="products" aria-labelledby="products-title">
+  <div class="wrap">
+    <div class="section-heading">
+      <h2 id="products-title">FIND THE PIECE<br/>THAT FITS.</h2>
+      <p class="heading-note">
+        One production floor, one QC standard. Every category below is tooled, finished and inspected in-house — select a panel to read its full material specification.
+      </p>
+    </div>
+
+    <div class="pg-accordion" data-accordion>
+      {panels.map((panel, i) => (
+        <div
+          class:list={['pg-panel', i === 0 && 'is-open']}
+          data-panel={i}
+          role="button"
+          tabindex="0"
+          aria-expanded={i === 0 ? 'true' : 'false'}
+          aria-label={`${panel.name} — expand specification`}
+        >
+          <!-- 展开态 -->
+          <div class="pg-open" aria-hidden={i === 0 ? undefined : 'true'}>
+            <div class="pg-open-inner">
+              <div class="pg-open-grid">
+                <span class="pg-media">
+                  <img src={panel.img} alt={panel.alt} width="900" height="700" loading={i === 0 ? 'eager' : 'lazy'} />
+                </span>
+                <div class="pg-copy">
+                  <div class="pg-tags">
+                    <span class="pg-code">{panel.code}</span>
+                    <span class="pg-tag">{panel.tag}</span>
+                  </div>
+                  <h3 class="pg-name">{panel.name}</h3>
+                  <p class="pg-mat">{panel.mat}</p>
+                  <div class="pg-metrics">
+                    <span class="pg-metric">MOQ <strong>{panel.moq}</strong></span>
+                    <span class="pg-metric is-bronze">{panel.lead}</span>
+                  </div>
+                  <p class="pg-notes">{panel.notes}</p>
+                </div>
+              </div>
+              <div class="pg-foot">
+                <div class="pg-actions">
+                  <a
+                    class="pg-btn-outline"
+                    href={withBase(`/products/${panel.slug}/`)}
+                    tabindex={i === 0 ? 0 : -1}
+                  >
+                    View dossier
+                  </a>
+                  <a
+                    class="pg-btn-solid"
+                    href={withBase('/contact/')}
+                    data-open-quote
+                    data-quote-product={panel.name}
+                    tabindex={i === 0 ? 0 : -1}
+                  >
+                    Get a quote
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 收起态 -->
+          <div class="pg-collapsed" aria-hidden={i === 0 ? 'true' : undefined}>
+            <span class="pg-col-code">{panel.code}</span>
+            <span class="pg-col-thumb">
+              <img src={panel.img} alt="" width="120" height="180" loading="lazy" />
+            </span>
+            <span class="pg-col-name">{panel.name}</span>
+            <span class="pg-col-hint">Hover or click</span>
+          </div>
+        </div>
+      ))}
+
+      <!-- 第 5 张：直达产品目录 -->
+      <a class="pg-panel pg-cta" href={withBase('/products/')} aria-label="View all products">
+        <span class="pg-cta-inner">
+          <span class="pg-cta-code">05 / ALL</span>
+          <span class="pg-cta-count">08<span>LINES</span></span>
+          <span class="pg-cta-name">View all products</span>
+          <span class="pg-cta-desc">Browse the complete catalog with full engineering specs and direct links to every product line.</span>
+          <span class="pg-cta-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pg-accordion {
+    --pg-ease: cubic-bezier(0.36, 0, 0.2, 1);
+    --pg-open-w: 580px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pg-panel {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    text-align: left;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    border-radius: 0;
+    color: var(--color-ink);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      flex-grow 0.72s var(--pg-ease),
+      border-color 0.34s var(--pg-ease),
+      background-color 0.34s var(--pg-ease);
+  }
+
+  .pg-panel:hover {
+    border-color: var(--color-ink);
+  }
+
+  .pg-panel:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  .pg-panel.is-open {
+    background: var(--color-plate);
+    border-color: var(--color-ink);
+    cursor: default;
+  }
+
+  /* ── 展开态：桌面端锁定目标宽度，杜绝 flex-grow 过程中文字重排与图片挤压 ── */
+  .pg-open {
+    width: 100%;
+    box-sizing: border-box;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.26s var(--pg-ease),
+      transform 0.52s var(--pg-ease),
+      visibility 0s linear 0.26s;
+  }
+
+  .pg-panel.is-open .pg-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.45s var(--pg-ease) 0.1s,
+      transform 0.62s var(--pg-ease) 0.06s,
+      visibility 0s linear 0s;
+  }
+
+  .pg-open-inner {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .pg-open-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.22fr);
+    gap: 26px;
+    align-items: center;
+  }
+
+  .pg-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .pg-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pg-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .pg-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pg-code {
+    padding: 3px 8px;
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .pg-tag {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+
+  .pg-name {
+    margin: 0;
+    font: 600 var(--type-subtitle)/1.18 var(--font-display);
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .pg-mat {
+    margin: 0;
+    font: 400 var(--type-body)/1.55 var(--font-body);
+    color: var(--color-ink);
+    max-width: 56ch;
+  }
+
+  .pg-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pg-metric {
+    padding: 6px 10px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: 0.03em;
+    color: var(--color-ink);
+  }
+
+  .pg-metric strong {
+    font-weight: 600;
+    margin-left: 6px;
+  }
+
+  .pg-metric.is-bronze {
+    color: var(--color-accent);
+  }
+
+  .pg-notes {
+    margin: 0;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+    max-width: 60ch;
+  }
+
+  .pg-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .pg-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pg-btn-outline,
+  .pg-btn-solid {
+    min-height: 40px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--pg-ease),
+      border-color 0.2s var(--pg-ease),
+      color 0.2s var(--pg-ease);
+  }
+
+  .pg-btn-outline {
+    border: 1px solid var(--color-hairline-strong);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .pg-btn-outline:hover,
+  .pg-btn-outline:focus-visible {
+    border-color: var(--color-ink);
+    background: var(--color-plate-hover);
+  }
+
+  .pg-btn-solid {
+    border: 1px solid var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  .pg-btn-solid:hover,
+  .pg-btn-solid:focus-visible {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* ── 收起态：桌面端叠放交叉淡出（0.26s），移动端平滑过渡 ── */
+  .pg-collapsed {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.34s var(--pg-ease) 0.12s,
+      visibility 0s linear 0s;
+  }
+
+  .pg-panel.is-open .pg-collapsed {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.26s var(--pg-ease),
+      visibility 0s linear 0.26s;
+  }
+
+  .pg-col-code {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+  }
+
+  .pg-col-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .pg-col-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pg-col-name {
+    font: 600 var(--type-body)/1.3 var(--font-display);
+    text-align: center;
+    color: var(--color-ink);
+  }
+
+  .pg-col-hint {
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    white-space: nowrap;
+    color: var(--color-ink-meta);
+  }
+
+  /* ── 第 5 张 CTA：克制 hairline 边框，仅 hover / focus-visible 点亮古铜，顶部编号与前 4 张基线对齐 ── */
+  .pg-cta {
+    background: var(--color-band);
+    border: 1px solid var(--color-hairline);
+  }
+
+  .pg-cta:hover,
+  .pg-cta:focus-visible {
+    background: var(--color-plate);
+    border-color: var(--color-accent);
+  }
+
+  .pg-cta-inner {
+    padding: 20px 20px;
+    min-height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pg-cta-code {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+
+  .pg-cta-count {
+    font: 700 var(--type-subtitle-lg)/1 var(--font-display);
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+  }
+
+  .pg-cta-count span {
+    display: block;
+    margin-top: 4px;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: 0.1em;
+    color: var(--color-ink-meta);
+  }
+
+  .pg-cta-name {
+    font: 600 var(--type-body)/1.3 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .pg-cta-desc {
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .pg-cta-arrow {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+    transition:
+      background-color 0.22s var(--pg-ease),
+      border-color 0.22s var(--pg-ease),
+      color 0.22s var(--pg-ease);
+  }
+
+  .pg-cta-arrow svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.24s var(--pg-ease);
+  }
+
+  .pg-cta:hover .pg-cta-arrow,
+  .pg-cta:focus-visible .pg-cta-arrow {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-dark-ink);
+  }
+
+  .pg-cta:hover .pg-cta-arrow svg,
+  .pg-cta:focus-visible .pg-cta-arrow svg {
+    transform: translateX(3px);
+  }
+
+  /* ── 桌面端（>= 1024px）：横向弹性手风琴，高度恒定 480px，展开态锁定目标宽度零重排 ── */
+  @media (min-width: 1024px) {
+    .pg-accordion {
+      flex-direction: row;
+      height: 480px;
+      overflow: hidden;
+    }
+
+    .pg-panel {
+      flex: 1 1 0;
+      min-width: 146px;
+      height: 100%;
+    }
+
+    .pg-panel.is-open {
+      flex: 4.2 1 0;
+    }
+
+    .pg-cta {
+      flex: 1.05 1 0;
+    }
+
+    .pg-open {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--pg-open-w);
+      height: 100%;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 方向感知：从右往左展开时给予与从左往右一致的顺向滑入感，消除左侧锚定导致的“闪现”落差 */
+    .pg-accordion[data-dir='rtl'] .pg-panel:not(.is-open) .pg-open {
+      transform: translate3d(-16px, 0, 0);
+    }
+
+    .pg-accordion[data-dir='ltr'] .pg-panel:not(.is-open) .pg-open {
+      transform: translate3d(16px, 0, 0);
+    }
+
+    .pg-collapsed {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+  }
+
+  /* ── 移动端（< 1024px）：平滑高度/透明度过渡替代 display:none 硬切换 ── */
+  @media (max-width: 1023px) {
+    .pg-panel {
+      display: grid;
+      grid-template-rows: auto 0fr;
+      transition:
+        grid-template-rows 0.42s var(--pg-ease),
+        border-color 0.28s var(--pg-ease),
+        background-color 0.28s var(--pg-ease);
+    }
+
+    .pg-panel.is-open {
+      grid-template-rows: 0fr 1fr;
+    }
+
+    .pg-collapsed {
+      grid-row: 1;
+      overflow: hidden;
+      flex-direction: row;
+      align-items: center;
+      padding: 14px 16px;
+      transition:
+        opacity 0.2s var(--pg-ease),
+        padding 0.32s var(--pg-ease),
+        visibility 0s linear 0.2s;
+    }
+
+    .pg-panel.is-open .pg-collapsed {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .pg-open {
+      grid-row: 2;
+      overflow: hidden;
+    }
+
+    .pg-open-inner {
+      padding: 20px;
+    }
+
+    .pg-open-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .pg-media {
+      aspect-ratio: 16 / 10;
+    }
+
+    .pg-col-thumb {
+      width: 88px;
+      aspect-ratio: 4 / 3;
+      flex: none;
+    }
+
+    .pg-col-name {
+      text-align: left;
+      flex: 1;
+    }
+
+    .pg-col-hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pg-panel,
+    .pg-open,
+    .pg-collapsed,
+    .pg-btn-outline,
+    .pg-btn-solid,
+    .pg-cta-arrow,
+    .pg-cta-arrow svg {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  const accordion = document.querySelector<HTMLElement>('[data-accordion]');
+  if (accordion) {
+    const panels = Array.from(accordion.querySelectorAll<HTMLElement>('.pg-panel[data-panel]'));
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    let activeIndex = Math.max(
+      0,
+      panels.findIndex((p) => p.classList.contains('is-open')),
+    );
+    let hoverTimer: number | null = null;
+
+    const clearHoverTimer = () => {
+      if (hoverTimer !== null) {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+    };
+
+    // 桌面端同步计算展开态目标宽度写入 --pg-open-w，使外层 flex-grow 动画期间内部内容宽度恒定、零重排抖动
+    const syncOpenWidth = () => {
+      if (window.innerWidth < 1024) {
+        accordion.style.removeProperty('--pg-open-w');
+        return;
+      }
+      const totalWidth = accordion.clientWidth;
+      if (totalWidth <= 0) return;
+      const gap = parseFloat(getComputedStyle(accordion).columnGap || getComputedStyle(accordion).gap) || 12;
+      const innerWidth = Math.max(0, totalWidth - gap * 4);
+      // 3 张收起态 (flex: 1) + 1 张展开态 (flex: 4.2) + 1 张 CTA (flex: 1.05) = 总权重 8.25
+      const totalFlex = 1 * 3 + 4.2 + 1.05;
+      const targetWidth = Math.round((innerWidth * 4.2) / totalFlex);
+      accordion.style.setProperty('--pg-open-w', `${targetWidth}px`);
+    };
+
+    syncOpenWidth();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => syncOpenWidth());
+      ro.observe(accordion);
+    } else {
+      window.addEventListener('resize', syncOpenWidth, { passive: true });
+    }
+
+    const activate = (target: number) => {
+      if (target < 0 || target >= panels.length || target === activeIndex) return;
+      const dir = target > activeIndex ? 'ltr' : 'rtl';
+      accordion.dataset.dir = dir;
+      activeIndex = target;
+
+      panels.forEach((panel) => {
+        const isOpen = Number(panel.dataset.panel) === target;
+        panel.classList.toggle('is-open', isOpen);
+        panel.setAttribute('aria-expanded', String(isOpen));
+        const open = panel.querySelector<HTMLElement>('.pg-open');
+        const collapsed = panel.querySelector<HTMLElement>('.pg-collapsed');
+        if (open) open.setAttribute('aria-hidden', String(!isOpen));
+        if (collapsed) collapsed.setAttribute('aria-hidden', String(isOpen));
+        panel.querySelectorAll<HTMLAnchorElement>('.pg-actions a').forEach((link) => {
+          link.setAttribute('tabindex', isOpen ? '0' : '-1');
+        });
+      });
+    };
+
+    panels.forEach((panel) => {
+      const index = Number(panel.dataset.panel);
+
+      if (canHover) {
+        panel.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+          clearHoverTimer();
+          hoverTimer = window.setTimeout(() => activate(index), 50);
+        });
+        panel.addEventListener('pointerleave', clearHoverTimer);
+      }
+
+      panel.addEventListener('click', () => {
+        clearHoverTimer();
+        activate(index);
+      });
+
+      panel.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          clearHoverTimer();
+          activate(index);
+        }
+      });
+    });
+
+    // 展开态内的链接与弹窗触发器不应冒泡到面板切换
+    accordion.querySelectorAll<HTMLElement>('.pg-actions').forEach((actions) => {
+      actions.addEventListener('click', (event) => event.stopPropagation());
+    });
+  }
+</script>

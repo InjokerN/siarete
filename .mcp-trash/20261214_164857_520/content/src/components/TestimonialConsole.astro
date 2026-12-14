@@ -1,0 +1,290 @@
+---
+/**
+ * 首页客户评价：滚动堆叠卡片（stacked evidence cards）。
+ * - 桌面端：原生 position:sticky 逐张叠放，滚动进度驱动下层卡片轻微缩放/压暗形成层次；
+ * - 移动端：退化为纵向卡片列 + 入场淡入；
+ * - 无 tab 交互，三条评价以 article/blockquote 静态呈现，一次读完，无障碍更直接。
+ */
+import { testimonials } from '../data/site';
+---
+
+<section class="testimonials section" id="testimonials" aria-labelledby="testimonials-title">
+  <div class="wrap">
+    <div class="section-heading is-stacked">
+      <h2 id="testimonials-title">WHAT BUYERS SAY<br/>AFTER DELIVERY.</h2>
+      <p class="heading-note">
+        Feedback from event coordinators, club managers and founders who have run production with our workshop.
+      </p>
+    </div>
+
+    <div class="stack" data-stack>
+      {testimonials.map((t, i) => (
+        <article
+          class="stack-card"
+          style={`--i:${i}`}
+          aria-label={`Client feedback ${i + 1} of ${testimonials.length}: ${t.org}`}
+        >
+          <header class="stack-head">
+            <span class="stack-no">
+              {String(i + 1).padStart(2, '0')}<i>/{String(testimonials.length).padStart(2, '0')}</i>
+            </span>
+            <span class="stack-org">{t.org}</span>
+            <span class="stack-meta">{t.meta}</span>
+          </header>
+
+          <blockquote class="stack-quote">{t.quote}</blockquote>
+
+          <footer class="stack-foot">
+            <div>
+              <p class="stack-name">{t.name}</p>
+              <p class="stack-role">{t.role}</p>
+            </div>
+            <p class="stack-spec">{t.spec}</p>
+          </footer>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    /* flex 容器避免 margin 塌陷；每张卡片靠自身 margin-bottom 撑出约一屏滚动行程 */
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    /* 给最后一张留出 sticky 停留空间，否则它一贴顶就随容器滑走 */
+    padding-bottom: 56vh;
+  }
+
+  .stack-card {
+    --stack-p: 0;
+    position: sticky;
+    /* 层层递进只露一条窄边，制造真实叠放感 */
+    top: calc(88px + var(--i) * 16px);
+    z-index: calc(10 + var(--i));
+    /* 卡片占视口过半；下方留白由后续滑入的卡片填充 */
+    min-height: clamp(340px, 56vh, 520px);
+    /* 关键：约一屏行程，下一张才会延迟从视口下方滑入，而非一开始全铺开 */
+    margin-bottom: 64vh;
+    padding: 26px 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline-strong);
+    border-top: 2px solid var(--color-ink);
+    transform-origin: 50% 0;
+    /* 被覆盖的卡片退到后层：缩小 + 上移露边 + 压暗，层次更明确 */
+    transform: scale(calc(1 - var(--stack-p) * .06)) translate3d(0, calc(var(--stack-p) * -12px), 0);
+    filter: brightness(calc(1 - var(--stack-p) * .12));
+    will-change: transform, filter;
+  }
+
+  .stack-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .stack-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .stack-no {
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-accent);
+  }
+
+  .stack-no i {
+    font-style: normal;
+    color: var(--color-ink-meta);
+  }
+
+  .stack-org {
+    font: 600 var(--type-subtitle)/1.2 var(--font-display);
+    letter-spacing: -.01em;
+    color: var(--color-ink);
+  }
+
+  .stack-meta {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .05em;
+    color: var(--color-ink-meta);
+    text-align: right;
+  }
+
+  .stack-quote {
+    margin: 0;
+    flex: 1;
+    font: 400 var(--type-quote)/1.6 var(--font-body);
+    letter-spacing: -.01em;
+    color: var(--color-ink);
+    max-width: 74ch;
+  }
+
+  .stack-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .stack-name {
+    margin: 0 0 4px;
+    font: 600 var(--type-lead)/1.2 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .stack-role {
+    margin: 0;
+    font: 400 var(--type-caption)/1.4 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  .stack-spec {
+    margin: 0;
+    white-space: pre-line;
+    text-align: right;
+    font: 500 var(--type-meta)/1.6 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    color: var(--color-ink-meta);
+  }
+
+  @media (max-width: 1100px) {
+    .stack-head {
+      grid-template-columns: auto 1fr;
+      gap: 8px 18px;
+    }
+    .stack-meta {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .stack {
+      padding-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stack-card {
+      position: relative;
+      top: auto;
+      min-height: 0;
+      margin-bottom: 0;
+      padding: 24px 20px;
+      gap: 18px;
+      opacity: 0;
+      transform: translateY(16px);
+      filter: none;
+      transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
+    }
+    .stack-card.is-in {
+      opacity: 1;
+      transform: none;
+    }
+    .stack-head {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .stack-meta {
+      grid-column: 1;
+      text-align: left;
+    }
+    .stack-quote {
+      font-size: var(--type-body);
+    }
+    .stack-foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .stack-spec {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stack-card {
+      transform: none !important;
+      filter: none !important;
+      opacity: 1 !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const stack = document.querySelector<HTMLElement>('[data-stack]');
+  if (stack) {
+    const cards = [...stack.querySelectorAll<HTMLElement>('.stack-card')];
+    const isDesktop = window.matchMedia('(min-width: 900px)');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (n: number) => Math.min(1, Math.max(0, n));
+    let ticking = false;
+
+    // 滚动进度：下一张卡片盖住当前卡片的比例，写入 CSS 变量驱动缩放/压暗。
+    // 只用 stack 的视口位置 + 卡片的 offsetTop/offsetHeight（均不受 transform 影响），
+    // 避免读 getBoundingClientRect 造成的「变换驱动变换」自我反馈。rAF 与滚动同帧。
+    const onFrame = () => {
+      ticking = false;
+      if (!isDesktop.matches || reduceMotion.matches) return;
+      const stackTop = stack.getBoundingClientRect().top;
+      cards.forEach((card, i) => {
+        const next = cards[i + 1];
+        if (!next) {
+          card.style.setProperty('--stack-p', '0');
+          return;
+        }
+        const stickyTop = 88 + i * 16;
+        const nextSticky = 88 + (i + 1) * 16;
+        const curH = Math.max(card.offsetHeight, 1);
+        // 当前卡视觉顶部：未贴顶前随文档滚，贴顶后固定
+        const curTop = Math.max(stickyTop, stackTop + card.offsetTop);
+        const curBottom = curTop + curH;
+        // 下一张卡视觉顶部同理
+        const nextTop = Math.max(nextSticky, stackTop + next.offsetTop);
+        card.style.setProperty('--stack-p', clamp((curBottom - nextTop) / curH).toFixed(3));
+      });
+    };
+
+    const schedule = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onFrame);
+      }
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    schedule();
+
+    // 移动端卡片依次淡入
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              (entry.target as HTMLElement).classList.add('is-in');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { threshold: 0.1 },
+      );
+      cards.forEach((card) => observer.observe(card));
+    } else {
+      cards.forEach((card) => card.classList.add('is-in'));
+    }
+  }
+</script>

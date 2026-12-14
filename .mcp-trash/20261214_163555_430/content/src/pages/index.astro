@@ -1,0 +1,803 @@
+---
+/*
+  PAGE: /
+  FILE: src/pages/index.astro
+  ROLE: 首页 — 纯视觉序幕 + 8 大产品直链 + 制造能力与 5 步流程 + 3 个真实案例光学检视台 + 真实买家评价 + 直联询盘
+*/
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteChrome from '../components/SiteChrome.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import TestimonialConsole from '../components/TestimonialConsole.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { slides, steps, projects, processOutcomes, factoryStats, withBase } from '../data/site';
+import { VIDEO, homeImg } from '../data/media';
+import homeHero1 from '../assets/Home/home-hero-1.jpg';
+import homeHero2 from '../assets/Home/home-hero-2.jpg';
+import heroVideoCover from '../assets/Home/pexels-photo-7708806.avif';
+
+const [heroCoverImg, heroImg1, heroImg2] = await Promise.all([
+  getImage({ src: heroVideoCover, format: 'jpg', quality: 80 }),
+  getImage({ src: homeHero1, format: 'jpg', quality: 80 }),
+  getImage({ src: homeHero2, format: 'jpg', quality: 80 }),
+]);
+
+const heroSlides = slides.map((slide, i) => ({
+  ...slide,
+  image: i === 0 ? heroCoverImg.src : i === 1 ? heroImg1.src : heroImg2.src,
+}));
+
+const heroSlide = heroSlides[0];
+const heroVideoId = 'hero-video';
+const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.result })));
+---
+
+<BaseLayout
+  surface="pewter"
+  title="SIARETE — Custom Metal Crafts Manufacturer | CM Crafts & Gifts"
+  description="Custom medals, challenge coins, enamel pins and keychains from one factory since 2015 — free design & proof, no MOQ, 7-day physical samples."
+>
+  <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}')`}>
+    <SiteChrome>
+      <!-- 1. Hero：100dvh 纯视觉序幕，零 CTA 按钮、零滚动引导按钮 -->
+      <section class="hero" aria-label="Featured custom metalwork" data-hero-slides={JSON.stringify(heroSlides)}>
+        <div class="hero-media is-video-slide is-underlay-pending" style={`background-image:url('${heroCoverImg.src}')`}></div>
+        <div class="hero-media"></div>
+        <video id={heroVideoId} class="hero-video" autoplay muted playsinline preload="auto">
+          <source src={VIDEO.heroWebm} type="video/webm" />
+          <source src={VIDEO.heroMp4} type="video/mp4" />
+        </video>
+        <div class="hero-video-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-headline">
+            <h1>
+              <span class="hero-title-top">{heroSlide.titleTop}</span>
+              <span class="hero-title-bottom">{heroSlide.titleBottom}</span>
+            </h1>
+          </div>
+        </div>
+        <div class="hero-controls">
+          <div class="hero-dots">
+            {heroSlides.map((_, i) => (
+              <button
+                type="button"
+                class:list={['dot', i === 0 && 'active']}
+                data-slide={i}
+                aria-label={`Show slide ${i + 1}`}
+              ></button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Products：主从标本陈列台（4 大主力品类即时切换 + 全品类目录入口） -->
+      <ProductGrid />
+
+      <!-- 3A. Manufacturing Capabilities：无框不对称图文 + 真实工厂硬指标 -->
+      <section class="about section" id="about" aria-labelledby="about-title">
+        <div class="wrap">
+          <div class="about-layout">
+            <div class="about-image image-frame">
+              <div class="image-parallax" aria-hidden="true"></div>
+              <div class="image-caption">ZHONGSHAN WORKSHOP · SINCE 2015</div>
+            </div>
+            <div class="about-text">
+              <h2 id="about-title">ONE FACTORY,<br/>FROM DIE TO DELIVERY.</h2>
+              <p class="lead">Tooling, stamping, enamel and inspection under one roof.</p>
+              <p>
+                Since 2015, CM Crafts &amp; Gifts (SIARETE) has run CNC die engraving, stamping, die-casting, coloring, plating coordination and 100% piece-by-piece QC in one building — the same team from your first proof to the final export carton.
+              </p>
+              <dl class="factory-stats">
+                {factoryStats.map((st) => (
+                  <div class="factory-stat">
+                    <dt>{st.label}</dt>
+                    <dd>{st.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class="editorial-link" href={withBase('/about/')}>
+                <span>SEE OUR FACTORY &amp; TIMELINE</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3B. Process：无围框水平 5 阶段下单与交付细线轨 -->
+      <section class="process section" id="process" aria-labelledby="process-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <h2 id="process-title">CLEAR STEPS,<br/>NO SURPRISES.</h2>
+            <p class="heading-note">
+              From your first email to the delivered carton — what happens at each stage, with nothing cut before you approve the proof.
+            </p>
+          </div>
+          <div class="process-rail-open">
+            {steps.map(([no, title, desc], i) => (
+              <article class="process-step-open">
+                <div class="step-meta-row">
+                  <span class="step-dot" aria-hidden="true"></span>
+                  <span class="step-index">{no}</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{desc}</p>
+                <span class="stage-outcome">{processOutcomes[i]}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Selected Work：吸顶光学检视台（3 个真实生产案例，直达 /projects/*） -->
+      <section class="work section" id="work" aria-labelledby="work-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <h2 id="work-title">REAL PROJECTS.<br/>REAL PROOF.</h2>
+            <p class="heading-note">
+              Quantity, dimensions, finish and delivery timeline on three recent runs — the exact specifications our workshop was held to.
+            </p>
+          </div>
+
+          <div class="opt-layout" data-optical-stage data-opt-meta={optMetaJson}>
+            <aside class="opt-sticky" aria-label="Optical specimen viewport">
+              <div class="opt-bar">
+                <span class="opt-cam" data-opt-cam>{projects[0]?.tag}</span>
+                <div class="opt-picks" role="group" aria-label="Select project specimen">
+                  {projects.map((item, i) => (
+                    <button
+                      type="button"
+                      class:list={['opt-pick', i === 0 && 'is-active']}
+                      data-opt-pick={i}
+                      aria-pressed={i === 0}
+                      aria-label={`View ${item.title}`}
+                    >
+                      0{i + 1}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="opt-window" data-opt-window>
+                {projects.map((item, i) => (
+                  <figure class:list={['opt-slide', i === 0 && 'is-active']} data-opt-slide={i}>
+                    <img
+                      src={item.image}
+                      alt={`${item.tag}: ${item.title}`}
+                      width="1280"
+                      height="720"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
+                  </figure>
+                ))}
+              </div>
+
+              <div class="opt-readout">
+                <span class="opt-result" data-opt-result>{projects[0]?.result}</span>
+              </div>
+            </aside>
+
+            <div class="opt-list">
+              {projects.map((item, i) => (
+                <article class:list={['opt-item', i === 0 && 'is-active']} data-opt-item={i}>
+                  <div class="opt-mobile-media">
+                    <img src={item.image} alt={`${item.tag}: ${item.title}`} width="1280" height="800" loading="lazy" />
+                    <span class="opt-mobile-tag">{item.tag}</span>
+                  </div>
+
+                  <p class="opt-meta">{item.tag}</p>
+                  <h3>{item.title}</h3>
+                  <p class="opt-detail opt-detail-desktop">{item.detail}</p>
+                  <p class="opt-detail opt-detail-mobile">{item.mobileDetail}</p>
+
+                  <dl class="opt-specs">
+                    {item.specs.map(([label, spec]) => (
+                      <div class="opt-spec-row">
+                        <dt>{label}</dt>
+                        <dd>{spec}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <a href={withBase(item.href)} class="editorial-link">
+                    <span>READ CASE STUDY</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Client Feedback：真实买家评价控制台 -->
+      <TestimonialConsole />
+
+      <!-- 6. Contact：直联询盘收口 -->
+      <ContactSection />
+    </SiteChrome>
+  </main>
+</BaseLayout>
+
+<style>
+  .factory-stats {
+    margin: 22px 0 8px;
+    padding: 16px 0;
+    border-top: 1px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 24px;
+  }
+
+  .factory-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+
+  .factory-stat dt {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-ink-meta);
+  }
+
+  .factory-stat dd {
+    margin: 0;
+    font: 600 var(--type-subtitle)/1.15 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    color: var(--color-ink);
+  }
+
+  .opt-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .opt-sticky {
+    position: sticky;
+    top: 108px;
+    background: var(--color-foundry);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-dark-ink);
+  }
+
+  .opt-sticky :focus-visible {
+    outline-color: var(--color-accent-light);
+  }
+
+  .opt-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--palette-a-ffffff-18);
+  }
+
+  .opt-cam {
+    font: 500 var(--type-meta)/1.2 var(--font-body);
+    letter-spacing: .04em;
+    color: var(--color-dark-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .opt-picks {
+    display: inline-flex;
+    gap: 6px;
+    flex: none;
+  }
+
+  .opt-pick {
+    appearance: none;
+    min-width: 32px;
+    height: 26px;
+    padding: 0 7px;
+    border: 1px solid var(--palette-a-ffffff-18);
+    background: transparent;
+    color: var(--color-dark-muted);
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+
+  .opt-pick:hover {
+    border-color: var(--color-accent-light);
+    color: var(--color-dark-ink);
+  }
+
+  .opt-pick.is-active {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent-light);
+    color: var(--color-foundry);
+  }
+
+  .opt-window {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-foundry);
+  }
+
+  .opt-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(0 0 0 0);
+  }
+
+  .opt-slide.is-prev {
+    z-index: 1;
+    opacity: 1;
+  }
+
+  .opt-slide.is-active {
+    z-index: 2;
+    opacity: 1;
+  }
+
+  .opt-slide.is-entering {
+    animation: shutterWipe .55s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .opt-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @keyframes shutterWipe {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  .opt-readout {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 11px 14px;
+    border-top: 1px solid var(--palette-a-ffffff-18);
+    background: var(--palette-a-111419-92);
+    font: 400 var(--type-meta)/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+  }
+
+  .opt-result {
+    color: var(--color-dark-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .opt-item {
+    min-height: 344px;
+    padding: 24px 0 24px 26px;
+    border-left: 2px solid var(--color-hairline);
+    border-bottom: 1px solid var(--color-hairline);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: border-left-color .26s ease;
+  }
+
+  .opt-item:first-child {
+    padding-top: 16px;
+  }
+
+  .opt-item.is-active {
+    border-left-color: var(--color-accent);
+  }
+  .opt-item .editorial-link { color: var(--color-ink-muted); }
+  .opt-item.is-active h3 { color: var(--color-ink); }
+  .opt-item.is-active .opt-detail { color: var(--color-ink-muted); }
+  .opt-item.is-active .editorial-link { color: var(--color-ink); }
+
+  .opt-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 16px;
+  }
+
+  .opt-mobile-media {
+    display: none;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--color-foundry);
+    margin-bottom: 16px;
+    border: 1px solid var(--color-hairline-strong);
+  }
+
+  .opt-mobile-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .opt-mobile-tag {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 9px;
+    background: var(--palette-a-111419-92);
+    border: 1px solid var(--palette-a-ffffff-18);
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .07em;
+    color: var(--color-dark-ink);
+  }
+
+  .opt-meta {
+    margin: 0 0 8px;
+    font: 500 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-ink-meta);
+  }
+
+  .opt-item h3 {
+    margin: 0 0 6px;
+    font: 600 var(--type-subtitle-sm)/1.2 var(--font-display);
+    letter-spacing: -.018em;
+    color: var(--color-ink-muted);
+    transition: color .26s ease;
+  }
+
+  .opt-detail {
+    margin: 0 0 14px;
+    font: 400 var(--type-body)/1.55 var(--font-body);
+    color: var(--color-ink-meta);
+    transition: color .26s ease;
+  }
+
+  .opt-detail-mobile {
+    display: none;
+  }
+
+  .opt-specs {
+    margin: 0 0 8px;
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .opt-spec-row {
+    display: grid;
+    grid-template-columns: 158px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--color-hairline);
+    align-items: baseline;
+  }
+
+  .opt-spec-row dt {
+    font: 500 var(--type-meta)/1.3 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-ink-meta);
+  }
+
+  .opt-spec-row dd {
+    margin: 0;
+    font: 400 var(--type-body)/1.45 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 1120px) {
+    .opt-layout {
+      grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+    }
+    .opt-item {
+      min-height: 316px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .opt-layout {
+      grid-template-columns: 1fr;
+    }
+    .opt-sticky {
+      display: none;
+    }
+    .opt-item {
+      min-height: 0;
+      padding: 20px 0 24px 18px;
+    }
+    .opt-item h3,
+    .opt-item .opt-detail,
+    .opt-item .editorial-link {
+      color: var(--color-ink);
+    }
+    .opt-item .opt-detail { color: var(--color-ink-muted); }
+    .opt-item:first-child {
+      padding-top: 0;
+    }
+    .opt-mobile-media {
+      display: block;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .opt-detail-desktop {
+      display: none;
+    }
+    .opt-detail-mobile {
+      display: block;
+    }
+    .opt-spec-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opt-slide.is-entering {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  type HeroSlide = { titleTop: string; titleBottom: string; image: string };
+
+  const SLIDE_DURATION = 5200;
+  const ANIM_DURATION = 1200;
+  const VIDEO_SLIDE = 0;
+  let active = 0;
+  let frontLayerIndex = 0;
+  let timer: number | undefined;
+  let animToken = 0;
+
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const titleTop = document.querySelector('.hero-title-top');
+  const titleBottom = document.querySelector('.hero-title-bottom');
+  const dots = [...document.querySelectorAll<HTMLButtonElement>('.hero-dots .dot')];
+  const video = document.querySelector<HTMLVideoElement>('.hero-video');
+  const layers = [...document.querySelectorAll<HTMLElement>('.hero-media')];
+  const heroContent = document.querySelector<HTMLElement>('.hero-content');
+
+  let slides: HeroSlide[] = [];
+  try {
+    slides = hero ? JSON.parse(hero.dataset.heroSlides ?? '[]') : [];
+  } catch {
+    slides = [];
+  }
+
+  const gradient = (image: string) =>
+    `linear-gradient(90deg, var(--palette-a-1c2026-84) 0%, var(--palette-a-1c2026-44) 44%, var(--palette-a-1c2026-08) 100%), linear-gradient(0deg, var(--palette-a-1c2026-56), transparent 34%), url('${image}')`;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyContent(slide: HeroSlide) {
+    if (titleTop) titleTop.textContent = slide.titleTop;
+    if (titleBottom) titleBottom.textContent = slide.titleBottom;
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === active));
+  }
+
+  function replayTextAnimation() {
+    if (!heroContent || reducedMotion) return;
+    heroContent.classList.remove('is-text-in');
+    void heroContent.offsetWidth;
+    heroContent.classList.add('is-text-in');
+  }
+
+  let underlayRevealed = false;
+  function revealUnderlay() {
+    if (underlayRevealed) return;
+    underlayRevealed = true;
+    requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('.hero-media.is-video-slide')?.classList.remove('is-underlay-pending');
+    });
+  }
+
+  function applyVideo() {
+    if (!video) return;
+    if (active === VIDEO_SLIDE && !reducedMotion) {
+      video.classList.remove('is-hidden');
+      if (video.paused) void video.play().catch(() => {});
+    } else {
+      video.classList.add('is-hidden');
+      video.pause();
+    }
+  }
+
+  function showSlide(next: number, animate = true) {
+    const target = (next + slides.length) % slides.length;
+    const slide = slides[target];
+    if (!slide || layers.length < 2) return;
+
+    const token = ++animToken;
+    const outgoing = layers[frontLayerIndex];
+    const incoming = layers[1 - frontLayerIndex];
+
+    layers.forEach((layer) => layer.classList.remove('is-entering', 'is-leaving'));
+    frontLayerIndex = 1 - frontLayerIndex;
+
+    const mediaBg = target === VIDEO_SLIDE ? `url('${slide.image}')` : gradient(slide.image);
+
+    if (!animate || reducedMotion) {
+      outgoing.style.backgroundImage = mediaBg;
+      outgoing.classList.toggle('is-video-slide', target === VIDEO_SLIDE);
+      outgoing.classList.toggle('is-underlay-pending', target === VIDEO_SLIDE && !underlayRevealed);
+      incoming.style.backgroundImage = '';
+      incoming.classList.remove('is-underlay-pending');
+      active = target;
+      applyContent(slide);
+      applyVideo();
+      return;
+    }
+
+    incoming.style.backgroundImage = mediaBg;
+    incoming.classList.toggle('is-video-slide', target === VIDEO_SLIDE);
+    incoming.classList.toggle('is-underlay-pending', target === VIDEO_SLIDE && !underlayRevealed);
+    incoming.classList.add('is-entering');
+    outgoing.classList.add('is-leaving');
+
+    if (target !== VIDEO_SLIDE) {
+      incoming.classList.add('is-zoom-start');
+      void incoming.offsetWidth;
+      incoming.classList.remove('is-zoom-start');
+    }
+    if (video && target !== VIDEO_SLIDE) video.classList.add('is-hidden');
+
+    active = target;
+    applyContent(slide);
+    replayTextAnimation();
+    if (target === VIDEO_SLIDE) applyVideo();
+
+    window.setTimeout(() => {
+      if (token !== animToken) return;
+      incoming.classList.remove('is-entering');
+      outgoing.classList.remove('is-leaving', 'is-underlay-pending');
+      outgoing.style.backgroundImage = '';
+      applyVideo();
+    }, ANIM_DURATION);
+  }
+
+  function scheduleNext() {
+    if (timer !== undefined) window.clearTimeout(timer);
+    if (active !== VIDEO_SLIDE) {
+      timer = window.setTimeout(() => goTo(active + 1), SLIDE_DURATION);
+    }
+  }
+
+  function goTo(next: number) {
+    showSlide(next, true);
+    scheduleNext();
+  }
+
+  video?.addEventListener('ended', () => {
+    if (active === VIDEO_SLIDE) goTo(1);
+  });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+
+  video?.addEventListener('playing', revealUnderlay);
+  if (reducedMotion) {
+    video?.pause();
+    video?.classList.add('is-hidden');
+    revealUnderlay();
+    scheduleNext();
+  } else {
+    if (video && video.readyState >= 3 && !video.paused) revealUnderlay();
+    void video?.play().catch(() => {
+      revealUnderlay();
+    });
+  }
+  video?.addEventListener('error', () => {
+    if (active === VIDEO_SLIDE) goTo(1);
+  }, true);
+
+  const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const narrow = window.matchMedia('(max-width: 900px)');
+
+  const aboutFrame = document.querySelector<HTMLElement>('#home .about-image.image-frame');
+  const aboutLayer = document.querySelector<HTMLElement>('#home .about-image .image-parallax');
+
+  if (!reducedMotion && aboutFrame && aboutLayer) {
+    let ticking = false;
+    const updateAbout = () => {
+      if (narrow.matches) { aboutLayer.style.transform = ''; return; }
+      const rect = aboutFrame.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const frameH = aboutFrame.clientHeight || 1;
+      const pad = (aboutLayer.clientHeight - frameH) / 2;
+      if (pad <= 0) return;
+      const maxShift = pad * 0.92;
+      const centerOffset = rect.top + rect.height / 2 - vh / 2;
+      const p = clamp01((centerOffset + vh) / (vh * 2));
+      const shift = (0.5 - smooth(p)) * 2 * maxShift;
+      aboutLayer.style.transform = `translate3d(0,${shift.toFixed(1)}px,0)`;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        updateAbout();
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    narrow.addEventListener('change', onScroll);
+    updateAbout();
+  }
+
+  // SELECTED WORK：读取真实案例元数据驱动吸顶光学视窗
+  const opticalStage = document.querySelector<HTMLElement>('#work [data-optical-stage]');
+  if (opticalStage) {
+    const slides3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-slide]')];
+    const picks3B = [...opticalStage.querySelectorAll<HTMLButtonElement>('[data-opt-pick]')];
+    const items3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-item]')];
+    const camReadout = opticalStage.querySelector<HTMLElement>('[data-opt-cam]');
+    const resultReadout = opticalStage.querySelector<HTMLElement>('[data-opt-result]');
+    let optData: Array<{ cam: string; result: string }> = [];
+    try {
+      optData = JSON.parse(opticalStage.dataset.optMeta ?? '[]');
+    } catch {
+      optData = [];
+    }
+
+    let activeOpt = 0;
+    const activateOptical = (nextIdx: number) => {
+      if (nextIdx === activeOpt || nextIdx < 0 || nextIdx >= slides3B.length) return;
+      const prevIdx = activeOpt;
+      activeOpt = nextIdx;
+
+      slides3B.forEach((s, si) => {
+        s.classList.remove('is-prev', 'is-entering');
+        s.classList.toggle('is-active', si === nextIdx);
+        if (si === prevIdx) s.classList.add('is-prev');
+        if (si === nextIdx && !reducedMotion) {
+          void s.offsetWidth;
+          s.classList.add('is-entering');
+        }
+      });
+
+      picks3B.forEach((p, pi) => {
+        const selected = pi === nextIdx;
+        p.classList.toggle('is-active', selected);
+        p.setAttribute('aria-pressed', String(selected));
+      });
+
+      items3B.forEach((item, ii) => item.classList.toggle('is-active', ii === nextIdx));
+
+      const meta = optData[nextIdx];
+      if (meta) {
+        if (camReadout) camReadout.textContent = meta.cam;
+        if (resultReadout) resultReadout.textContent = meta.result;
+      }
+    };
+
+    picks3B.forEach((btn, idx) => btn.addEventListener('click', () => activateOptical(idx)));
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (narrow.matches) return;
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const idx = Number((entry.target as HTMLElement).dataset.optItem ?? -1);
+            if (idx >= 0) activateOptical(idx);
+          });
+        },
+        { rootMargin: '-22% 0px -52% 0px', threshold: 0.01 }
+      );
+      items3B.forEach((item) => observer.observe(item));
+    }
+  }
+</script>

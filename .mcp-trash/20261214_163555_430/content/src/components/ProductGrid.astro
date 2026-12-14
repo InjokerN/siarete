@@ -1,0 +1,798 @@
+---
+/**
+ * 首页产品橱窗：主从标本陈列台（Asymmetric Master-Detail Specimen Stage）
+ * - 左侧主舞台：CSS Grid 同格叠放（grid-area: 1/1），纯 GPU opacity + translate3d 交叉切换，零重排、零文字折行抖动；
+ * - 右侧索引轨：4 大主力品类语义化 tab 按钮 + 底部克制收口的全品类目录入口（/products/）；
+ * - 严格使用 src/styles/global.css 中的两层 Design Tokens（--type-* / --color-* / --font-*）。
+ */
+import { productCatalog } from '../data/products';
+import { withBase } from '../data/site';
+import { MEDIA } from '../data/media';
+
+interface Panel {
+  code: string;
+  tag: string;
+  shortSpec: string;
+  name: string;
+  mat: string;
+  moq: string;
+  lead: string;
+  notes: string;
+  img: string;
+  alt: string;
+  slug: string;
+}
+
+const panelSlugs = ['medals', 'challenge-coins', 'enamel-pins', 'keychains'] as const;
+
+const panelMeta: Record<
+  string,
+  {
+    code: string;
+    tag: string;
+    shortSpec: string;
+    mat: string;
+    moq: string;
+    lead: string;
+    notes: string;
+    img: string;
+    alt: string;
+  }
+> = {
+  medals: {
+    code: 'CAT-01',
+    tag: 'AWARDS & RECOGNITION',
+    shortSpec: '3D die-cast · zinc & brass',
+    mat: 'Zinc alloy, brass or iron — 3D die-cast or stamped with sublimated custom ribbon',
+    moq: 'No MOQ',
+    lead: '7d sample · 10–14d bulk',
+    notes: 'Custom silhouettes, deep multi-level relief and plated finishes for marathons, ceremonies and service awards.',
+    img: MEDIA.products.medals,
+    alt: 'Custom race and award medals showcase',
+  },
+  'challenge-coins': {
+    code: 'CAT-02',
+    tag: 'IDENTITY & HERITAGE',
+    shortSpec: 'Dual-sided relief · diamond edge',
+    mat: 'Solid brass or heavy zinc alloy — dual-sided 3D relief with reeded or diamond-cut edge',
+    moq: 'No MOQ',
+    lead: '7d sample · 10–14d bulk',
+    notes: 'High-relief sculpting, antique electroplating and precision edge milling for units, clubs and milestones.',
+    img: MEDIA.products.challengeCoins,
+    alt: 'Custom 3D relief challenge coins showcase',
+  },
+  'enamel-pins': {
+    code: 'CAT-03',
+    tag: 'CAMPAIGNS & COLLECTIBLES',
+    shortSpec: 'Hard & soft enamel · Pantone matched',
+    mat: 'Stamped iron, brass or zinc alloy — hard cloisonné or soft enamel with retail backing card',
+    moq: 'No MOQ',
+    lead: '7d sample · 7–12d bulk',
+    notes: 'Faithful Pantone color matching, polished or sandblasted recesses and retail-ready packaging options.',
+    img: MEDIA.products.enamelPins,
+    alt: 'Custom soft and hard enamel pins showcase',
+  },
+  keychains: {
+    code: 'CAT-04',
+    tag: 'EVERYDAY CARRY & RETAIL',
+    shortSpec: 'Matched hardware · split ring & clasp',
+    mat: 'Die-cast zinc alloy, stamped iron or leather — paired with plating-matched ring or swivel clasp',
+    moq: 'No MOQ',
+    lead: '7d sample · 10–12d bulk',
+    notes: 'Durable everyday-carry bodies paired with color-matched rings, clasps or leather fobs for merch and retail.',
+    img: MEDIA.products.keychains,
+    alt: 'Custom metal keychains and split-ring hardware',
+  },
+};
+
+const panels: Panel[] = panelSlugs
+  .map((slug) => productCatalog.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .map((p) => ({ ...panelMeta[p.slug], name: p.title, slug: p.slug }));
+---
+
+<section class="products section" id="products" aria-labelledby="products-title">
+  <div class="wrap">
+    <div class="section-heading">
+      <h2 id="products-title">FIND THE PIECE THAT FITS</h2>
+      <p class="heading-note">
+        One production floor, one QC standard. Every category below is tooled, finished and inspected in-house — select a line to inspect its material specification.
+      </p>
+    </div>
+
+    <div class="pg-shell" data-pg-stage>
+      <!-- 左侧：主舞台（4 个面板同格叠放，零布局重排） -->
+      <div class="pg-stage">
+        {panels.map((panel, i) => (
+          <article
+            id={`pg-panel-${i}`}
+            class:list={['pg-panel', i === 0 && 'is-active']}
+            data-panel={i}
+            role="tabpanel"
+            aria-labelledby={`pg-tab-${i}`}
+            aria-hidden={i === 0 ? 'false' : 'true'}
+          >
+            <div class="pg-media">
+              <img
+                src={panel.img}
+                alt={panel.alt}
+                width="1080"
+                height="675"
+                loading={i === 0 ? 'eager' : 'lazy'}
+              />
+              <span class="pg-media-badge">
+                <span>{panel.code}</span>
+                <span class="pg-badge-sep" aria-hidden="true">/</span>
+                <span>{panel.tag}</span>
+              </span>
+            </div>
+
+            <div class="pg-body">
+              <div class="pg-head-row">
+                <h3 class="pg-name">{panel.name}</h3>
+                <div class="pg-metrics">
+                  <span class="pg-metric">MOQ <strong>{panel.moq}</strong></span>
+                  <span class="pg-metric is-bronze">{panel.lead}</span>
+                </div>
+              </div>
+
+              <p class="pg-mat">{panel.mat}</p>
+              <p class="pg-notes">{panel.notes}</p>
+
+              <div class="pg-actions">
+                <a
+                  class="pg-btn-outline"
+                  href={withBase(`/products/${panel.slug}/`)}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  View dossier
+                </a>
+                <a
+                  class="pg-btn-solid"
+                  href={withBase('/contact/')}
+                  data-open-quote
+                  data-quote-product={panel.name}
+                  tabindex={i === 0 ? 0 : -1}
+                >
+                  Get a quote
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- 右侧：标本索引轨 + 底部全目录入口 -->
+      <aside class="pg-rail" aria-label="Product line selector">
+        <div class="pg-tablist" role="tablist" aria-label="Featured product lines">
+          {panels.map((panel, i) => (
+            <button
+              id={`pg-tab-${i}`}
+              type="button"
+              class:list={['pg-tab', i === 0 && 'is-active']}
+              role="tab"
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`pg-panel-${i}`}
+              tabindex={i === 0 ? 0 : -1}
+              data-panel-tab={i}
+            >
+              <span class="pg-tab-top">
+                <span class="pg-tab-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="pg-tab-spec">{panel.shortSpec}</span>
+              </span>
+              <span class="pg-tab-main">
+                <span class="pg-tab-name">{panel.name}</span>
+                <span class="pg-tab-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <a class="pg-rail-cta" href={withBase('/products/')} aria-label="View all 8 product lines">
+          <span class="pg-cta-meta">
+            <span class="pg-cta-code">ALL 08 LINES</span>
+            <span class="pg-cta-title">Browse full product catalog</span>
+            <span class="pg-cta-sub">Medals, coins, pins, keychains, magnets, openers, badges &amp; cufflinks</span>
+          </span>
+          <span class="pg-cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pg-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--color-plate);
+    border: 1px solid var(--color-hairline);
+  }
+
+  /* ── 左侧主舞台：同格叠放，零高度/宽度重排 ── */
+  .pg-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pg-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, 10px, 0);
+    transition:
+      opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.24s;
+    will-change: opacity, transform;
+  }
+
+  .pg-panel.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+    z-index: 1;
+  }
+
+  /* ── 媒体视窗 ── */
+  .pg-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: var(--color-foundry);
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .pg-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.035);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .pg-panel.is-active .pg-media img {
+    transform: scale(1);
+  }
+
+  .pg-media-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--color-foundry-glass);
+    border: 1px solid var(--color-dark-hairline);
+    color: var(--color-dark-ink);
+    font-family: var(--font-mono);
+    font-size: var(--type-meta);
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .pg-badge-sep {
+    color: var(--color-accent-light);
+  }
+
+  /* ── 档案正文区 ── */
+  .pg-body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 26px 28px 28px;
+    gap: 12px;
+  }
+
+  .pg-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 16px;
+  }
+
+  .pg-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-subtitle);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+
+  .pg-metrics {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pg-metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-hairline);
+    font-family: var(--font-mono);
+    font-size: var(--type-meta);
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-muted);
+  }
+
+  .pg-metric strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .pg-metric.is-bronze {
+    color: var(--color-accent);
+  }
+
+  .pg-mat {
+    margin: 0;
+    font-size: var(--type-body);
+    line-height: 1.55;
+    color: var(--color-ink);
+    max-width: 62ch;
+  }
+
+  .pg-notes {
+    margin: 0;
+    font-size: var(--type-caption);
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+    max-width: 64ch;
+  }
+
+  .pg-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pg-btn-outline,
+  .pg-btn-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0 20px;
+    font-family: var(--font-mono);
+    font-size: var(--type-meta);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition:
+      background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-btn-outline {
+    background: transparent;
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+  }
+
+  .pg-btn-outline:hover,
+  .pg-btn-outline:focus-visible {
+    border-color: var(--color-ink);
+    background: var(--color-plate-hover);
+  }
+
+  .pg-btn-solid {
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-dark-ink);
+  }
+
+  .pg-btn-solid:hover,
+  .pg-btn-solid:focus-visible {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* ── 右侧索引轨 ── */
+  .pg-rail {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--color-hairline);
+    background: var(--color-plate);
+  }
+
+  .pg-tablist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pg-tab {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 16px 18px;
+    margin: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-hairline);
+    border-right: 1px solid var(--color-hairline);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    color: var(--color-ink-muted);
+    transition:
+      background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-tab:nth-child(even) {
+    border-right: 0;
+  }
+
+  .pg-tab:hover {
+    background: var(--color-plate-hover);
+    color: var(--color-ink);
+  }
+
+  .pg-tab.is-active {
+    background: var(--color-plate-hover);
+    color: var(--color-ink);
+  }
+
+  .pg-tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .pg-tab-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--type-meta);
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+  }
+
+  .pg-tab-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-ink-meta);
+    transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-tab-num::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--color-hairline-strong);
+    transition:
+      background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-tab.is-active .pg-tab-num {
+    color: var(--color-accent);
+  }
+
+  .pg-tab.is-active .pg-tab-num::before {
+    background: var(--color-accent);
+    transform: scale(1.15);
+  }
+
+  .pg-tab-spec {
+    color: var(--color-ink-meta);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pg-tab-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pg-tab-name {
+    font-family: var(--font-display);
+    font-size: var(--type-subtitle);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: inherit;
+  }
+
+  .pg-tab-arrow {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--color-ink-meta);
+    opacity: 0.45;
+    transform: translate3d(-4px, 0, 0);
+    transition:
+      opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-tab:hover .pg-tab-arrow,
+  .pg-tab.is-active .pg-tab-arrow {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    color: var(--color-accent);
+  }
+
+  .pg-tab-arrow svg,
+  .pg-cta-icon svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: square;
+  }
+
+  /* ── 底部全品类目录收口（克制、等齐） ── */
+  .pg-rail-cta {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px;
+    background: var(--color-band);
+    text-decoration: none;
+    color: var(--color-ink);
+    transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-rail-cta:hover,
+  .pg-rail-cta:focus-visible {
+    background: var(--color-plate-hover);
+  }
+
+  .pg-rail-cta:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .pg-cta-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .pg-cta-code {
+    font-family: var(--font-mono);
+    font-size: var(--type-meta);
+    letter-spacing: 0.08em;
+    color: var(--color-ink-meta);
+    transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-rail-cta:hover .pg-cta-code {
+    color: var(--color-accent);
+  }
+
+  .pg-cta-title {
+    font-family: var(--font-display);
+    font-size: var(--type-lead);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .pg-cta-sub {
+    font-size: var(--type-caption);
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+  }
+
+  .pg-cta-icon {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+    transition:
+      border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pg-rail-cta:hover .pg-cta-icon,
+  .pg-rail-cta:focus-visible .pg-cta-icon {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    transform: translate3d(3px, 0, 0);
+  }
+
+  /* ── 桌面端（>= 1024px）：左右主从陈列台 ── */
+  @media (min-width: 1024px) {
+    .pg-shell {
+      grid-template-columns: minmax(0, 1.48fr) minmax(340px, 1fr);
+      align-items: stretch;
+    }
+
+    .pg-rail {
+      order: 2;
+      border-top: 0;
+      border-left: 1px solid var(--color-hairline);
+    }
+
+    .pg-stage {
+      order: 1;
+    }
+
+    .pg-tablist {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pg-tab {
+      border-right: 0;
+      padding: 20px 24px;
+      gap: 12px;
+    }
+
+    .pg-body {
+      padding: 28px 32px 32px;
+    }
+
+    .pg-rail-cta {
+      padding: 22px 24px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .pg-tablist {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pg-tab {
+      border-right: 0;
+      padding: 14px 16px;
+    }
+
+    .pg-body {
+      padding: 20px 18px 22px;
+    }
+
+    .pg-media-badge {
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+    }
+  }
+
+  /* ── 尊重系统减弱动效偏好 ── */
+  @media (prefers-reduced-motion: reduce) {
+    .pg-panel,
+    .pg-panel.is-active,
+    .pg-media img,
+    .pg-tab,
+    .pg-tab-num::before,
+    .pg-tab-arrow,
+    .pg-rail-cta,
+    .pg-cta-icon,
+    .pg-btn-outline,
+    .pg-btn-solid {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  const shell = document.querySelector<HTMLElement>('[data-pg-stage]');
+  if (shell) {
+    const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-panel]'));
+    const tabs = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-panel-tab]'));
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    let activeIndex = Math.max(
+      0,
+      tabs.findIndex((t) => t.classList.contains('is-active')),
+    );
+    let hoverTimer: number | null = null;
+
+    const clearHoverTimer = () => {
+      if (hoverTimer !== null) {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+    };
+
+    const activate = (nextIndex: number) => {
+      if (nextIndex < 0 || nextIndex >= panels.length || nextIndex === activeIndex) return;
+      activeIndex = nextIndex;
+
+      tabs.forEach((tab, idx) => {
+        const active = idx === nextIndex;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.setAttribute('tabindex', active ? '0' : '-1');
+      });
+
+      panels.forEach((panel, idx) => {
+        const active = idx === nextIndex;
+        panel.classList.toggle('is-active', active);
+        panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+        panel.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+          link.setAttribute('tabindex', active ? '0' : '-1');
+        });
+      });
+    };
+
+    tabs.forEach((tab, idx) => {
+      if (canHover) {
+        tab.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          clearHoverTimer();
+          hoverTimer = window.setTimeout(() => activate(idx), 25);
+        });
+        tab.addEventListener('pointerleave', clearHoverTimer);
+      }
+
+      tab.addEventListener('click', () => {
+        clearHoverTimer();
+        activate(idx);
+      });
+
+      tab.addEventListener('keydown', (e) => {
+        let target = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          target = (idx + 1) % tabs.length;
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          target = (idx - 1 + tabs.length) % tabs.length;
+        } else if (e.key === 'Home') {
+          target = 0;
+        } else if (e.key === 'End') {
+          target = tabs.length - 1;
+        }
+        if (target >= 0) {
+          e.preventDefault();
+          clearHoverTimer();
+          activate(target);
+          tabs[target].focus();
+        }
+      });
+    });
+  }
+</script>
