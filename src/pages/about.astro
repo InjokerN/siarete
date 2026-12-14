@@ -186,23 +186,6 @@ const faqs = [
         <div class="ab-canvas-photo ab-photo-main"></div>
         <div class="ab-canvas-photo ab-photo-alt"></div>
         <div class="ab-canvas-spotlight"></div>
-        <div class="ab-canvas-gridlines"></div>
-
-        <!-- 光学取景器准星与实时工坊视窗 HUD（桌面端悬浮在留白视窗侧） -->
-        <div class="ab-hud" id="ab-hud">
-          <div class="ab-reticle">
-            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
-              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
-              <circle cx="60" cy="60" r="22" />
-              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
-            </svg>
-            <span class="ab-hud-code" id="ab-hud-code">VIEWPORT 01 / 05</span>
-          </div>
-          <div class="ab-hud-meta">
-            <strong id="ab-hud-label">ZHONGSHAN FOUNDRY · EST. 2015</strong>
-            <span id="ab-hud-coord">22°38′N · 113°15′E · 2,000+ M² IN-HOUSE</span>
-          </div>
-        </div>
       </div>
 
       <!-- 侧边 5 段章节快速锚点轨 -->
@@ -248,23 +231,42 @@ const faqs = [
             </div>
           </div>
 
-          <!-- 错落悬浮工坊遥测模块（鼠标移入驱动背景镜头微推拉并展开实证说明） -->
-          <div class="ab-telemetry-cluster" role="list" aria-label="Factory capacity telemetry">
-            {telemetryDetails.map((item, idx) => (
-              <article
-                class:list={['ab-tele-card', { 'is-offset': idx % 2 === 1 }]}
-                role="listitem"
-                tabindex="0"
-                data-focus-pan-x={item.panX}
-                data-focus-pan-y={item.panY}
-                data-focus-scale={item.scale}
-              >
-                <span class="ab-tele-coord">{item.coord}</span>
-                <strong>{item.value}</strong>
-                <span class="ab-tele-label">{item.label}</span>
-                <p>{item.note}</p>
-              </article>
-            ))}
+          <!-- 右列：4 张遥测卡 + 附属视窗读数（读数只在本段内排布，不再随全页滚动） -->
+          <div class="ab-open-aside">
+            <div class="ab-telemetry-cluster" role="list" aria-label="Factory capacity telemetry">
+              {telemetryDetails.map((item, idx) => (
+                <article
+                  class:list={['ab-tele-card', { 'is-offset': idx % 2 === 1 }]}
+                  role="listitem"
+                  tabindex="0"
+                  data-focus-pan-x={item.panX}
+                  data-focus-pan-y={item.panY}
+                  data-focus-scale={item.scale}
+                >
+                  <span class="ab-tele-coord">{item.coord}</span>
+                  <strong>{item.value}</strong>
+                  <span class="ab-tele-label">{item.label}</span>
+                  <p>{item.note}</p>
+                </article>
+              ))}
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 附属视窗读数：跟随页面固定在视口底部，仅在本板块可见 -->
+        <div class="ab-hud" data-hud-for="01">
+          <div class="ab-reticle">
+            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
+              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
+              <circle cx="60" cy="60" r="22" />
+              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
+            </svg>
+            <span class="ab-hud-code">VIEWPORT 01 / 05</span>
+          </div>
+          <div class="ab-hud-meta">
+            <strong>ZHONGSHAN FOUNDRY · EST. 2015</strong>
+            <span>22°38′N · 113°15′E · ISO 9001:2015 &amp; BSCI</span>
           </div>
         </div>
       </section>
@@ -283,6 +285,20 @@ const faqs = [
         data-spot-y="48%"
         data-alt-mix="0"
       >
+        <div class="ab-hud" data-hud-for="02">
+          <div class="ab-reticle">
+            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
+              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
+              <circle cx="60" cy="60" r="22" />
+              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
+            </svg>
+            <span class="ab-hud-code">VIEWPORT 02 / 05</span>
+          </div>
+          <div class="ab-hud-meta">
+            <strong>FOUR COMMITMENTS BEFORE STEEL IS CUT</strong>
+            <span>ITEMIZED QUOTES · SIGNED PROOF · NDA PROTECTION</span>
+          </div>
+        </div>
         <div class="wrap ab-asymmetric is-right">
           <div class="ab-chamber">
             <header class="ab-chamber-head">
@@ -327,6 +343,20 @@ const faqs = [
         data-spot-y="52%"
         data-alt-mix="1"
       >
+        <div class="ab-hud" data-hud-for="03">
+          <div class="ab-reticle">
+            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
+              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
+              <circle cx="60" cy="60" r="22" />
+              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
+            </svg>
+            <span class="ab-hud-code">VIEWPORT 03 / 05</span>
+          </div>
+          <div class="ab-hud-meta">
+            <strong>FROM FILE TO FREIGHT · ONE WORKSHOP</strong>
+            <span>10 INDUSTRIAL AVENUE · XIAOLAN TOWN, ZHONGSHAN</span>
+          </div>
+        </div>
         <div class="wrap ab-asymmetric is-left">
           <div class="ab-chamber ab-chamber-wide">
             <header class="ab-chamber-head">
@@ -390,6 +420,20 @@ const faqs = [
         data-spot-y="44%"
         data-alt-mix="0"
       >
+        <div class="ab-hud" data-hud-for="04">
+          <div class="ab-reticle">
+            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
+              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
+              <circle cx="60" cy="60" r="22" />
+              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
+            </svg>
+            <span class="ab-hud-code">VIEWPORT 04 / 05</span>
+          </div>
+          <div class="ab-hud-meta">
+            <strong>2015–2025 · A DECADE OF IN-HOUSE TOOLING</strong>
+            <span>80,000-PC SINGLE BRIEF RECORD · 50+ COUNTRIES</span>
+          </div>
+        </div>
         <div class="wrap ab-asymmetric is-right">
           <div class="ab-chamber ab-chamber-wide">
             <header class="ab-chamber-head">
@@ -441,6 +485,20 @@ const faqs = [
         data-spot-y="50%"
         data-alt-mix="1"
       >
+        <div class="ab-hud" data-hud-for="05">
+          <div class="ab-reticle">
+            <svg viewBox="0 0 120 120" class="ab-reticle-svg">
+              <circle cx="60" cy="60" r="46" stroke-dasharray="3 5" />
+              <circle cx="60" cy="60" r="22" />
+              <path d="M60 4v20M60 96v20M4 60h20M96 60h20" />
+            </svg>
+            <span class="ab-hud-code">VIEWPORT 05 / 05</span>
+          </div>
+          <div class="ab-hud-meta">
+            <strong>08 IN-HOUSE LINES · DIRECT FACTORY DESK</strong>
+            <span>REPLY WITHIN 1 BUSINESS HOUR · NDA AVAILABLE</span>
+          </div>
+        </div>
         <div class="wrap ab-closing-grid">
           <!-- 左舱：8 大自有产品线 -->
           <div class="ab-chamber">
@@ -562,28 +620,12 @@ const faqs = [
     transition: background .6s ease;
   }
 
-  /* 极克制的精密光学坐标细线基准网 */
-  .ab-canvas-gridlines {
-    position: absolute;
-    inset: 82px var(--layout-edge) 36px;
-    border-left: 1px solid var(--palette-a-ffffff-06);
-    border-right: 1px solid var(--palette-a-ffffff-06);
-  }
-
-  .ab-canvas-gridlines::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-bottom: 1px solid var(--palette-a-ffffff-09);
-  }
-
-  /* 光学取景器 HUD */
+  /* 附属视窗读数：跟随页面固定在视口底部，每个板块各有一条，只在本板块内可见 */
   .ab-hud {
-    position: absolute;
+    position: fixed;
     left: var(--layout-edge);
     bottom: 36px;
+    z-index: 21;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -592,6 +634,31 @@ const faqs = [
     border: 1px solid var(--color-dark-hairline);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity .28s ease, transform .28s ease, visibility .28s ease;
+    pointer-events: none;
+  }
+
+  .ab-hud.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* 第一条读数：横向对齐右侧 4 张卡片那一列；纵向由脚本写入视口坐标（卡片底部 +14px），
+     滚动时相对内容向下滑，滑到第二个板块标题抵达底缘即隐去 */
+  .ab-hud[data-hud-for="01"] {
+    left: auto;
+    right: calc(var(--layout-edge) + 100px);
+    bottom: auto;
+    top: var(--hud-01-top, 72vh);
+  }
+
+  .ab-hud.is-past {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .ab-reticle {
@@ -648,14 +715,16 @@ const faqs = [
     z-index: 20;
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: 10px;
   }
 
   .ab-rail a {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    min-width: 44px;
     padding: 6px 8px;
     font: 500 var(--type-meta)/1 var(--font-mono);
     color: var(--color-dark-muted);
@@ -663,7 +732,11 @@ const faqs = [
     transition: opacity .2s ease, color .2s ease;
   }
 
+  /* 章节名绝对定位到数字左侧，展开时不推动编号，保证 01–05 始终在同一条垂直线上 */
   .ab-rail a small {
+    position: absolute;
+    right: calc(100% + 4px);
+    white-space: nowrap;
     font: inherit;
     letter-spacing: .06em;
     text-transform: uppercase;
@@ -703,6 +776,8 @@ const faqs = [
   .ab-stage-opening {
     min-height: 100vh;
     min-height: 100dvh;
+    /* 用相对位移而非 margin：.ab-canvas 的 -100dvh margin-bottom 会与 margin-top 合并，导致负值被吞掉 */
+    top: -50px;
     padding-top: clamp(132px, 17vh, 184px);
     padding-bottom: clamp(72px, 10vh, 120px);
     display: flex;
@@ -716,6 +791,14 @@ const faqs = [
     align-items: start;
   }
 
+  /* 右列：4 张遥测卡，整体左移 100px */
+  .ab-open-aside {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transform: translateX(-100px);
+  }
+
   .ab-coord-stamp {
     margin: 0 0 22px;
     display: inline-flex;
@@ -723,7 +806,6 @@ const faqs = [
     gap: 10px;
     padding: 7px 14px;
     background: var(--color-foundry-glass-soft);
-    border: 1px solid var(--color-dark-hairline);
     font: 500 var(--type-meta)/1.2 var(--font-mono);
     letter-spacing: .1em;
     color: var(--color-accent-light);
@@ -767,7 +849,6 @@ const faqs = [
 
   .ab-open-badges span {
     padding: 7px 12px;
-    border: 1px solid var(--color-dark-hairline);
     background: var(--color-foundry-glass-soft);
     font: 500 var(--type-meta)/1.2 var(--font-mono);
     letter-spacing: .08em;
@@ -783,11 +864,7 @@ const faqs = [
 
   .ab-tele-card {
     padding: 22px 20px;
-    background: var(--color-foundry-glass);
-    border: 1px solid var(--color-dark-hairline);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: border-color .24s ease, transform .28s ease, background-color .24s ease;
+    transition: transform .28s ease;
     cursor: default;
   }
 
@@ -795,10 +872,9 @@ const faqs = [
     transform: translateY(24px);
   }
 
-  .ab-tele-card:hover,
   .ab-tele-card:focus-visible {
-    border-color: var(--color-accent-light);
-    background: var(--color-foundry-glass-strong);
+    outline: 1px solid var(--color-accent-light);
+    outline-offset: 4px;
   }
 
   .ab-tele-coord {
@@ -849,11 +925,6 @@ const faqs = [
   .ab-chamber {
     width: min(100%, 720px);
     padding: clamp(28px, 4vw, 48px);
-    background: var(--color-foundry-glass-strong);
-    border: 1px solid var(--color-dark-hairline);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 20px 48px var(--palette-a-000000-45);
   }
 
   .ab-chamber-wide {
@@ -952,17 +1023,19 @@ const faqs = [
   .ab-bay-tab {
     padding: 14px 12px;
     text-align: left;
-    background: var(--palette-a-ffffff-03);
-    border: 1px solid var(--color-dark-hairline);
     color: var(--color-dark-ink);
     cursor: pointer;
-    transition: border-color .2s ease, background-color .2s ease;
+    transition: background-color .2s ease;
   }
 
   .ab-bay-tab:hover,
   .ab-bay-tab.is-active {
-    border-color: var(--color-accent-light);
     background: var(--color-accent-glow);
+  }
+
+  .ab-bay-tab:focus-visible {
+    outline: 1px solid var(--color-accent-light);
+    outline-offset: 2px;
   }
 
   .ab-bay-no {
@@ -987,8 +1060,6 @@ const faqs = [
 
   .ab-bay-readout {
     padding: 24px;
-    border: 1px solid var(--color-dark-hairline-strong);
-    background: var(--palette-a-ffffff-03);
   }
 
   .ab-bay-panel-top {
@@ -1063,8 +1134,6 @@ const faqs = [
   .ab-audit-seal {
     margin-top: 26px;
     padding: 22px 24px;
-    border: 1px solid var(--color-accent-ring);
-    background: var(--color-accent-glow);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1244,6 +1313,9 @@ const faqs = [
       transition: none;
       animation: none;
     }
+    .ab-hud {
+      transition: none;
+    }
   }
 
   @media (max-width: 1120px) {
@@ -1254,14 +1326,19 @@ const faqs = [
     .ab-closing-grid {
       grid-template-columns: 1fr;
     }
+    .ab-open-aside {
+      transform: none;
+    }
+    .ab-hud[data-hud-for="01"] {
+      right: var(--layout-edge);
+    }
     .ab-tele-card.is-offset {
       transform: none;
     }
   }
 
   @media (max-width: 760px) {
-    .ab-hud,
-    .ab-canvas-gridlines {
+    .ab-hud {
       display: none;
     }
     .ab-telemetry-cluster {
@@ -1286,9 +1363,7 @@ const faqs = [
   const root = document.getElementById('about-immersion');
   const stages = [...document.querySelectorAll<HTMLElement>('[data-ab-stage]')];
   const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
-  const hudCode = document.getElementById('ab-hud-code');
-  const hudLabel = document.getElementById('ab-hud-label');
-  const hudCoord = document.getElementById('ab-hud-coord');
+  const huds = [...document.querySelectorAll<HTMLElement>('[data-hud-for]')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let activeStageState = {
@@ -1325,9 +1400,10 @@ const faqs = [
           root.style.setProperty('--spot-y', spotY);
           root.style.setProperty('--alt-opacity', altMix);
 
-          if (hudCode) hudCode.textContent = `VIEWPORT ${no} / 05`;
-          if (hudLabel && el.dataset.hudTitle) hudLabel.textContent = el.dataset.hudTitle;
-          if (hudCoord && el.dataset.hudSub) hudCoord.textContent = el.dataset.hudSub;
+          // 每个板块各有一条附属读数，只让当前板块的那条显现
+          huds.forEach((hud) => {
+            hud.classList.toggle('is-active', hud.dataset.hudFor === no);
+          });
 
           railLinks.forEach((link) => {
             link.classList.toggle('is-active', link.dataset.railLink === no);
@@ -1391,4 +1467,42 @@ const faqs = [
       activateBay(next);
     });
   });
+
+  // 3) 第一条读数：视口内固定在 4 张卡片下方，滚动到第二板块标题抵达该处时隐去
+  const hud01 = document.querySelector<HTMLElement>('[data-hud-for="01"]');
+  const cluster = document.querySelector<HTMLElement>('.ab-telemetry-cluster');
+  const pledgeHead = document.querySelector<HTMLElement>('#stage-pledge .ab-chamber-head');
+
+  let hud01Limit = Number.POSITIVE_INFINITY;
+
+  function updateHud01() {
+    if (!hud01) return;
+    hud01.classList.toggle('is-past', window.scrollY > hud01Limit);
+  }
+
+  function measureHud01() {
+    if (!hud01 || !cluster || !pledgeHead) return;
+
+    // 全部换算成文档坐标后再比较：文档坐标不随滚动变化，量一次即可
+    const scrollY = window.scrollY;
+    const cardsBottomDoc = cluster.getBoundingClientRect().bottom + scrollY;
+    const headTopDoc = pledgeHead.getBoundingClientRect().top + scrollY;
+    const hudH = hud01.offsetHeight || 0;
+
+    // 起点：卡片底部 +14px（视口坐标 = 回到页首时的位置），并保证整条不出视口
+    const top = Math.round(Math.min(cardsBottomDoc + 14, window.innerHeight - hudH - 36));
+
+    hud01.style.setProperty('--hud-01-top', `${top}px`);
+    // 第二板块标题抵达读数底缘时即隐去，首段与第二段之间那段空档随之消失
+    hud01Limit = Math.max(0, Math.round(headTopDoc - top - hudH - 12));
+    updateHud01();
+  }
+
+  if (hud01 && cluster && pledgeHead) {
+    measureHud01();
+    window.addEventListener('resize', measureHud01);
+    window.addEventListener('load', measureHud01);
+    window.addEventListener('scroll', updateHud01, { passive: true });
+    document.fonts?.ready.then(measureHud01);
+  }
 </script>

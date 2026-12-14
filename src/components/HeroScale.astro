@@ -1,0 +1,252 @@
+---
+/*
+  COMPONENT: HeroScale
+  FILE: src/components/HeroScale.astro
+  ROLE: 满屏溶解 Hero → 正文 的「毫米刻度尺」贯穿衔接件（/resources/、/news/ 共用）
+  - 竖向工程刻度尺落在内容左侧留白内，从 Hero 眉标（kicker）一路量到下一区块标题，
+    末端古铜标记与目标标题首行中线对齐，把首屏与正文“量”成同一张图纸。
+  - 双墨色：暗房区为浅色刻度，随照片溶解同步渐变为深墨刻度（两层互补 mask，位置由脚本按溶解带实时换算）。
+  - 纯装饰（aria-hidden），仅 ≥1280px 显示；无 JS 时不渲染，尊重 prefers-reduced-motion。
+  用法：放在 Hero 之后、作为页面 <main>（需 position: relative）的直接子元素：
+    <HeroScale start=".rs-kicker" end="#downloads .eyebrow" />
+*/
+interface Props {
+  /** 刻度尺起点元素选择器（通常为 Hero 眉标） */
+  start: string;
+  /** 刻度尺终点元素选择器（下一区块标题，取其首行中线） */
+  end: string;
+}
+
+const { start, end } = Astro.props;
+const marks = Array.from({ length: 30 }, (_, i) => i);
+---
+
+<div class="hero-scale" aria-hidden="true" data-scale-start={start} data-scale-end={end}>
+  <div class="hs-body">
+    {['hs-on-dark', 'hs-on-light'].map((tone) => (
+      <div class={`hs-layer ${tone}`}>
+        <span class="hs-unit">CM</span>
+        <div class="hs-ticks"></div>
+        {marks.map((i) => (
+          <span class:list={['hs-num', { 'hs-zero': i === 0 }]} style={`--i:${i}`}>{i}</span>
+        ))}
+      </div>
+    ))}
+  </div>
+  <span class="hs-end"></span>
+</div>
+
+<style>
+  .hero-scale {
+    --hs-width: 30px;
+    --hs-gap: 12px;
+    --hs-pad: 30px;
+    --hs-step: 80px;
+    position: absolute;
+    z-index: 5;
+    top: var(--hs-top, 0px);
+    left: var(--hs-left, 0px);
+    width: var(--hs-width);
+    height: var(--hs-height, 0px);
+    display: none;
+    pointer-events: none;
+  }
+
+  @media (min-width: 1280px) {
+    .hero-scale.is-ready {
+      display: block;
+    }
+  }
+
+  /* 自上而下“拉出”刻度尺 */
+  .hs-body {
+    position: absolute;
+    inset: calc(-1 * var(--hs-pad)) 0 0;
+    clip-path: inset(0 -6px 100% -6px);
+    transition: clip-path 1.6s cubic-bezier(.22, 1, .36, 1) .45s;
+  }
+
+  .hero-scale.is-drawn .hs-body {
+    clip-path: inset(0 -6px 0 -6px);
+  }
+
+  .hs-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* 暗房段：浅色刻度，在溶解带内淡出 */
+  .hs-on-dark {
+    --hs-minor: var(--color-scale-dark-minor);
+    --hs-major: var(--color-scale-dark-major);
+    --hs-num: var(--color-dark-muted);
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--hs-pad) + var(--hs-dark-a, 9999px)), transparent calc(var(--hs-pad) + var(--hs-dark-b, 9999px)));
+    mask-image: linear-gradient(180deg, #000 0, #000 calc(var(--hs-pad) + var(--hs-dark-a, 9999px)), transparent calc(var(--hs-pad) + var(--hs-dark-b, 9999px)));
+  }
+
+  /* 锡灰段：深墨刻度，在溶解带内淡入 */
+  .hs-on-light {
+    --hs-minor: var(--color-scale-light-minor);
+    --hs-major: var(--color-scale-light-major);
+    --hs-num: var(--color-ink-meta);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--hs-pad) + var(--hs-light-a, 9999px)), #000 calc(var(--hs-pad) + var(--hs-light-b, 9999px)));
+    mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--hs-pad) + var(--hs-light-a, 9999px)), #000 calc(var(--hs-pad) + var(--hs-light-b, 9999px)));
+  }
+
+  /* 刻度：主轴 + 1cm 长刻度 + 5mm 中刻度 + 1mm 短刻度（整数像素步进，保证锐利） */
+  .hs-ticks {
+    position: absolute;
+    top: var(--hs-pad);
+    right: 0;
+    bottom: 0;
+    width: 13px;
+    background:
+      linear-gradient(var(--hs-major), var(--hs-major)) right top / 1px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--hs-major) 0 1px, transparent 1px var(--hs-step)) right top / 13px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--hs-minor) 0 1px, transparent 1px calc(var(--hs-step) / 2)) right top / 8px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--hs-minor) 0 1px, transparent 1px calc(var(--hs-step) / 10)) right top / 4px 100% no-repeat;
+  }
+
+  .hs-num,
+  .hs-unit {
+    position: absolute;
+    right: 16px;
+    font: 500 var(--type-meta)/1 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    text-align: right;
+  }
+
+  .hs-num {
+    top: calc(var(--hs-pad) + var(--i) * var(--hs-step));
+    transform: translateY(-50%);
+    color: var(--hs-num);
+  }
+
+  .hs-zero {
+    color: var(--color-accent-light);
+  }
+
+  .hs-on-light .hs-zero {
+    color: var(--color-accent);
+  }
+
+  .hs-unit {
+    top: 0;
+    right: 0;
+    letter-spacing: .14em;
+    color: var(--color-accent-light);
+  }
+
+  /* 终点：古铜方标 + 引线指向目标标题 */
+  .hs-end {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--hs-gap) - 2px);
+    height: 1px;
+    background: var(--color-accent);
+    transform: translateX(100%);
+    opacity: 0;
+    transition: opacity .5s ease 1.7s;
+  }
+
+  .hs-end::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: var(--color-accent);
+  }
+
+  .hero-scale.is-drawn .hs-end {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hs-body,
+    .hs-end {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const SCALE_MQ = window.matchMedia('(min-width: 1280px)');
+
+  function layoutScale(scale: HTMLElement) {
+    // 不用 offsetParent：未就绪时元素为 display:none，offsetParent 恒为 null
+    const parent = scale.parentElement;
+    const startEl = document.querySelector<HTMLElement>(scale.dataset.scaleStart ?? '');
+    const endEl = document.querySelector<HTMLElement>(scale.dataset.scaleEnd ?? '');
+    if (!SCALE_MQ.matches || !parent || !startEl || !endEl) {
+      scale.classList.remove('is-ready');
+      return;
+    }
+
+    const styles = getComputedStyle(scale);
+    const width = parseFloat(styles.getPropertyValue('--hs-width')) || 30;
+    const gap = parseFloat(styles.getPropertyValue('--hs-gap')) || 12;
+
+    const p = parent.getBoundingClientRect();
+    const s = startEl.getBoundingClientRect();
+    const e = endEl.getBoundingClientRect();
+    const wrap = (startEl.closest('.wrap') as HTMLElement | null)?.getBoundingClientRect() ?? s;
+
+    const left = wrap.left - p.left - gap - width;
+    if (left < 6) {
+      scale.classList.remove('is-ready');
+      return;
+    }
+
+    const top = s.top - p.top;
+    const lineHeight = parseFloat(getComputedStyle(endEl).lineHeight);
+    const firstLine = Number.isFinite(lineHeight) ? Math.min(lineHeight, e.height) : e.height;
+    const endY = e.top - p.top + firstLine / 2;
+
+    scale.style.setProperty('--hs-top', `${top}px`);
+    scale.style.setProperty('--hs-left', `${left}px`);
+    scale.style.setProperty('--hs-height', `${Math.max(0, endY - top)}px`);
+
+    // 将 Hero 溶解带（与 global.css 中 media / shade 的 mask 停靠点一致）换算为刻度尺坐标，驱动双墨色交接
+    const media = startEl.closest('.hero-dissolve')?.querySelector<HTMLElement>('.hero-dissolve-media');
+    if (media) {
+      const m = media.getBoundingClientRect();
+      const offset = m.top - p.top - top;
+      const at = (ratio: number) => `${offset + m.height * ratio}px`;
+      scale.style.setProperty('--hs-dark-a', at(.62));
+      scale.style.setProperty('--hs-dark-b', at(.8));
+      scale.style.setProperty('--hs-light-a', at(.68));
+      scale.style.setProperty('--hs-light-b', at(.88));
+    }
+
+    scale.classList.add('is-ready');
+  }
+
+  const scales = [...document.querySelectorAll<HTMLElement>('.hero-scale')];
+  if (scales.length) {
+    const layoutAll = () => scales.forEach(layoutScale);
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layoutAll);
+    };
+
+    layoutAll();
+    // 双帧延迟：确保“就绪但未拉出”的状态先渲染一帧，clip-path 过渡才会生效
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => scales.forEach((scale) => scale.classList.add('is-drawn')))
+    );
+
+    window.addEventListener('resize', schedule, { passive: true });
+    window.addEventListener('load', schedule);
+    SCALE_MQ.addEventListener('change', schedule);
+    document.fonts?.ready.then(schedule);
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(schedule);
+      new Set(scales.map((scale) => scale.parentElement ?? document.body)).forEach((el) => observer.observe(el));
+    }
+  }
+</script>

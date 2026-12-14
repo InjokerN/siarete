@@ -40,12 +40,13 @@ e:\SIARETE\
 │   ├── assets/                   # 经 Astro / Vite 处理（自动带 base 与 hash）
 │   │   ├── fonts/                # 自托管字体 4 个 woff2
 │   │   └── Home/                 # 首页首屏 3 张素材（avif / jpg）
-│   ├── components/               # 跨页共用骨架与首页核心区块组件（共 7 个）
+│   ├── components/               # 跨页共用骨架与首页核心区块组件（共 8 个）
 │   │   ├── SiteChrome.astro
 │   │   ├── QuoteDialogForm.astro
 │   │   ├── ProductGrid.astro
 │   │   ├── TestimonialConsole.astro
 │   │   ├── ContactSection.astro
+│   │   ├── HeroScale.astro
 │   │   ├── ProductDetailLayout.astro
 │   │   └── GuideDetailLayout.astro
 │   ├── data/                     # 轻量跨页索引元数据与集中媒体映射（共 7 个）
@@ -81,7 +82,7 @@ e:\SIARETE\
 | 分类 | 路由 | 源码文件 | 核心内容与交互 |
 | --- | --- | --- | --- |
 | 首页 | `/` | `src/pages/index.astro` | 100dvh 视频轮播序幕 → `ProductGrid`（2×2 旗舰多图展板 + 4 列紧凑标本卡，8 大产品全直达详情页）→ 中山自有工厂硬指标 → 5 步透明流程 → `#work` 吸顶光学检视台（3 个真实案例直跳 `/projects/*`）→ 3 条真实买家评价 → 直联询盘 |
-| 关于我们 | `/about/` | `src/pages/about.astro` | **无传统 Hero · 一镜到底贯穿式暗房工坊底片**：全页吸顶双底片图层随滚动驱动镜头推拉、聚光移位与光学取景器 HUD + 错落 4 项产能遥测卡 + 左右交替半透暗钢叙事舱（4 条合作承诺、可切换 4 道车间工位控制台、2015–2025 十年轨迹 + ISO/BSCI 认证铭牌、8 大产线直跳与 5 条工厂 FAQ） |
+| 关于我们 | `/about/` | `src/pages/about.astro` | **无传统 Hero · 一镜到底贯穿式暗房工坊底片**：全页吸顶双底片图层随滚动驱动镜头推拉、聚光移位与光学取景器 HUD + 错落 4 项产能遥测卡 + 左右交替半透暗钢叙事舱（4 条合作承诺、可切换 4 道车间工位控制台、2015–2025 十年轨迹 + ISO/BSCI 认证铭牌、8 大产线直跳与 5 条工厂 FAQ）。**2026-12-12 调整**：① `.ab-chamber` / `.ab-tele-card` / `.ab-bay-tab` / `.ab-bay-readout` / `.ab-audit-seal` 去掉背景底色与磨砂；② 再去除全部**框线**（上述容器 + `.ab-coord-stamp` + `.ab-open-badges span` + 已删除的 `.ab-canvas-gridlines` 视口框），仅保留 `.ab-hud` 附属模块边框、列表分隔线、区块标题横线与按钮描边；③ 右侧章节导航改为编号垂直对齐（章节名绝对定位到编号左侧，展开时不再推动 `01–05`）；④ 第一个板块以 `position: relative; top: -50px` 整体上移（**不能用 `margin-top`**：`.ab-canvas` 的 `margin-bottom: -100dvh` 与其相邻兄弟外边距会合并，负值被吞掉，位移失效），右列 `.ab-open-aside` `translateX(-100px)` 左移；⑤ 附属视窗读数改为**每段各一条**（`.ab-hud` ×5，`data-hud-for="01…05"` 标记归属），`position: fixed` 固定于视口底部，由 IntersectionObserver 只显示当前板块那一条，文案各自硬编码不再靠 JS 换字；其中第一条 `[data-hud-for="01"]` 特殊处理：横向对齐右侧卡片列（`right: calc(var(--layout-edge) + 100px)`），纵向起点由脚本量取卡片底部 +14px 写入 `--hud-01-top`，下滑上限截止到第二个板块标题（`#stage-pledge .ab-chamber-head`），到点加 `.is-past` 隐去，其余四条在版心左缘。**注意 `position: fixed` 的 `top` 是视口坐标**：脚本须先把 `rect.bottom` / `rect.top` 加 `scrollY` 换算成文档坐标再相减求 `hud01Limit`，但写入 `--hud-01-top` 的必须是视口值（文档坐标直接当 `top` 会把读数推到视口外，等于永久不可见），同时用 `min(..., innerHeight - hudH - 36)` 兜底防出屏 |
 | 联系我们 | `/contact/` | `src/pages/contact.astro` | **同色连续画布无边界序章**：底层铸币制图同心圆弧/十字准星几何线稿 + 左侧对话引导与快捷预填芯片 + 右侧错落 3 张器物感承诺卡片簇（≤1h 实时响应暗房卡 / 几何印章免费画稿&NDA 卡 / 毫米刻度 7 天实样卡），无硬分割无缝衔接下方 8 品类询盘表单、直联侧栏与 5 条 FAQ |
 | 资源中心 | `/resources/` | `src/pages/resources.astro` | **`100dvh` 满屏大片 Hero + 底部冷锡灰雾化溶解**（零黑白硬切线）+ 3 格快捷导引浮岛跨界桥接 → 原版 6 卡可筛选 PDF 下载中心在前 → 制造工艺指南在后（顶部 `START HERE` 独立通栏长矩形总览入口 + 下方 `G / 01–06` 单列细线列表） |
 | 隐私政策 | `/privacy/` | `src/pages/privacy.astro` | 5 章清晰条款（收集范围、用途、第三方传输、7 工作日删除承诺、GDPR/UK GDPR 权利） |
@@ -92,7 +93,7 @@ e:\SIARETE\
 | 新闻列表与详情 (1+3) | `/news/`<br>`/news/dota2-ti-2026/`<br>`/news/summer-2026/`<br>`/news/china-canton-fair-2025/` | `src/pages/news/*.astro` | 列表页采用 **`100dvh` 满屏大片 Hero + 底部雾化溶解 + 主推深度报道大卡跨界上浮桥接**，由 `news-list.ts` 驱动分类筛选；详情页配左侧吸顶 `IN THIS STORY` 目录、买家询盘原声引用块、分章叙事与底部 `getRelatedNews()` 自动交叉推荐 |
 | 制造工艺指南 (1+6) | `/resources/metal-craft-guide/`<br>`.../soft-vs-hard-enamel/`<br>`.../metal-forming-mold-fees/`<br>`.../color-matching-artwork/`<br>`.../plating-durability/`<br>`.../attachments-packaging/`<br>`.../quality-control-tolerances/` | `src/pages/resources/metal-craft-guide.astro` & `metal-craft-guide/*.astro` | 总览页串联 8 步生产链、6 大专题决策摘要与询价前 3 问；6 篇深度专题共享 `GuideDetailLayout`（吸顶目录 + `The Short Answer` + 截面/模具/色差/镀层结构示意框 + 技术对照表 + `The Decision` + 关联产品与上下篇翻页） |
 
-### 2.3 布局与共用组件职责（1 布局 + 7 组件）
+### 2.3 布局与共用组件职责（1 布局 + 8 组件）
 
 - `src/layouts/BaseLayout.astro`：引入 `global.css`、输出 Canonical 与 OpenGraph 元标签、支持可选 `noindex`、预加载 4 个自托管 `.woff2` 字体及 `#overlay-scrollbar-thumb` 悬浮滚动条。
 - `src/components/SiteChrome.astro`：全站外壳——支持 `chromeMode` 三种顶栏模式自适应（`auto` 兼容满屏/雾化 `.hero-dissolve`、`light` 首屏直锁浅锡灰标本板、`dark-canvas` 专供 `/about/` 全程暗房磨砂仪器顶栏直至页脚）、页脚（8 大产品详情直链 + 制造指南 + 隐私政策 + 真实邮箱/WhatsApp）、全局 `<dialog id="quote-dialog">` 弹窗容器与右下角浮动工具栏。
@@ -100,6 +101,7 @@ e:\SIARETE\
 - `src/components/ProductGrid.astro`：首页 8 大产品展陈（上方 2×2 四大主力多图装裱展板 + 下方 4 列紧凑图文标本卡 + 工厂标准与全目录入口带）。
 - `src/components/TestimonialConsole.astro`：首页真实买家评价控制台（`tablist`/`tabpanel` + 方向键无障碍切换）。
 - `src/components/ContactSection.astro`：底部直联询盘区（真实 1 小时回复承诺、邮箱、WhatsApp/WeChat、8 品类下拉与四态校验）。
+- `src/components/HeroScale.astro`：满屏溶解 Hero → 正文的「毫米刻度尺」贯穿衔接件（`/resources/`、`/news/` 共用，纯装饰 `aria-hidden`、仅 ≥1280px 显示，暗房/浅色双层刻度随雾化带换算）。
 - `src/components/ProductDetailLayout.astro`：8 个产品详情页共用工程档案骨架（动态罗马数字 `I–IX` 吸顶目录、规格与对比表通用样式、关联案例横带、底部产品询盘）。
 - `src/components/GuideDetailLayout.astro`：6 篇深度工艺指南共用阅读外壳（面包屑、吸顶章节目录、`The Short Answer`、`The Decision` 与上下篇自动翻页）。
 
