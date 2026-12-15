@@ -1,18 +1,54 @@
 ---
-import { Image } from 'astro:assets';
-import heroMedal from '../../assets/Home/home-hero-1.jpg';
-import heroBadge from '../../assets/Home/home-hero-2.jpg';
+/*
+  PAGE: /products/
+  FILE: src/pages/products/index.astro
+  ROLE: 一镜到底暗房产品展厅 — 贯穿全视口底片随滚动镜头推拉/聚光位移/两帧叠化 + 玻璃舱室产品信息 + 工艺/电镀/效果/包装/询价
+  MECHANISM (aligned with about.astro):
+    - 聚光斑永远在玻璃舱室的反侧：照亮底片主体，文字压暗部保对比度
+    - 底片切换为真两帧叠化：新帧写入副层淡入，完成后提升为主帧（无硬跳切）
+    - 舱室悬停 / 选择器聚焦联动镜头推近（data-focus-*，同 about 的仪器感）
+    - HUD 编号与右侧六章轨一致（01–06），准星与字体对齐 about
+*/
+import { getImage } from 'astro:assets';
+import medalImg from '../../assets/Products/medal.jpg';
+import challengeCoinImg from '../../assets/Products/challenge-coin.jpg';
+import enamelPinImg from '../../assets/Products/enamel-pin.jpg';
+import keychainImg from '../../assets/Products/keychain.jpg';
+import cufflinkImg from '../../assets/Products/cufflink.jpg';
+import bottleOpenerImg from '../../assets/Products/bottle-opener.jpg';
+import fridgeMagnetImg from '../../assets/Products/fridge-magnet.jpg';
+import buttonBadgeImg from '../../assets/Products/button-badge.jpg';
 import Workshop from '../../components/Workshop.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import InnerPage from '../../components/InnerPage.astro';
-import { productCatalog, marks } from '../../data/products';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { productCatalog } from '../../data/products';
 import { craftTechniques, craftAddons, packageGroups, platingSwatches } from '../../data/crafts';
 import { siteMeta, withBase } from '../../data/site';
 
-const coreSlugs = ['medals', 'challenge-coins', 'enamel-pins', 'keychains'];
-const core = coreSlugs.map(slug => productCatalog.find(item => item.slug === slug)!);
-const additional = productCatalog.filter(item => !coreSlugs.includes(item.slug));
-const categories = [...core, ...additional];
+// Eight local product photographs, optimized once for the continuous film canvas.
+const filmImages = await Promise.all([
+  getImage({ src: medalImg, format: 'webp', quality: 82 }),
+  getImage({ src: challengeCoinImg, format: 'webp', quality: 82 }),
+  getImage({ src: enamelPinImg, format: 'webp', quality: 82 }),
+  getImage({ src: keychainImg, format: 'webp', quality: 82 }),
+  getImage({ src: cufflinkImg, format: 'webp', quality: 82 }),
+  getImage({ src: bottleOpenerImg, format: 'webp', quality: 82 }),
+  getImage({ src: fridgeMagnetImg, format: 'webp', quality: 82 }),
+  getImage({ src: buttonBadgeImg, format: 'webp', quality: 82 }),
+]);
+
+// Camera + spotlight params per stage. The spot falls on the product subject
+// (odd screens left / even screens right, per the shooting spec); the glass
+// chamber always sits on the OPPOSITE side (see pd-side-right below).
+const categories = productCatalog.map((item, i) => ({
+  ...item,
+  film: filmImages[i].src,
+  panX: i % 2 === 0 ? '-3%' : '3%',
+  panY: i % 2 === 0 ? '-2%' : '1%',
+  scale: '1.1',
+  spotX: i % 2 === 0 ? '30%' : '70%',
+  spotY: '44%',
+}));
 
 // Existing reference photos from the live SIARETE catalog. Replace with local assets before publishing.
 const liveAssets = 'https://siarete.com/_astro/';
@@ -36,9 +72,18 @@ const packs = packageGroups.flatMap<{ name: string; note: string }>(group => gro
   .map((piece,i) => ({ ...piece, image:liveAssets + packaging[i] }));
 // Place the three gift boxes first, keeping each photo paired with its description.
 const packagingSamples = [...packs.slice(4), ...packs.slice(0,4)];
+// The plating chart becomes the stage film itself (contain-fit, lit by the spotlight).
 const chart = liveAssets + 'plating-color.BmiLzmi1_2oS8BH.webp';
 const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT?.trim();
 const whatsapp = 'https://wa.me/' + siteMeta.whatsapp + '?text=' + encodeURIComponent(siteMeta.whatsappText);
+const chapters = [
+  { key: 'products', no: '01', label: 'Products' },
+  { key: 'customization', no: '02', label: 'Techniques' },
+  { key: 'finishes', no: '03', label: 'Plating' },
+  { key: 'effects', no: '04', label: 'Effects' },
+  { key: 'packaging', no: '05', label: 'Packaging' },
+  { key: 'brief', no: '06', label: 'Inquiry' },
+];
 const faq=[
   ['Is there a minimum order?','There’s no minimum. Send your estimated quantity so we can separate the tooling fee from the unit price.'],
   ['How is the mold fee calculated?','We review the shape, dimensions, relief and number of faces. Your quote lists tooling separately.'],
@@ -47,378 +92,632 @@ const faq=[
   ['Can I mix designs in one order?','Share the quantities for each design. We’ll check which variants can share tooling and quote separate molds where needed.'],
   ['What artwork should I send?','Vector files such as AI, EPS or SVG are helpful. You can start with a sketch, a photograph or a short description.'],
 ];
-
 ---
 <BaseLayout
   surface="pewter"
   title="Custom Metal Products Catalog — SIARETE | CM Crafts & Gifts"
   description="Explore custom medals, challenge coins, enamel pins, keychains and more. Compare metal finishes, techniques, add-ons and packaging."
 >
-  <InnerPage quoteHref="#brief">
-    <div class="catalog">
-      <header class="wrap intro">
-        <div>
-          <h1>Custom metal products</h1>
-          <p>Choose a piece for your design, then explore the finishes, fittings and packaging that make it yours.</p>
-        </div>
-        <div class="composition" aria-hidden="true">
-          <Image src={heroMedal} alt="" width={1200} format="webp" loading="eager" fetchpriority="high" />
-          <Image src={heroBadge} alt="" width={500} format="webp" loading="eager" />
-        </div>
-      </header>
+  <SiteChrome chromeMode="dark-canvas">
+    <main class="pd-immersion" id="pd-immersion"
+      style={`--pd-primary:url('${filmImages[0].src}');--pd-secondary:url('${filmImages[1].src}')`}>
+      <!-- Continuous full-viewport film canvas: camera pan/zoom, moving spotlight, cross-fading frames -->
+      <div class="pd-canvas" aria-hidden="true">
+        <div class="pd-photo pd-photo-main"></div>
+        <div class="pd-photo pd-photo-alt"></div>
+        <div class="pd-spotlight"></div>
+      </div>
 
-      <section class="wrap collections" id="products" aria-labelledby="products-title">
-        <h2 id="products-title">Our products</h2>
-        <div class="shelves">
-          {categories.map((item,i) => (
-            <a id={item.slug} class="piece" href={withBase('/products/'+item.slug+'/')}>
-              <div class="media object">
-                <svg aria-hidden="true" viewBox="0 0 48 48"><path d={marks[item.slug]} /></svg>
-                <img src={item.image} alt="" width="600" height="600" loading={i<4?'eager':'lazy'} />
-                {item.secondaryImages[0] && (
-                  <img class="detail" src={item.secondaryImages[0].src} alt="" width="600" height="600" loading="lazy"/>
-                )}
-              </div>
-              <h3>{item.title} <span aria-hidden="true">↗</span></h3>
-              <p>{item.tags.slice(0,2).join(' · ')}</p>
-            </a>
-          ))}
+      <!-- Chapter anchor rail -->
+      <nav class="pd-rail" aria-label="Catalogue chapters">
+        {chapters.map(chapter => (
+          <a href={'#'+chapter.key} data-rail={chapter.key} class:list={[{ 'is-active': chapter.key==='products' }]}>
+            <span>{chapter.no}</span><small>{chapter.label}</small>
+          </a>
+        ))}
+      </nav>
+
+      <!-- STAGE 00 · Opening -->
+      <section class="pd-stage pd-opening" id="products" data-pd-stage="00"
+        data-pan-x="0%" data-pan-y="0%" data-scale="1.04" data-spot-x="66%" data-spot-y="44%"
+        data-hud-title="CUSTOM METALWORK · BUILT IN-HOUSE" data-hud-sub="08 PRODUCT FAMILIES · 5 TECHNIQUES · 7 PACKAGING OPTIONS">
+        <div class="wrap pd-open-layout">
+          <div class="pd-open-copy">
+            <p class="pd-stamp"><span class="pd-pulse" aria-hidden="true"></span> SPECIMEN CATALOGUE / 08 FAMILIES</p>
+            <h1>Custom metal products, <span class="pd-stroke-line">made to be kept.</span></h1>
+            <p class="pd-open-lead">Scroll through every family as it comes under the light — each piece, its finish, its fittings and the packaging it ships in. No catalogue shuffle, no trading middlemen.</p>
+            <div class="pd-open-badges"><span>NO MINIMUM</span><span>FREE DIGITAL PROOF</span><span>PIECE-BY-PIECE QC</span></div>
+          </div>
+        </div>
+        <div class="pd-hud" data-hud-for="00">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">01 · PRODUCTS</span>
+          </div>
+          <div class="pd-hud-meta"><strong>CUSTOM METALWORK · BUILT IN-HOUSE</strong><span>08 PRODUCT FAMILIES · 5 TECHNIQUES · 7 PACKAGING OPTIONS</span></div>
         </div>
       </section>
 
-      <section class="wrap band" id="customization" aria-labelledby="custom-title">
-        <div class="bench" id="crafts-craft">
-          <div class="methods">
-            <h2 id="custom-title">How it’s made</h2>
-            <div class="selectors" role="group" aria-label="Choose a technique" hidden>
-              {craftTechniques.map((item,i) => (
-                <button type="button" aria-controls={'tech-'+item.no} aria-pressed={i===0}>
-                  <span>{item.no}</span>{item.name}<span aria-hidden="true">→</span>
-                </button>
-              ))}
-            </div>
+      <!-- STAGES 01–08 · Product families on the continuous film.
+           Chamber alternates sides and always sits OPPOSITE the spotlight. -->
+      {categories.map((item, i) => (
+        <section class:list={['pd-stage','pd-product-stage', { 'pd-side-right': i % 2 === 0 }]}
+          id={item.slug} data-pd-stage={item.no}
+          data-pan-x={item.panX} data-pan-y={item.panY} data-scale={item.scale}
+          data-spot-x={item.spotX} data-spot-y={item.spotY}
+          data-film={item.film}
+          data-hud-title={item.title.toUpperCase()+' · '+item.kicker.split('/')[1].trim()}
+          data-hud-sub={item.tags.slice(0,3).join(' · ')}
+          aria-labelledby={'scene-'+item.slug}>
+          <div class="pd-chamber pd-product-chamber"
+            data-focus-pan-x={i % 2 === 0 ? '-4.5%' : '4.5%'}
+            data-focus-pan-y={i % 2 === 0 ? '-2.5%' : '1.5%'}
+            data-focus-scale="1.16">
+            <header class="pd-chamber-head">
+              <p class="pd-chamber-index"><span>{item.no}</span> / 08 <span class="pd-chamber-cat" aria-hidden="true">{item.kicker.split('/')[0]}</span></p>
+              <h2 id={'scene-'+item.slug}>{item.title}</h2>
+              <p>{item.desc}</p>
+            </header>
+            <p class="pd-spec">{item.craftLine}</p>
+            <ul class="pd-tags">{item.tags.map(tag => <li>{tag}</li>)}</ul>
+            <a class="pd-thread" href={withBase('/products/'+item.slug+'/')}>View product <span aria-hidden="true">↗</span></a>
           </div>
-          <div class="samples" aria-live="polite">
+          <div class="pd-hud" data-hud-for={item.no}>
+            <div class="pd-reticle">
+              <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+              <span class="pd-hud-code">01 · PRODUCTS {item.no}/08</span>
+            </div>
+            <div class="pd-hud-meta"><strong>{item.title.toUpperCase()+' · '+item.kicker.split('/')[1].trim()}</strong><span>{item.tags.slice(0,3).join(' · ')}</span></div>
+          </div>
+        </section>
+      ))}
+
+      <!-- STAGE 09 · Techniques — chamber right, spot on the technique film at left -->
+      <section class="pd-stage pd-content-stage pd-side-right" id="customization" data-pd-stage="09"
+        data-pan-x="2%" data-pan-y="-1%" data-scale="1.12" data-spot-x="26%" data-spot-y="46%"
+        data-film={filmImages[2].src}
+        data-hud-title="HOW IT'S MADE · FIVE TECHNIQUES" data-hud-sub="SOFT & HARD ENAMEL · DIE-STRUCK · PRINT"
+        aria-labelledby="custom-title">
+        <div class="pd-chamber">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>02</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">PROCESS</span></p><h2 id="custom-title">How it’s made</h2><p>Pick a technique to see how the surface changes. Each is offered on the same metal body.</p></header>
+          <div class="pd-selectors" role="group" aria-label="Choose a technique" hidden>
+            {craftTechniques.map((item,i) => (
+              <button type="button" aria-controls={'tech-'+item.no} aria-pressed={i===0}
+                data-focus-pan-x={i % 2 === 0 ? '-3.5%' : '3.5%'} data-focus-pan-y="-1.5%" data-focus-scale="1.15">
+                <span>{item.no}</span>{item.name}<span aria-hidden="true">→</span>
+              </button>
+            ))}
+          </div>
+          <div class="pd-samples" aria-live="polite">
             {craftTechniques.map((item,i) => (
               <article id={'tech-'+item.no}>
-                <div class="media" data-caption={item.name}>
-                  <img src={liveAssets+techniques[i]} alt={item.name} width="820" height="520" loading="lazy"/>
-                </div>
-                <h3>{item.name}</h3>
-                <p>{item.desc}</p>
-                {item.guideHref && <a class="thread" href={withBase(item.guideHref)}>{item.guideLabel}</a>}
+                <div class="media" data-caption={item.name}><img src={liveAssets+techniques[i]} alt={item.name} width="820" height="520" loading="lazy"/></div>
+                <div class="pd-sample-copy"><h3>{item.name}</h3><p>{item.desc}</p>{item.guideHref && <a class="pd-thread" href={withBase(item.guideHref)}>{item.guideLabel}</a>}</div>
               </article>
             ))}
           </div>
-          <details class="compare">
-            <summary>Compare soft &amp; hard enamel</summary>
-            <div>
-              {craftTechniques.slice(0,2).map((item,i) => (
-                <figure>
-                  <div class="media" data-caption={item.name}>
-                    <img src={liveAssets+techniques[i]} alt={item.name} width="410" height="320" loading="lazy"/>
-                  </div>
-                  <figcaption><strong>{item.name}</strong><p>{item.mobileDesc}</p></figcaption>
-                </figure>
+          <details class="pd-compare"><summary>Compare soft &amp; hard enamel</summary><div>
+            {craftTechniques.slice(0,2).map((item,i) => (
+              <figure><div class="media" data-caption={item.name}><img src={liveAssets+techniques[i]} alt={item.name} width="410" height="320" loading="lazy"/></div><figcaption><strong>{item.name}</strong><p>{item.mobileDesc}</p></figcaption></figure>
+            ))}
+          </div></details>
+        </div>
+        <div class="pd-hud" data-hud-for="09">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">02 · TECHNIQUES</span>
+          </div>
+          <div class="pd-hud-meta"><strong>HOW IT'S MADE · FIVE TECHNIQUES</strong><span>SOFT & HARD ENAMEL · DIE-STRUCK · PRINT</span></div>
+        </div>
+      </section>
+
+      <!-- STAGE 10 · Plating — the full chart becomes the film (contain-fit on the lit side);
+           the chamber on the dark left keeps the finish names and the sample request. -->
+      <section class="pd-stage pd-content-stage" id="finishes" data-pd-stage="10"
+        data-pan-x="-2%" data-pan-y="1%" data-scale="1.08" data-spot-x="70%" data-spot-y="44%"
+        data-film={chart} data-film-fit="contain" data-film-pos="90% center"
+        data-hud-title="METAL FINISHES · COLOR & SHEEN" data-hud-sub="CONFIRM YOUR CHOICE ON A PHYSICAL SAMPLE"
+        aria-labelledby="finishes-title">
+        <div class="pd-chamber">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>03</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">FINISH</span></p><h2 id="finishes-title">Metal finishes</h2><p>The full plating chart is on the light table beside you. Compare color and sheen, then confirm your choice on a physical sample before production.</p></header>
+          <ul class="pd-finish-list">{platingSwatches.map(swatch => <li>{swatch.name.split(' / ')[1]}</li>)}</ul>
+          <p class="pd-chart-unavailable" hidden>The plating chart is temporarily unavailable. <a href="#brief">Ask for a finish sample</a></p>
+          <a class="pd-thread" href={withBase('/resources/metal-craft-guide/plating-durability/')}>Plating &amp; durability guide</a>
+        </div>
+        <div class="pd-hud" data-hud-for="10">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">03 · FINISHES</span>
+          </div>
+          <div class="pd-hud-meta"><strong>METAL FINISHES · COLOR & SHEEN</strong><span>CONFIRM YOUR CHOICE ON A PHYSICAL SAMPLE</span></div>
+        </div>
+      </section>
+
+      <!-- STAGE 11 · Effects — chamber right; list picks one specimen at a time under the light -->
+      <section class="pd-stage pd-content-stage pd-side-right" id="effects" data-pd-stage="11"
+        data-pan-x="3%" data-pan-y="-2%" data-scale="1.1" data-spot-x="28%" data-spot-y="46%"
+        data-film={filmImages[4].src}
+        data-hud-title="SPECIAL EFFECTS · FIVE FINISHES" data-hud-sub="GLITTER · GLOW · RHINESTONE · EPOXY · MOTION"
+        aria-labelledby="effects-title">
+        <div class="pd-chamber">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>04</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">EFFECT</span></p><h2 id="effects-title">Special effects</h2><p>Five ways to catch the light. Select one to inspect it under the lamp — add it to any technique above.</p></header>
+          <div class="pd-effect-switch">
+            <div class="pd-effect-list" role="tablist" aria-label="Special effects">
+              {craftAddons.map((item,i) => (
+                <button type="button" role="tab" id={'fx-'+item.no} aria-controls={'fx-panel-'+item.no}
+                  tabindex={i===0?0:-1} aria-selected={i===0?'true':'false'}
+                  class:list={['pd-effect-tab', { 'is-active': i===0 }]} data-fx-index={i}
+                  data-focus-pan-x="2.5%" data-focus-pan-y="-2%" data-focus-scale="1.14">
+                  <span>{item.no}</span><strong>{item.name}</strong><small aria-hidden="true">{item.tag}</small>
+                </button>
               ))}
             </div>
-          </details>
-        </div>
-      </section>
-
-      <section class="wrap band finishes" id="finishes" aria-labelledby="finishes-title">
-        <div>
-          <h2 id="finishes-title">Metal finishes</h2>
-          <p>Compare the color and sheen of each finish. Confirm your choice on a physical sample before production.</p>
-          <ul>{platingSwatches.map(swatch => <li>{swatch.name.split(' / ')[1]}</li>)}</ul>
-          <a class="thread" href={withBase('/resources/metal-craft-guide/plating-durability/')}>Plating &amp; durability guide</a>
-        </div>
-        <figure>
-          <div class="chart">
-            <img src={chart} alt="Metal finish samples and their names" width="2048" height="2522" loading="lazy" decoding="async"/>
+            <div class="pd-effect-readout">
+              {craftAddons.map((item,i) => (
+                <div class:list={['pd-effect-panel', { 'is-active': i===0 }]} role="tabpanel" id={'fx-panel-'+item.no}
+                  aria-labelledby={'fx-'+item.no} tabindex="0" data-fx-panel={i} hidden={i!==0}>
+                  <div class="media" data-caption={item.name}><img src={liveAssets+addons[i]} alt={item.name} width="410" height="320" loading="lazy"/></div>
+                  <div class="pd-effect-copy"><h3>{item.name}</h3><p>{item.desc}</p></div>
+                </div>
+              ))}
+            </div>
           </div>
-          <p class="chart-unavailable" hidden>The plating chart is temporarily unavailable. <a href="#brief">Ask for a finish sample</a></p>
-        </figure>
-      </section>
-
-      <section class="wrap band" id="effects" aria-labelledby="effects-title">
-        <h2 id="effects-title">Special effects</h2>
-        <div class="effects">
-          {craftAddons.map((item,i) => (
-            <article>
-              <div class="media" data-caption={item.name}>
-                <img src={liveAssets+addons[i]} alt={item.name} width="410" height="320" loading="lazy"/>
-              </div>
-              <div><h3>{item.name}</h3><p>{item.mobileDesc}</p></div>
-            </article>
-          ))}
+        </div>
+        <div class="pd-hud" data-hud-for="11">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">04 · EFFECTS</span>
+          </div>
+          <div class="pd-hud-meta"><strong>SPECIAL EFFECTS · FIVE FINISHES</strong><span>GLITTER · GLOW · RHINESTONE · EPOXY · MOTION</span></div>
         </div>
       </section>
 
-      <section class="wrap band packing" id="packaging" aria-labelledby="pack-title">
-        <h2 id="pack-title">Packaging options</h2>
-        <div class="packing-list">
-          {packagingSamples.map(item => (
-            <div class="pack">
-              <div class="media" data-caption="Photo unavailable">
-                <img src={item.image} alt="" width="410" height="320" loading="lazy" decoding="async"/>
-              </div>
+      <!-- STAGE 12 · Packaging — chamber left; gift boxes on the top row, everyday options below -->
+      <section class="pd-stage pd-content-stage" id="packaging" data-pd-stage="12"
+        data-pan-x="-3%" data-pan-y="1%" data-scale="1.09" data-spot-x="72%" data-spot-y="44%"
+        data-film={filmImages[7].src}
+        data-hud-title="PACKAGING · SEVEN OPTIONS" data-hud-sub="GIFT BOXES · VELVET · CARDS · CAPSULES"
+        aria-labelledby="pack-title">
+        <div class="pd-chamber">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>05</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">PACKAGING</span></p><h2 id="pack-title">Packaging options</h2><p>From a simple bag to a fitted gift box. Three gift boxes on the top row, four everyday options below — all at real proportions.</p></header>
+          <div class="pd-packing-grid">{packagingSamples.map((item, idx) => (
+            <div class:list={['pd-pack', { 'pd-pack-gift': idx < 3 }]}>
+              <div class="media" data-caption="Photo unavailable"><img src={item.image} alt="" width="410" height="320" loading="lazy" decoding="async"/></div>
               <h3>{item.name}</h3>
             </div>
-          ))}
+          ))}</div>
+        </div>
+        <div class="pd-hud" data-hud-for="12">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">05 · PACKAGING</span>
+          </div>
+          <div class="pd-hud-meta"><strong>PACKAGING · SEVEN OPTIONS</strong><span>GIFT BOXES · VELVET · CARDS · CAPSULES</span></div>
         </div>
       </section>
 
-      <Workshop compact />
+      <!-- Workshop banner from the homepage system -->
+      <div class="pd-workshop"><Workshop compact /></div>
 
-      <section class="wrap order band" id="how-to-order">
-        <div>
-          <h2>Before you order</h2>
-          <p>Have a sketch or an event date in mind?</p>
-          <a class="thread" href="#brief">Ask about your project</a>
+      <!-- STAGE 13 · Before you order -->
+      <section class="pd-stage pd-content-stage pd-side-right" id="how-to-order" data-pd-stage="13"
+        data-pan-x="2%" data-pan-y="0%" data-scale="1.06" data-spot-x="30%" data-spot-y="46%"
+        data-film={filmImages[5].src}
+        data-hud-title="BEFORE YOU ORDER · SIX ANSWERS" data-hud-sub="NO MINIMUM · TOOLING · SAMPLES · LEAD TIME"
+        aria-labelledby="order-title">
+        <div class="pd-chamber">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>→</span> ORDER <span class="pd-chamber-cat" aria-hidden="true">FAQ</span></p><h2 id="order-title">Before you order</h2><p>Have a sketch or an event date in mind?</p></header>
+          <div class="pd-faq">{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</div>
         </div>
-        <div>{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+        <div class="pd-hud" data-hud-for="13">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">06 · INQUIRY · FAQ</span>
+          </div>
+          <div class="pd-hud-meta"><strong>BEFORE YOU ORDER · SIX ANSWERS</strong><span>NO MINIMUM · TOOLING · SAMPLES · LEAD TIME</span></div>
+        </div>
       </section>
 
-      <section class="wrap band" id="brief" tabindex="-1" aria-labelledby="project-title">
-        <div class="quote-panel">
-          <div class="quote-intro">
-            <h2 id="project-title">Have a design in mind?</h2>
-            <p>To request a quote, tell us what you want to make. Include your quantity or deadline if you know it.</p>
-          </div>
-          <div class="contact-options">
-            <a href={'mailto:'+siteMeta.email+'?subject=Custom%20metalwork%20quote'}>{siteMeta.email}</a>
-            <a href={whatsapp}>WhatsApp</a>
-          </div>
+      <!-- STAGE 14 · Inquiry — closing chamber on the left, light on the last specimen -->
+      <section class="pd-stage pd-content-stage pd-closing" id="brief" tabindex="-1" data-pd-stage="14"
+        data-pan-x="-2%" data-pan-y="1%" data-scale="1.1" data-spot-x="70%" data-spot-y="44%"
+        data-film={filmImages[6].src}
+        data-hud-title="START A PROJECT · TELL US WHAT TO MAKE" data-hud-sub="QUANTITY · DEADLINE · YOUR ARTWORK"
+        aria-labelledby="project-title">
+        <div class="pd-chamber">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>06</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">INQUIRY</span></p><h2 id="project-title">Have a design in mind?</h2><p>To request a quote, tell us what you want to make. Include your quantity or deadline if you know it.</p></header>
+          <div class="pd-contact-options"><a href={'mailto:'+siteMeta.email+'?subject=Custom%20metalwork%20quote'}>{siteMeta.email}</a><a href={whatsapp}>WhatsApp</a></div>
           {endpoint && (
-            <form class="inquiry" method="post" data-endpoint={endpoint} hidden>
+            <form class="pd-inquiry" method="post" data-endpoint={endpoint} hidden>
               <label for="inquiry-email">Email</label>
               <input id="inquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254" required />
               <label for="inquiry-message">Project details</label>
               <textarea id="inquiry-message" name="message" rows="4" maxlength="4000" required></textarea>
-              <div class="inquiry-trap" hidden><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off" /></label></div>
-              <div class="inquiry-actions">
-                <button type="submit" class="primary" disabled>Request a quote</button>
-                <a href={withBase('/privacy/')}>Privacy policy</a>
-              </div>
-              <p class="inquiry-status" role="status" aria-live="polite"></p>
+              <div class="pd-inquiry-trap" hidden><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+              <div class="pd-inquiry-actions"><button type="submit" class="pd-primary" disabled>Request a quote</button><a href={withBase('/privacy/')}>Privacy policy</a></div>
+              <p class="pd-inquiry-status" role="status" aria-live="polite"></p>
             </form>
           )}
         </div>
+        <div class="pd-hud" data-hud-for="14">
+          <div class="pd-reticle">
+            <svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg>
+            <span class="pd-hud-code">06 · INQUIRY</span>
+          </div>
+          <div class="pd-hud-meta"><strong>START A PROJECT · TELL US WHAT TO MAKE</strong><span>QUANTITY · DEADLINE · YOUR ARTWORK</span></div>
+        </div>
       </section>
-    </div>
-  </InnerPage>
+    </main>
+  </SiteChrome>
 </BaseLayout>
 
 <style>
-  .catalog { --gap:clamp(10px,1.2vw,18px); --space-above:clamp(24px,3vw,44px); color-scheme:light; }
-  .catalog :is([id],button,input,textarea,summary) { scroll-margin-top:12px; }
-  .catalog :is(button,a,input,textarea,summary):focus-visible { outline:2px solid var(--color-ink); outline-offset:3px; }
-  .catalog :is(.thread,.chart-unavailable a):hover { text-decoration:underline; text-underline-offset:5px; }
-  .catalog .media img { object-fit:cover; }
-  .catalog .media:has(img:not([hidden]))::before { content:none; }
-  .band { margin-top:var(--flow); }
-  .intro { display:grid; grid-template-columns:40fr 55fr; align-items:center; gap:5%; }
-  .intro h1 { max-width:12ch; }
-  .intro p,.finishes p,.order > div:first-child p,.quote-intro p {
-    font-size:var(--type-lead); margin-top:18px; max-width:42ch;
+  .pd-immersion {
+    position: relative; background: var(--color-foundry); color: var(--color-dark-ink); isolation: isolate;
+    --pan-x:0%; --pan-y:0%; --cam-scale:1.04; --spot-x:66%; --spot-y:44%; --alt-opacity:0;
   }
-  .composition { position:relative; height:clamp(280px,26vw,395px); }
-  .composition img { position:absolute; object-fit:cover; }
-  .composition img:first-child { width:88%; height:92%; top:0; right:0; }
-  .composition img:last-child {
-    width:35%; height:60%; left:0; bottom:0; border:clamp(5px,.6vw,10px) solid var(--color-plate);
-    box-shadow:0 12px 24px -14px var(--color-hairline-strong);
+  .pd-immersion :is([id],button,input,textarea,summary) { scroll-margin-top:12px; }
+  .pd-immersion :is(button,a,input,textarea,summary):focus-visible { outline:2px solid var(--color-accent-light); outline-offset:3px; }
+  .pd-immersion :is(h1,h2,h3,p,figure,ul,li) { margin:0; }
+  .pd-immersion p { color: var(--color-dark-muted); }
+
+  /* Continuous sticky film: two cross-fading frames + moving spotlight */
+  .pd-canvas {
+    position:sticky; top:0; height:100vh; height:100dvh; margin-bottom:-100vh; margin-bottom:-100dvh;
+    z-index:0; overflow:hidden; pointer-events:none; background:var(--color-foundry);
+  }
+  .pd-photo {
+    position:absolute; inset:-7%; background-size:cover; background-position:center 48%;
+    transform:translate3d(var(--pan-x),var(--pan-y),0) scale(var(--cam-scale));
+    transition:transform 1.15s cubic-bezier(.22,1,.36,1), opacity .9s ease;
+    will-change:transform,opacity;
+  }
+  .pd-photo-main { background-image:var(--pd-primary); filter:contrast(1.07) saturate(.82); }
+  .pd-photo-alt { background-image:var(--pd-secondary); filter:contrast(1.08) saturate(.8); opacity:var(--alt-opacity); }
+  .pd-spotlight {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle 600px at var(--spot-x) var(--spot-y), var(--palette-a-0b0e12-30) 0%, var(--palette-a-0c0d0e-72) 54%, var(--palette-a-0c0d0e-92) 100%),
+      linear-gradient(180deg, var(--palette-a-0c0d0e-82) 0%, transparent 24%, transparent 78%, var(--palette-a-0c0d0e-90) 100%);
+    transition:background .6s ease;
   }
 
-  .collections { margin-top:clamp(40px,4.6vw,72px); }
-  .shelves,.effects,.packing-list { display:grid; gap:var(--gap); margin-top:var(--space-above); }
-  .shelves { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .piece { display:block; padding:clamp(7px,.7vw,12px); border:1px solid var(--color-hairline-strong); }
-  .piece:is(:hover,:focus-visible,:target) { border-color:var(--color-ink); }
-  .object { aspect-ratio:1.08; display:grid; place-items:center; }
-  .object svg { width:32%; height:auto; color:var(--color-ink-meta); stroke-width:1; }
-  .object:has(img:not([hidden])) svg { visibility:hidden; }
-  .object .detail { opacity:0; }
-  .piece:focus-visible .detail,.object img[hidden] + .detail { opacity:1; }
-  .catalog .piece h3 { display:flex; justify-content:space-between; gap:4px; margin:15px 4px 0; letter-spacing:-.035em; }
-  .piece h3 span { font-size:var(--type-lead); }
-  .catalog .piece p { margin:6px 4px 8px; font-size:var(--type-caption); line-height:1.45; }
-  @media (hover:hover) {
-    .piece:hover .detail { opacity:1; }
-    .piece:hover h3 span { transform:translate(2px,-2px); }
+  /* Stage scaffolding: transparent windows + floating glass chambers */
+  .pd-stage { position:relative; z-index:2; padding:clamp(76px,10vh,130px) 0; }
+  .pd-opening { min-height:100vh; min-height:100dvh; display:flex; align-items:center; padding-top:clamp(150px,17vh,184px); }
+  .pd-open-layout { display:grid; grid-template-columns:minmax(0,1.1fr); }
+  .pd-open-copy { max-width:900px; }
+  .pd-stamp { display:inline-flex; align-items:center; gap:10px; padding:7px 14px; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); font:500 var(--type-meta)/1.2 var(--font-mono); color:var(--color-dark-muted); letter-spacing:.06em; }
+  .pd-pulse { width:7px; height:7px; border-radius:50%; background:var(--color-accent-light); box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent-light) 22%,transparent); }
+  .pd-open-copy h1 { font:500 var(--type-object)/1.04 var(--font-display); letter-spacing:-.055em; margin-top:22px; }
+  /* Second line carries the same stroked voice as the about page */
+  .pd-stroke-line { display:block; margin-top:.06em; color:transparent; -webkit-text-stroke:1.25px var(--color-accent-light); }
+  @supports not (-webkit-text-stroke: 1px #fff) {
+    .pd-stroke-line { color:var(--color-accent-light); }
   }
+  .pd-open-lead { margin-top:22px; max-width:56ch; font:400 var(--type-lead)/1.65 var(--font-body); color:var(--color-dark-muted); }
+  .pd-open-badges { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+  .pd-open-badges span { font:500 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.05em; padding:8px 12px; border:1px solid var(--color-dark-hairline); color:var(--color-dark-muted); }
 
-  .bench,.finishes,.order,.quote-panel {
-    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); column-gap:clamp(32px,6vw,92px);
+  .pd-product-stage { min-height:clamp(560px,100dvh,1000px); display:flex; align-items:center; }
+  .pd-chamber {
+    position:relative; width:min(100%,560px); margin-inline:clamp(20px,9vw,150px); padding:clamp(26px,3.4vw,44px);
+    background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline);
   }
-  .bench { grid-template-rows:auto 1fr; align-items:start; }
-  .selectors { margin-top:var(--space-above); border-top:1px solid var(--color-hairline-strong); }
-  .selectors button {
-    display:flex; text-align:left; width:100%; align-items:center; gap:clamp(10px,1.6vw,24px);
-    font:500 var(--type-subtitle)/1.25 var(--font-display); color:var(--color-ink-muted);
-    border-bottom:1px solid var(--color-hairline-strong); padding:16px 0; min-height:52px;
-  }
-  .selectors button span:first-child { font:400 var(--type-caption)/1.4 var(--font-mono); }
-  .selectors button span:last-child { margin-left:auto; opacity:0; }
-  .selectors button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--color-ink); border-color:currentColor; }
-  .selectors button:is([aria-pressed=true],:hover,:focus-visible) span:last-child { opacity:1; }
-  .samples { grid-area:1/2/3/3; }
-  .bench:has(.selectors[hidden]) article + article { margin-top:32px; }
-  .samples .media { aspect-ratio:1.75; }
-  .catalog .samples h3 { margin-top:20px; font-size:var(--type-reading); }
-  .catalog .samples p { margin-top:10px; max-width:65ch; }
-  .samples .thread,.order .thread { margin-top:8px; }
-  .order details,.compare { border-bottom:1px solid var(--color-hairline-strong); }
-  summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; min-height:52px; list-style:none; }
-  summary::-webkit-details-marker { display:none; }
-  summary::after { content:'+'; font-size:var(--type-subtitle); line-height:1; }
-  details[open] summary::after { content:'−'; }
-  summary:hover { color:var(--color-umber); }
-  .compare > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); padding-block:6px 20px; }
-  .compare .media { aspect-ratio:1.25; }
-  .compare figcaption { padding-top:10px; }
-  .compare p,.effects p { font-size:var(--type-caption); }
-  .finishes { align-items:center; background:var(--color-band); padding:clamp(24px,4vw,60px); }
-  .finishes ul { list-style:none; margin:28px 0 14px; padding:0; }
-  .finishes li { padding-block:12px; border-bottom:1px solid var(--color-hairline-strong); }
-  .chart { display:block; max-width:590px; margin:auto; background:var(--color-plate); }
-  .chart img { display:block; width:100%; height:auto; }
-  .chart-unavailable a { text-decoration:underline; }
-  .effects { grid-template-columns:repeat(5,minmax(0,1fr)); }
-  .effects .media { aspect-ratio:1; }
-  .catalog :is(.effects,.packing-list) h3 { margin:14px 0 6px; font-size:var(--type-lead); }
-  .packing-list { grid-template-columns:repeat(12,minmax(0,1fr)); row-gap:clamp(32px,2.6vw,40px); }
-  .packing-list .pack { grid-column:span 3; }
-  .packing-list .pack:nth-child(-n+3) { grid-column:span 4; }
-  .packing-list .media { aspect-ratio:4/3; border:1px solid var(--color-hairline); }
+  .pd-side-right .pd-chamber { margin-inline:auto clamp(20px,9vw,150px); }
+  /* Content chambers: narrow enough to keep the film window breathing, alternating sides */
+  .pd-content-stage:not(.pd-side-right) .pd-chamber { width:min(100%,640px); margin-inline:clamp(20px,9vw,150px) auto; }
+  .pd-content-stage.pd-side-right .pd-chamber { width:min(100%,640px); }
+  .pd-chamber-head { padding-bottom:22px; margin-bottom:22px; border-bottom:1px solid var(--color-dark-hairline); }
+  .pd-chamber-index { font:500 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.06em; color:var(--color-dark-muted); }
+  .pd-chamber-index span:first-child { color:var(--color-accent-light); font-size:var(--type-subtitle); }
+  .pd-chamber-cat { float:right; }
+  .pd-chamber-head h2 { font:600 var(--type-section-title)/1.08 var(--font-display); letter-spacing:-.028em; color:var(--color-dark-ink); margin-top:12px; }
+  .pd-chamber-head p:not(.pd-chamber-index) { margin-top:12px; max-width:60ch; font:400 var(--type-body)/1.68 var(--font-body); color:var(--color-dark-muted); }
+  .pd-product-chamber h2 { font-size:var(--type-name); }
+  .pd-spec { font:500 var(--type-meta)/1.5 var(--font-mono); letter-spacing:.04em; color:var(--color-dark-muted); padding-block:12px; border-block:1px solid var(--color-dark-hairline); }
+  /* Spec line, not a sticker wall: hairline-separated mono row (same voice as about telemetry) */
+  .pd-tags { list-style:none; padding:0; margin-top:16px; display:flex; flex-wrap:wrap; gap:8px 0; }
+  .pd-tags li { font:500 var(--type-meta)/1.3 var(--font-mono); letter-spacing:.04em; color:var(--color-dark-muted); }
+  .pd-tags li + li { border-left:1px solid var(--color-dark-hairline); padding-left:10px; margin-left:10px; }
+  .pd-thread { display:inline-flex; align-items:center; gap:12px; min-height:46px; margin-top:22px; color:var(--color-accent-light); border-bottom:1px solid var(--color-accent-light); font-weight:500; }
+  .pd-thread:is(:hover,:focus-visible) { color:var(--color-dark-ink); border-color:var(--color-dark-ink); }
 
-  .order { border-top:1px solid var(--color-hairline-strong); padding-top:24px; align-items:start; }
-  .order details p { padding:0 16px 16px 0; max-width:68ch; }
-  .quote-panel {
-    background:var(--color-band); padding:clamp(24px,4vw,56px); grid-template-columns:1fr 1fr;
-    grid-template-rows:auto 1fr; row-gap:18px; align-items:start;
-  }
-  .contact-options { display:flex; flex-wrap:wrap; gap:10px; grid-column:1; }
-  .contact-options a {
-    display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px;
-    border:1px solid var(--color-ink-meta); border-radius:2px; overflow-wrap:anywhere;
-  }
-  .quote-panel:not(:has(.inquiry:not([hidden]))) { grid-template-rows:auto; align-items:center; }
-  .quote-panel:not(:has(.inquiry:not([hidden]))) .contact-options { grid-column:2; justify-content:center; }
-  .quote-panel:not(:has(.inquiry:not([hidden]))) .contact-options a:first-child,
-  .contact-options a:hover { background:var(--color-ink); color:var(--color-plate); border-color:var(--color-ink); }
-  .contact-options a:hover { text-decoration:underline; text-underline-offset:4px; }
-  .inquiry { grid-area:1/2/3/3; }
-  .inquiry-actions a { padding-block:10px; text-decoration:underline; }
-  .inquiry { display:grid; min-width:0; gap:8px; }
-  .inquiry label { margin-top:4px; font-weight:500; }
-  .inquiry :is(input,textarea) {
-    width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--color-ink-meta); border-radius:2px;
-    color:var(--color-ink); background:var(--color-plate); font:inherit; font-size:var(--type-lead);
-  }
-  .inquiry textarea { resize:vertical; }
-  .inquiry-actions { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
-  .inquiry-status:empty { display:none; }
-  .inquiry .primary:disabled { opacity:.65; cursor:default; }
-  .inquiry .primary[hidden] { display:none; }
-  .inquiry-status[data-state=error] { color:var(--color-umber); }
+  /* Technique chooser + samples (same module as before, slimmer chamber) */
+  .pd-selectors { margin-top:6px; border-top:1px solid var(--color-dark-hairline); }
+  .pd-selectors button { display:flex; text-align:left; width:100%; align-items:center; gap:clamp(10px,1.6vw,24px); font:500 var(--type-subtitle)/1.25 var(--font-display); color:var(--color-dark-muted); border-bottom:1px solid var(--color-dark-hairline); padding:14px 0; min-height:50px; background:transparent; }
+  .pd-selectors button span:first-child { font:400 var(--type-meta)/1.4 var(--font-mono); }
+  .pd-selectors button span:last-child { margin-left:auto; opacity:0; }
+  .pd-selectors button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--color-dark-ink); border-color:currentColor; }
+  .pd-selectors button:is([aria-pressed=true],:hover,:focus-visible) span:last-child { opacity:1; }
+  .pd-samples { margin-top:24px; }
+  .pd-samples article { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(18px,2.4vw,36px); align-items:start; }
+  .pd-samples article:not([hidden]) { animation:pd-reveal .32s ease-out; }
+  .pd-samples .media { aspect-ratio:1.6; }
+  .pd-sample-copy h3 { font:500 var(--type-name)/1.2 var(--font-display); color:var(--color-dark-ink); }
+  .pd-sample-copy p { margin-top:10px; font:400 var(--type-body)/1.65 var(--font-body); }
 
-  @media (prefers-reduced-motion:no-preference) {
-    .object .detail { transition:opacity .38s; }
-    .piece h3 span { transition:transform .28s; }
-    .samples article:not([hidden]) { animation:reveal .28s ease-out; }
+  .media { position:relative; overflow:hidden; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); }
+  .media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .media::before { content:attr(data-caption); position:absolute; inset:0; display:grid; place-items:center; z-index:-1; padding:12px; text-align:center; color:var(--color-dark-muted); font:500 var(--type-meta)/1.4 var(--font-body); }
+  .media:has(img:not([hidden]))::before { content:none; }
+
+  .pd-compare,.pd-faq { margin-top:20px; border-top:1px solid var(--color-dark-hairline); }
+  .pd-compare summary,.pd-faq summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; min-height:50px; list-style:none; cursor:pointer; color:var(--color-dark-ink); border-bottom:1px solid var(--color-dark-hairline); }
+  .pd-compare summary::-webkit-details-marker,.pd-faq summary::-webkit-details-marker { display:none; }
+  .pd-compare summary::after,.pd-faq summary::after { content:'+'; font-size:var(--type-subtitle); line-height:1; color:var(--color-accent-light); }
+  .pd-compare details[open] summary::after,.pd-faq details[open] summary::after { content:'−'; }
+  .pd-compare > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap,16px); padding-block:16px; }
+  .pd-compare .media { aspect-ratio:1.3; }
+  .pd-compare figcaption { padding-top:10px; }
+  .pd-compare strong { color:var(--color-dark-ink); font:500 var(--type-body)/1.4 var(--font-body); }
+  .pd-compare p,.pd-faq p { font:400 var(--type-caption)/1.6 var(--font-body); }
+  .pd-faq details p { padding:14px 0; max-width:68ch; }
+
+  /* Plating: names stay in the chamber; the chart itself is the lit film */
+  .pd-finish-list { list-style:none; padding:0; margin-top:4px; }
+  .pd-finish-list li { padding-block:11px; border-bottom:1px solid var(--color-dark-hairline); color:var(--color-dark-muted); font:400 var(--type-body)/1.5 var(--font-body); }
+  .pd-chart-unavailable { margin-top:14px; font:400 var(--type-caption)/1.6 var(--font-body); }
+  .pd-chart-unavailable a { color:var(--color-accent-light); text-decoration:underline; }
+
+  /* Effects: list + single specimen under the lamp (same pattern as about station tabs) */
+  .pd-effect-switch { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(16px,2vw,26px); margin-top:4px; }
+  .pd-effect-list { display:flex; flex-direction:column; border-top:1px solid var(--color-dark-hairline); }
+  .pd-effect-tab { display:grid; grid-template-columns:30px minmax(0,1fr); column-gap:10px; align-items:start; text-align:left; padding:12px 6px 12px 2px; border:0; border-bottom:1px solid var(--color-dark-hairline); background:transparent; cursor:pointer; color:var(--color-dark-muted); min-height:52px; transition:background-color .2s ease; }
+  .pd-effect-tab span { grid-row:1 / span 2; font:500 var(--type-meta)/1.5 var(--font-mono); color:var(--color-accent-light); }
+  .pd-effect-tab strong { font:500 var(--type-body)/1.25 var(--font-display); color:var(--color-dark-ink); }
+  .pd-effect-tab small { font:400 var(--type-meta)/1.3 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--color-dark-muted); }
+  .pd-effect-tab:is(:hover,.is-active) { background:var(--color-accent-glow); }
+  .pd-effect-tab.is-active strong { color:var(--color-accent-light); }
+  .pd-effect-panel { display:none; }
+  .pd-effect-panel.is-active { display:grid; gap:12px; animation:pd-reveal .32s ease-out; }
+  .pd-effect-panel .media { aspect-ratio:4/3; }
+  .pd-effect-copy h3 { font:500 var(--type-subtitle)/1.2 var(--font-display); color:var(--color-dark-ink); }
+  .pd-effect-copy p { margin-top:8px; font:400 var(--type-caption)/1.6 var(--font-body); }
+
+  /* Packaging: 12-col grid — three gift boxes on top, four everyday options below */
+  .pd-packing-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:12px; margin-top:4px; }
+  .pd-pack { grid-column:span 3; }
+  .pd-pack-gift { grid-column:span 4; }
+  .pd-pack .media { aspect-ratio:4/3; }
+  .pd-pack h3 { margin-top:8px; font:400 var(--type-caption)/1.4 var(--font-body); color:var(--color-dark-muted); }
+
+  .pd-workshop { position:relative; z-index:2; }
+  .pd-contact-options { display:flex; flex-wrap:wrap; gap:10px; }
+  .pd-contact-options a { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px; border:1px solid var(--color-dark-muted); color:var(--color-dark-ink); overflow-wrap:anywhere; }
+  .pd-contact-options a:hover { background:var(--color-dark-ink); color:var(--color-foundry); }
+  .pd-inquiry { display:grid; gap:8px; margin-top:22px; }
+  .pd-inquiry label { margin-top:4px; color:var(--color-dark-ink); font-weight:500; }
+  .pd-inquiry :is(input,textarea) { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--color-dark-muted); background:var(--palette-a-0b0e12-30); color:var(--color-dark-ink); font:inherit; font-size:var(--type-body); }
+  .pd-inquiry textarea { resize:vertical; }
+  .pd-inquiry-actions { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+  .pd-inquiry-actions a { color:var(--color-accent-light); text-decoration:underline; }
+  .pd-primary { flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 24px; background:var(--color-accent-light); color:var(--color-foundry); border:0; border-radius:2px; font:500 var(--type-body)/1.4 var(--font-body); }
+  .pd-primary:disabled { opacity:.6; cursor:default; }
+  .pd-inquiry-status:empty { display:none; }
+  .pd-inquiry-status[data-state=error] { color:var(--color-umber); }
+
+  /* Fixed optical HUD — same instrument voice as about: 34px reticle, mono codes,
+     chapter numbering aligned with the right-side rail (01–06). */
+  .pd-hud { position:fixed; left:var(--layout-edge); bottom:36px; z-index:21; display:flex; align-items:center; gap:16px; padding:10px 16px 10px 12px; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity .28s ease,transform .28s ease,visibility .28s ease; pointer-events:none; max-width:min(44vw,560px); }
+  .pd-hud.is-active { opacity:1; visibility:visible; transform:none; }
+  /* Left-chamber stages with tall content: the readout moves to the dark right side (about's hud-for-03 pattern) */
+  .pd-hud[data-hud-for='10'], .pd-hud[data-hud-for='12'], .pd-hud[data-hud-for='14'] { left:auto; right:max(90px,var(--layout-edge)); }
+  .pd-reticle { display:flex; align-items:center; gap:10px; }
+  .pd-reticle-svg { width:34px; height:34px; fill:none; stroke:var(--color-accent-light); stroke-width:1.3; animation:pd-reticle-spin 28s linear infinite; }
+  @keyframes pd-reticle-spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+  .pd-hud-code { white-space:nowrap; font:500 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.1em; color:var(--color-accent-light); }
+  .pd-hud-meta { min-width:0; padding-left:14px; border-left:1px solid var(--color-dark-hairline); display:flex; flex-direction:column; gap:3px; }
+  .pd-hud-meta strong { font:500 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.08em; color:var(--color-dark-ink); }
+  .pd-hud-meta span { font:400 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.06em; color:var(--color-dark-muted); }
+
+  /* Chapter rail */
+  .pd-rail { position:fixed; z-index:20; right:var(--layout-edge); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:2px; align-items:flex-end; }
+  .pd-rail a { display:flex; align-items:baseline; gap:8px; padding:6px 2px; color:var(--color-dark-muted); }
+  .pd-rail a span { font:500 var(--type-meta)/1 var(--font-mono); }
+  .pd-rail a small { font:500 var(--type-meta)/1.2 var(--font-body); opacity:0; transform:translateX(4px); transition:opacity .2s,transform .2s; }
+  .pd-rail a:is(:hover,:focus-visible) small,.pd-rail a.is-active small { opacity:1; transform:none; }
+  .pd-rail a.is-active { color:var(--color-dark-ink); }
+  .pd-rail a.is-active span { border-bottom:1px solid var(--color-accent-light); }
+
+  @keyframes pd-reveal { from { opacity:.4; } }
+  @media (prefers-reduced-motion:reduce) {
+    .pd-photo,.pd-spotlight,.pd-hud,.pd-reticle-svg,.pd-effect-panel.is-active { transition:none; animation:none; }
   }
-  @keyframes reveal { from { opacity:.55; } }
-  @media (max-width:1100px) {
-    .catalog .piece h3,.selectors button { font-size:var(--type-lead); }
-    .effects { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:24px; }
-    .effects .media { aspect-ratio:1.3; }
-    .finishes { grid-template-columns:1fr 1.2fr; }
-    .finishes li { padding-block:8px; }
-    .quote-panel { column-gap:24px; }
-  }
-  @media (max-width:900px) {
-    .shelves { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .object { aspect-ratio:1.4; }
-    .bench { column-gap:24px; }
-    .selectors button { gap:9px; }
-    .catalog :is(.intro,.finishes,.quote-intro,.order) p { font-size:var(--type-body); }
+  @media (max-width:1120px) {
+    .pd-rail { display:none; }
+    .pd-hud, .pd-hud[data-hud-for='10'], .pd-hud[data-hud-for='12'], .pd-hud[data-hud-for='14'] { max-width:56vw; }
   }
   @media (max-width:760px) {
-    .intro,.finishes,.order,.quote-panel,.bench { grid-template-columns:minmax(0,1fr); gap:22px; }
-    .intro h1 { max-width:none; }
-    .intro p { margin-top:12px; }
-    .composition { height:clamp(160px,48vw,280px); }
-    .composition img:first-child { width:90%; }
-    .methods { display:contents; }
-    .selectors { grid-row:3; margin:0; }
-    .selectors button { padding-block:11px; min-height:46px; }
-    .bench { grid-template-rows:auto auto; }
-    .samples { grid-area:2/1; }
-    .samples .media { aspect-ratio:1.5; }
-    .compare { grid-row:4; }
-    .finishes { padding:22px; }
-    .finishes ul { margin:14px 0 6px; }
-    .effects { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .effects article:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:var(--gap); }
-    .catalog .effects article:last-child h3 { margin-top:0; }
-    .packing-list { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px; }
-    .packing-list .pack,.packing-list .pack:nth-child(-n+3) { grid-column:auto; }
-    .packing-list .pack:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:var(--gap); }
-    .catalog .packing-list .pack:last-child h3 { margin:0; }
-    .quote-panel { grid-template-rows:auto auto; }
-    .inquiry { grid-area:2/1; }
-    .quote-panel:not(:has(.inquiry:not([hidden]))) .contact-options { grid-column:1; justify-content:start; }
-  }
-  @media (max-width:540px) {
-    .object { aspect-ratio:1; }
-    .catalog .piece h3 { font-size:var(--type-body); margin:10px 1px 4px; }
-    .piece h3 span,.piece p { display:none; }
-    .catalog .packing-list h3 { font-size:var(--type-body); margin:10px 0 0; }
-    .contact-options a { width:100%; }
+    .pd-opening { padding-top:132px; }
+    .pd-chamber { margin-inline:20px; padding-inline:20px; }
+    .pd-side-right .pd-chamber { margin-inline:20px; }
+    .pd-content-stage:not(.pd-side-right) .pd-chamber { margin-inline:20px; }
+    .pd-hud { display:none; }
+    .pd-samples article { grid-template-columns:1fr; }
+    .pd-effect-switch { grid-template-columns:1fr; }
+    .pd-packing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pd-pack, .pd-pack-gift { grid-column:auto; }
+    .pd-pack:last-child { grid-column:span 2; }
+    .pd-compare > div { grid-template-columns:1fr; }
   }
 </style>
 
 <script>
-  const page = document.querySelector<HTMLElement>('.catalog')!;
-  const selector = page.querySelector<HTMLElement>('.selectors')!;
+  const root = document.getElementById('pd-immersion')!;
+  const mainLayer = root.querySelector<HTMLElement>('.pd-photo-main')!;
+  const altLayer = root.querySelector<HTMLElement>('.pd-photo-alt')!;
+  const stages = [...document.querySelectorAll<HTMLElement>('[data-pd-stage]')];
+  const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail]')];
+  const huds = [...document.querySelectorAll<HTMLElement>('[data-hud-for]')];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let activeStageState = { panX: '0%', panY: '0%', scale: '1.04' };
+
+  function applyCamera(panX: string, panY: string, scale: string) {
+    if (reduceMotion.matches) return;
+    root.style.setProperty('--pan-x', panX);
+    root.style.setProperty('--pan-y', panY);
+    root.style.setProperty('--cam-scale', scale);
+  }
+
+  // True two-frame cross-fade (about's dissolve, extended to any number of frames):
+  // the incoming frame goes to the alt layer, fades in, then is promoted to the main
+  // layer — no hard cuts when the film moves between families.
+  let currentFilm = root.style.getPropertyValue('--pd-primary').match(/url\(['"]?([^'")]+)['"]?\)/)?.[1] ?? '';
+  let promoteTimer: number | undefined;
+
+  function setFilm(film: string, fit = '', pos = '') {
+    if (!film || film === currentFilm) return;
+    const size = fit === 'contain' ? 'contain' : 'cover';
+    const position = pos || 'center 48%';
+    if (reduceMotion.matches) {
+      currentFilm = film;
+      root.style.setProperty('--pd-primary', `url('${film}')`);
+      mainLayer.style.setProperty('background-size', size);
+      mainLayer.style.setProperty('background-position', position);
+      root.style.setProperty('--alt-opacity', '0');
+      return;
+    }
+    root.style.setProperty('--pd-secondary', `url('${film}')`);
+    altLayer.style.setProperty('background-size', size);
+    altLayer.style.setProperty('background-position', position);
+    root.style.setProperty('--alt-opacity', '1');
+    window.clearTimeout(promoteTimer);
+    promoteTimer = window.setTimeout(() => {
+      currentFilm = film;
+      root.style.setProperty('--pd-primary', `url('${film}')`);
+      mainLayer.style.setProperty('background-size', size);
+      mainLayer.style.setProperty('background-position', position);
+      root.style.setProperty('--alt-opacity', '0');
+    }, 950);
+  }
+
+  // Plating chart as film: probe the remote chart first; on failure the stage keeps
+  // the previous product frame and the chamber shows the sample-request note instead.
+  const containStage = stages.find((st) => st.dataset.filmFit === 'contain');
+  if (containStage) {
+    const probe = new Image();
+    probe.onerror = () => {
+      containStage.removeAttribute('data-film');
+      containStage.removeAttribute('data-film-fit');
+      containStage.removeAttribute('data-film-pos');
+      root.querySelector<HTMLElement>('.pd-chart-unavailable')?.removeAttribute('hidden');
+    };
+    probe.src = containStage.dataset.film ?? '';
+  }
+
+  // 1) Scroll chapters: camera pan/zoom, spotlight shift, film dissolve, HUD + rail sync
+  if (stages.length) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target as HTMLElement;
+        const no = el.dataset.pdStage ?? '00';
+        activeStageState = {
+          panX: el.dataset.panX ?? '0%',
+          panY: el.dataset.panY ?? '0%',
+          scale: el.dataset.scale ?? '1.05',
+        };
+        applyCamera(activeStageState.panX, activeStageState.panY, activeStageState.scale);
+        root.style.setProperty('--spot-x', el.dataset.spotX ?? '66%');
+        root.style.setProperty('--spot-y', el.dataset.spotY ?? '44%');
+        const film = el.dataset.film;
+        if (film) setFilm(film, el.dataset.filmFit ?? '', el.dataset.filmPos ?? '');
+
+        huds.forEach(hud => hud.classList.toggle('is-active', hud.dataset.hudFor === no));
+        railLinks.forEach(link => {
+          const activeRail =
+            (no === '00' && link.dataset.rail === 'products') ||
+            (no >= '01' && no <= '08' && link.dataset.rail === 'products') ||
+            (no === '09' && link.dataset.rail === 'customization') ||
+            (no === '10' && link.dataset.rail === 'finishes') ||
+            (no === '11' && link.dataset.rail === 'effects') ||
+            (no === '12' && link.dataset.rail === 'packaging') ||
+            (no >= '13' && link.dataset.rail === 'brief');
+          link.classList.toggle('is-active', activeRail);
+          if (activeRail) link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin:'-32% 0px -38% 0px', threshold:0 });
+    stages.forEach(st => observer.observe(st));
+  }
+
+  // 2) Chambers, technique buttons and effect tabs drive the camera on hover (about's instrument feel)
+  document.querySelectorAll<HTMLElement>('[data-focus-pan-x]').forEach((node) => {
+    node.addEventListener('mouseenter', () => {
+      applyCamera(
+        node.dataset.focusPanX ?? activeStageState.panX,
+        node.dataset.focusPanY ?? activeStageState.panY,
+        node.dataset.focusScale ?? activeStageState.scale
+      );
+    });
+    node.addEventListener('mouseleave', () => {
+      applyCamera(activeStageState.panX, activeStageState.panY, activeStageState.scale);
+    });
+  });
+
+  // 3) Technique chooser
+  const selector = root.querySelector<HTMLElement>('.pd-selectors')!;
   const methods = [...selector.querySelectorAll('button')];
-  const samples = [...page.querySelectorAll<HTMLElement>('.samples article')];
+  const samples = [...root.querySelectorAll<HTMLElement>('.pd-samples article')];
   function chooseMethod(index:number) {
     methods.forEach((button,i) => {
       button.setAttribute('aria-pressed',String(i===index));
       samples[i].hidden = i!==index;
     });
   }
-  methods.forEach((button,i) => button.addEventListener('click',() => {
-    chooseMethod(i);
-    if (matchMedia('(max-width:760px)').matches && samples[i].getBoundingClientRect().top < 80) {
-      samples[i].scrollIntoView({ block:'start' });
-    }
-  }));
+  methods.forEach((button,i) => button.addEventListener('click',() => chooseMethod(i)));
   chooseMethod(0);
   selector.hidden = false;
 
-  page.querySelectorAll<HTMLImageElement>('.chart img,.media img').forEach(img => {
-    const unavailable = () => {
-      img.hidden = true;
-      if (img.parentElement?.classList.contains('chart')) {
-        img.parentElement.hidden = true;
-        page.querySelector<HTMLElement>('.chart-unavailable')!.hidden = false;
-      }
-    };
+  // 4) Effect list -> single specimen (tablist, arrow keys, same as about station tabs)
+  const fxTabs = [...root.querySelectorAll<HTMLButtonElement>('[data-fx-index]')];
+  const fxPanels = [...root.querySelectorAll<HTMLElement>('[data-fx-panel]')];
+  function activateFx(index:number) {
+    fxTabs.forEach((tab,i) => {
+      const active = i === index;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    fxPanels.forEach((panel,i) => {
+      const active = i === index;
+      panel.classList.toggle('is-active', active);
+      panel.hidden = !active;
+    });
+  }
+  fxTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateFx(idx));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const next =
+        event.key === 'Home' ? 0 : event.key === 'End' ? fxTabs.length - 1 :
+        (event.key === 'ArrowRight' || event.key === 'ArrowDown')
+          ? (idx + 1) % fxTabs.length
+          : (idx - 1 + fxTabs.length) % fxTabs.length;
+      fxTabs[next]?.focus();
+      activateFx(next);
+    });
+  });
+
+  // 5) Broken remote thumbnails fall back to their caption
+  root.querySelectorAll<HTMLImageElement>('.media img').forEach(img => {
+    const unavailable = () => { img.hidden = true; };
     img.addEventListener('error',unavailable);
     if (img.complete && !img.naturalWidth) unavailable();
   });
 
-  const form = page.querySelector<HTMLFormElement>('.inquiry');
+  // 6) Quote form (endpoint configured only)
+  const form = root.querySelector<HTMLFormElement>('.pd-inquiry');
   if (form && form.dataset.endpoint) {
     const url = form.dataset.endpoint;
     form.hidden = false;
     const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
     const message = form.querySelector<HTMLTextAreaElement>('textarea')!;
-    const status = form.querySelector<HTMLElement>('.inquiry-status')!;
+    const status = form.querySelector<HTMLElement>('.pd-inquiry-status')!;
     submit.disabled = false;
     message.addEventListener('input',()=>message.setCustomValidity(''));
     form.addEventListener('submit',async event=>{

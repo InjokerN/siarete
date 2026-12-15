@@ -1,0 +1,574 @@
+---
+/*
+  PAGE: /products/
+  FILE: src/pages/products/index.astro
+  ROLE: 一镜到底暗房产品展厅 — 贯穿全视口底片随滚动镜头推拉/聚光位移/八品类叠化 + 玻璃舱室产品信息 + 工艺/电镀/效果/包装/询价
+*/
+import { getImage } from 'astro:assets';
+import medalImg from '../../assets/Products/medal.jpg';
+import challengeCoinImg from '../../assets/Products/challenge-coin.jpg';
+import enamelPinImg from '../../assets/Products/enamel-pin.jpg';
+import keychainImg from '../../assets/Products/keychain.jpg';
+import cufflinkImg from '../../assets/Products/cufflink.jpg';
+import bottleOpenerImg from '../../assets/Products/bottle-opener.jpg';
+import fridgeMagnetImg from '../../assets/Products/fridge-magnet.jpg';
+import buttonBadgeImg from '../../assets/Products/button-badge.jpg';
+import Workshop from '../../components/Workshop.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import { productCatalog } from '../../data/products';
+import { craftTechniques, craftAddons, packageGroups, platingSwatches } from '../../data/crafts';
+import { siteMeta, withBase } from '../../data/site';
+
+// Eight local product photographs, optimized once for the continuous film canvas.
+const filmImages = await Promise.all([
+  getImage({ src: medalImg, format: 'webp', quality: 82 }),
+  getImage({ src: challengeCoinImg, format: 'webp', quality: 82 }),
+  getImage({ src: enamelPinImg, format: 'webp', quality: 82 }),
+  getImage({ src: keychainImg, format: 'webp', quality: 82 }),
+  getImage({ src: cufflinkImg, format: 'webp', quality: 82 }),
+  getImage({ src: bottleOpenerImg, format: 'webp', quality: 82 }),
+  getImage({ src: fridgeMagnetImg, format: 'webp', quality: 82 }),
+  getImage({ src: buttonBadgeImg, format: 'webp', quality: 82 }),
+]);
+
+const categories = productCatalog.map((item, i) => ({
+  ...item,
+  film: filmImages[i].src,
+  // Camera + spotlight params per stage: text chamber alternates sides, light falls on the opposite side.
+  panX: i % 2 === 0 ? '-3%' : '3%',
+  panY: i % 2 === 0 ? '-2%' : '1%',
+  scale: '1.1',
+  spotX: i % 2 === 0 ? '30%' : '70%',
+  spotY: '44%',
+}));
+
+// Existing reference photos from the live SIARETE catalog. Replace with local assets before publishing.
+const liveAssets = 'https://siarete.com/_astro/';
+const techniques = [
+  'soft-enamel.Bp4usAip_Z24j1dr.webp', 'hard-enamel.BqYURyo0_19xk5I.webp',
+  'die-struck.Bojvgmxa_ZWo3xk.webp', 'offset-printing.B1dS3oGC_1uMkQT.webp',
+  'uv-printing.Dlm5SK0W_OsmTA.webp',
+];
+const addons = [
+  'glitter.L6l9EnQJ_suXxB.webp', 'glow-in-the-dark.DqIs_gGS_1GPH54.webp',
+  'rhinestone.BTLBrkhv_Z2jjEjo.webp', 'exposy.gaz0tp_6_Z157V7F.webp',
+  'interactive-pin.BIO1Bnxu_2glKqC.webp',
+];
+const packaging = [
+  'opp-bag.Bsc6yyqe_94TiT.webp', 'coin-capsule.Btk_FLKN_Z2rmdxE.webp',
+  'back-card.BGhmUWI-_Z1uqiao.webp', 'wooden-frame.D3uNTfYt_1fzVqc.webp',
+  'velvet-box.C7psyCBG_xRInU.webp', 'paper-box.Dit2oRUx_1uQLAG.webp',
+  'wooden-box.DOl49bS__Z1SaQtF.webp',
+];
+const packs = packageGroups.flatMap<{ name: string; note: string }>(group => group.items)
+  .map((piece,i) => ({ ...piece, image:liveAssets + packaging[i] }));
+// Place the three gift boxes first, keeping each photo paired with its description.
+const packagingSamples = [...packs.slice(4), ...packs.slice(0,4)];
+const chart = liveAssets + 'plating-color.BmiLzmi1_2oS8BH.webp';
+const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT?.trim();
+const whatsapp = 'https://wa.me/' + siteMeta.whatsapp + '?text=' + encodeURIComponent(siteMeta.whatsappText);
+const chapters = [
+  { key: 'products', no: '01', label: 'Products' },
+  { key: 'customization', no: '02', label: 'Techniques' },
+  { key: 'finishes', no: '03', label: 'Plating' },
+  { key: 'effects', no: '04', label: 'Effects' },
+  { key: 'packaging', no: '05', label: 'Packaging' },
+  { key: 'brief', no: '06', label: 'Inquiry' },
+];
+const faq=[
+  ['Is there a minimum order?','There’s no minimum. Send your estimated quantity so we can separate the tooling fee from the unit price.'],
+  ['How is the mold fee calculated?','We review the shape, dimensions, relief and number of faces. Your quote lists tooling separately.'],
+  ['Can I approve a physical sample first?','Yes. We prepare a digital proof for approval before cutting the die. A physical sample typically takes about seven working days.'],
+  ['How long does a production run take?','Timing varies by quantity, finish and packing. Send your delivery location and event date so we can confirm production and shipping separately.'],
+  ['Can I mix designs in one order?','Share the quantities for each design. We’ll check which variants can share tooling and quote separate molds where needed.'],
+  ['What artwork should I send?','Vector files such as AI, EPS or SVG are helpful. You can start with a sketch, a photograph or a short description.'],
+];
+---
+<BaseLayout
+  surface="pewter"
+  title="Custom Metal Products Catalog — SIARETE | CM Crafts & Gifts"
+  description="Explore custom medals, challenge coins, enamel pins, keychains and more. Compare metal finishes, techniques, add-ons and packaging."
+>
+  <SiteChrome chromeMode="dark-canvas">
+    <main class="pd-immersion" id="pd-immersion"
+      style={`--pd-primary:url('${filmImages[0].src}');--pd-secondary:url('${filmImages[1].src}')`}>
+      <!-- Continuous full-viewport film canvas: camera pan/zoom, moving spotlight, cross-fading frames -->
+      <div class="pd-canvas" aria-hidden="true">
+        <div class="pd-photo pd-photo-main"></div>
+        <div class="pd-photo pd-photo-alt"></div>
+        <div class="pd-spotlight"></div>
+      </div>
+
+      <!-- Chapter anchor rail -->
+      <nav class="pd-rail" aria-label="Catalogue chapters">
+        {chapters.map(chapter => (
+          <a href={'#'+chapter.key} data-rail={chapter.key} class:list={[{ 'is-active': chapter.key==='products' }]}>
+            <span>{chapter.no}</span><small>{chapter.label}</small>
+          </a>
+        ))}
+      </nav>
+
+      <!-- STAGE 00 · Opening -->
+      <section class="pd-stage pd-opening" id="products" data-pd-stage="00"
+        data-pan-x="0%" data-pan-y="0%" data-scale="1.04" data-spot-x="66%" data-spot-y="44%" data-alt-mix="0"
+        data-hud-title="CUSTOM METALWORK · BUILT IN-HOUSE" data-hud-sub="08 PRODUCT FAMILIES · 5 TECHNIQUES · 7 PACKAGING OPTIONS">
+        <div class="wrap pd-open-layout">
+          <div class="pd-open-copy">
+            <p class="pd-stamp"><span class="pd-pulse" aria-hidden="true"></span> SPECIMEN CATALOGUE / 08 FAMILIES</p>
+            <h1>Custom metal products,<br/><span>made to be kept.</span></h1>
+            <p class="pd-open-lead">Scroll through every family as it comes under the light — each piece, its finish, its fittings and the packaging it ships in. No catalogue shuffle, no trading middlemen.</p>
+            <div class="pd-open-badges"><span>NO MINIMUM</span><span>FREE DIGITAL PROOF</span><span>PIECE-BY-PIECE QC</span></div>
+          </div>
+        </div>
+        <div class="pd-hud" data-hud-for="00">
+          <div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 00 / 08</span></div>
+          <div class="pd-hud-meta"><strong>CUSTOM METALWORK · BUILT IN-HOUSE</strong><span>08 PRODUCT FAMILIES · 5 TECHNIQUES · 7 PACKAGING OPTIONS</span></div>
+        </div>
+      </section>
+
+      <!-- STAGES 01–08 · Product families on the continuous film -->
+      {categories.map((item, i) => (
+        <section class:list={['pd-stage','pd-product-stage', { 'pd-side-right': i % 2 === 1 }]}
+          id={item.slug} data-pd-stage={item.no}
+          data-pan-x={item.panX} data-pan-y={item.panY} data-scale={item.scale}
+          data-spot-x={item.spotX} data-spot-y={item.spotY} data-alt-mix="0"
+          data-film={item.film}
+          data-hud-title={item.title.toUpperCase()+' · '+item.kicker.split('/')[1].trim()}
+          data-hud-sub={item.craftLine}
+          aria-labelledby={'scene-'+item.slug}>
+          <div class="pd-chamber pd-product-chamber">
+            <header class="pd-chamber-head">
+              <p class="pd-chamber-index"><span>{item.no}</span> / 08 <span class="pd-chamber-cat" aria-hidden="true">{item.kicker.split('/')[0]}</span></p>
+              <h2 id={'scene-'+item.slug}>{item.title}</h2>
+              <p>{item.desc}</p>
+            </header>
+            <p class="pd-spec">{item.craftLine}</p>
+            <ul class="pd-tags">{item.tags.map(tag => <li>{tag}</li>)}</ul>
+            <a class="pd-thread" href={withBase('/products/'+item.slug+'/')}>View product <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="pd-hud" data-hud-for={item.no}>
+            <div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT {item.no} / 08</span></div>
+            <div class="pd-hud-meta"><strong>{item.title.toUpperCase()+' · '+item.kicker.split('/')[1].trim()}</strong><span>{item.craftLine}</span></div>
+          </div>
+        </section>
+      ))}
+
+      <!-- STAGE 09 · Techniques -->
+      <section class="pd-stage pd-content-stage" id="customization" data-pd-stage="09"
+        data-pan-x="2%" data-pan-y="-1%" data-scale="1.12" data-spot-x="26%" data-spot-y="46%" data-alt-mix="0"
+        data-film={filmImages[2].src}
+        data-hud-title="HOW IT'S MADE · FIVE TECHNIQUES" data-hud-sub="SOFT & HARD ENAMEL · DIE-STRUCK · PRINT"
+        aria-labelledby="custom-title">
+        <div class="pd-chamber pd-chamber-wide">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>02</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">PROCESS</span></p><h2 id="custom-title">How it’s made</h2><p>Pick a technique to see how the surface changes. Each is offered on the same metal body.</p></header>
+          <div class="pd-selectors" role="group" aria-label="Choose a technique" hidden>
+            {craftTechniques.map((item,i) => (
+              <button type="button" aria-controls={'tech-'+item.no} aria-pressed={i===0}><span>{item.no}</span>{item.name}<span aria-hidden="true">→</span></button>
+            ))}
+          </div>
+          <div class="pd-samples" aria-live="polite">
+            {craftTechniques.map((item,i) => (
+              <article id={'tech-'+item.no}>
+                <div class="media" data-caption={item.name}><img src={liveAssets+techniques[i]} alt={item.name} width="820" height="520" loading="lazy"/></div>
+                <div class="pd-sample-copy"><h3>{item.name}</h3><p>{item.desc}</p>{item.guideHref && <a class="pd-thread" href={withBase(item.guideHref)}>{item.guideLabel}</a>}</div>
+              </article>
+            ))}
+          </div>
+          <details class="pd-compare"><summary>Compare soft &amp; hard enamel</summary><div>
+            {craftTechniques.slice(0,2).map((item,i) => (
+              <figure><div class="media" data-caption={item.name}><img src={liveAssets+techniques[i]} alt={item.name} width="410" height="320" loading="lazy"/></div><figcaption><strong>{item.name}</strong><p>{item.mobileDesc}</p></figcaption></figure>
+            ))}
+          </div></details>
+        </div>
+        <div class="pd-hud" data-hud-for="09"><div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 09 / 15</span></div><div class="pd-hud-meta"><strong>HOW IT'S MADE · FIVE TECHNIQUES</strong><span>SOFT & HARD ENAMEL · DIE-STRUCK · PRINT</span></div></div>
+      </section>
+
+      <!-- STAGE 10 · Plating -->
+      <section class="pd-stage pd-content-stage pd-side-right" id="finishes" data-pd-stage="10"
+        data-pan-x="-2%" data-pan-y="1%" data-scale="1.08" data-spot-x="72%" data-spot-y="42%" data-alt-mix="0"
+        data-film={filmImages[1].src}
+        data-hud-title="METAL FINISHES · COLOR & SHEEN" data-hud-sub="CONFIRM YOUR CHOICE ON A PHYSICAL SAMPLE"
+        aria-labelledby="finishes-title">
+        <div class="pd-chamber pd-chamber-wide">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>03</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">FINISH</span></p><h2 id="finishes-title">Metal finishes</h2><p>Compare the color and sheen of each finish. Confirm your choice on a physical sample before production.</p></header>
+          <div class="pd-finish-grid"><ul class="pd-finish-list">{platingSwatches.map(swatch => <li>{swatch.name.split(' / ')[1]}</li>)}</ul>
+            <figure><div class="pd-chart"><img src={chart} alt="Metal finish samples and their names" width="2048" height="2522" loading="lazy" decoding="async"/></div><p class="pd-chart-unavailable" hidden>The plating chart is temporarily unavailable. <a href="#brief">Ask for a finish sample</a></p></figure>
+          </div>
+          <a class="pd-thread" href={withBase('/resources/metal-craft-guide/plating-durability/')}>Plating &amp; durability guide</a>
+        </div>
+        <div class="pd-hud" data-hud-for="10"><div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 10 / 15</span></div><div class="pd-hud-meta"><strong>METAL FINISHES · COLOR & SHEEN</strong><span>CONFIRM YOUR CHOICE ON A PHYSICAL SAMPLE</span></div></div>
+      </section>
+
+      <!-- STAGE 11 · Effects -->
+      <section class="pd-stage pd-content-stage" id="effects" data-pd-stage="11"
+        data-pan-x="3%" data-pan-y="-2%" data-scale="1.1" data-spot-x="28%" data-spot-y="46%" data-alt-mix="0"
+        data-film={filmImages[4].src}
+        data-hud-title="SPECIAL EFFECTS · FIVE FINISHES" data-hud-sub="GLITTER · GLOW · RHINESTONE · EPOXY · MOTION"
+        aria-labelledby="effects-title">
+        <div class="pd-chamber pd-chamber-wide">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>04</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">EFFECT</span></p><h2 id="effects-title">Special effects</h2><p>Five ways to catch the light. Add them to any technique above.</p></header>
+          <div class="pd-effects-grid">{craftAddons.map((item,i) => (
+            <article><div class="media" data-caption={item.name}><img src={liveAssets+addons[i]} alt={item.name} width="410" height="320" loading="lazy"/></div><h3>{item.name}</h3><p>{item.mobileDesc}</p></article>
+          ))}</div>
+        </div>
+        <div class="pd-hud" data-hud-for="11"><div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 11 / 15</span></div><div class="pd-hud-meta"><strong>SPECIAL EFFECTS · FIVE FINISHES</strong><span>GLITTER · GLOW · RHINESTONE · EPOXY · MOTION</span></div></div>
+      </section>
+
+      <!-- STAGE 12 · Packaging -->
+      <section class="pd-stage pd-content-stage pd-side-right" id="packaging" data-pd-stage="12"
+        data-pan-x="-3%" data-pan-y="1%" data-scale="1.09" data-spot-x="72%" data-spot-y="44%" data-alt-mix="0"
+        data-film={filmImages[7].src}
+        data-hud-title="PACKAGING · SEVEN OPTIONS" data-hud-sub="GIFT BOXES · VELVET · CARDS · CAPSULES"
+        aria-labelledby="pack-title">
+        <div class="pd-chamber pd-chamber-wide">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>05</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">PACKAGING</span></p><h2 id="pack-title">Packaging options</h2><p>From a simple bag to a fitted gift box. All seven shown at their real proportions.</p></header>
+          <div class="pd-packing-grid">{packagingSamples.map(item => (
+            <div class="pd-pack"><div class="media" data-caption="Photo unavailable"><img src={item.image} alt="" width="410" height="320" loading="lazy" decoding="async"/></div><h3>{item.name}</h3></div>
+          ))}</div>
+        </div>
+        <div class="pd-hud" data-hud-for="12"><div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 12 / 15</span></div><div class="pd-hud-meta"><strong>PACKAGING · SEVEN OPTIONS</strong><span>GIFT BOXES · VELVET · CARDS · CAPSULES</span></div></div>
+      </section>
+
+      <!-- Workshop banner from the homepage system -->
+      <div class="pd-workshop"><Workshop compact /></div>
+
+      <!-- STAGE 13 · Before you order -->
+      <section class="pd-stage pd-content-stage" id="how-to-order" data-pd-stage="13"
+        data-pan-x="2%" data-pan-y="0%" data-scale="1.06" data-spot-x="30%" data-spot-y="46%" data-alt-mix="0"
+        data-film={filmImages[5].src}
+        data-hud-title="BEFORE YOU ORDER · SIX ANSWERS" data-hud-sub="NO MINIMUM · TOOLING · SAMPLES · LEAD TIME"
+        aria-labelledby="order-title">
+        <div class="pd-chamber pd-chamber-wide">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>→</span> ORDER <span class="pd-chamber-cat" aria-hidden="true">FAQ</span></p><h2 id="order-title">Before you order</h2><p>Have a sketch or an event date in mind?</p></header>
+          <div class="pd-faq">{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+        </div>
+        <div class="pd-hud" data-hud-for="13"><div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 13 / 15</span></div><div class="pd-hud-meta"><strong>BEFORE YOU ORDER · SIX ANSWERS</strong><span>NO MINIMUM · TOOLING · SAMPLES · LEAD TIME</span></div></div>
+      </section>
+
+      <!-- STAGE 14 · Inquiry -->
+      <section class="pd-stage pd-content-stage pd-closing pd-side-right" id="brief" tabindex="-1" data-pd-stage="14"
+        data-pan-x="-2%" data-pan-y="1%" data-scale="1.1" data-spot-x="70%" data-spot-y="44%" data-alt-mix="0"
+        data-film={filmImages[6].src}
+        data-hud-title="START A PROJECT · TELL US WHAT TO MAKE" data-hud-sub="QUANTITY · DEADLINE · YOUR ARTWORK"
+        aria-labelledby="project-title">
+        <div class="pd-chamber pd-chamber-wide">
+          <header class="pd-chamber-head"><p class="pd-chamber-index"><span>06</span> / 06 <span class="pd-chamber-cat" aria-hidden="true">INQUIRY</span></p><h2 id="project-title">Have a design in mind?</h2><p>To request a quote, tell us what you want to make. Include your quantity or deadline if you know it.</p></header>
+          <div class="pd-contact-options"><a href={'mailto:'+siteMeta.email+'?subject=Custom%20metalwork%20quote'}>{siteMeta.email}</a><a href={whatsapp}>WhatsApp</a></div>
+          {endpoint && (
+            <form class="pd-inquiry" method="post" data-endpoint={endpoint} hidden>
+              <label for="inquiry-email">Email</label>
+              <input id="inquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254" required />
+              <label for="inquiry-message">Project details</label>
+              <textarea id="inquiry-message" name="message" rows="4" maxlength="4000" required></textarea>
+              <div class="pd-inquiry-trap" hidden><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+              <div class="pd-inquiry-actions"><button type="submit" class="pd-primary" disabled>Request a quote</button><a href={withBase('/privacy/')}>Privacy policy</a></div>
+              <p class="pd-inquiry-status" role="status" aria-live="polite"></p>
+            </form>
+          )}
+        </div>
+        <div class="pd-hud" data-hud-for="14"><div class="pd-reticle"><svg viewBox="0 0 120 120" class="pd-reticle-svg"><circle cx="60" cy="60" r="46" stroke-dasharray="3 5"/><circle cx="60" cy="60" r="22"/><path d="M60 4v20M60 96v20M4 60h20M96 60h20"/></svg><span class="pd-hud-code">VIEWPORT 14 / 15</span></div><div class="pd-hud-meta"><strong>START A PROJECT · TELL US WHAT TO MAKE</strong><span>QUANTITY · DEADLINE · YOUR ARTWORK</span></div></div>
+      </section>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  .pd-immersion {
+    position: relative; background: var(--color-foundry); color: var(--color-dark-ink); isolation: isolate;
+    --pan-x:0%; --pan-y:0%; --cam-scale:1.04; --spot-x:66%; --spot-y:44%; --alt-opacity:0;
+  }
+  .pd-immersion :is([id],button,input,textarea,summary) { scroll-margin-top:12px; }
+  .pd-immersion :is(button,a,input,textarea,summary):focus-visible { outline:2px solid var(--color-accent-light); outline-offset:3px; }
+  .pd-immersion :is(h1,h2,h3,p,figure,ul,li) { margin:0; }
+  .pd-immersion p { color: var(--color-dark-muted); }
+
+  /* Continuous sticky film: two cross-fading frames + moving spotlight */
+  .pd-canvas {
+    position:sticky; top:0; height:100vh; height:100dvh; margin-bottom:-100vh; margin-bottom:-100dvh;
+    z-index:0; overflow:hidden; pointer-events:none; background:var(--color-foundry);
+  }
+  .pd-photo {
+    position:absolute; inset:-7%; background-size:cover; background-position:center 48%;
+    transform:translate3d(var(--pan-x),var(--pan-y),0) scale(var(--cam-scale));
+    transition:transform 1.15s cubic-bezier(.22,1,.36,1), opacity .9s ease, background-image .35s linear;
+    will-change:transform,opacity;
+  }
+  .pd-photo-main { background-image:var(--pd-primary); filter:contrast(1.07) saturate(.82); }
+  .pd-photo-alt { background-image:var(--pd-secondary); filter:contrast(1.08) saturate(.8); opacity:var(--alt-opacity); }
+  .pd-spotlight {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(circle 600px at var(--spot-x) var(--spot-y), var(--palette-a-0b0e12-30) 0%, var(--palette-a-0c0d0e-72) 54%, var(--palette-a-0c0d0e-92) 100%),
+      linear-gradient(180deg, var(--palette-a-0c0d0e-82) 0%, transparent 24%, transparent 78%, var(--palette-a-0c0d0e-90) 100%);
+    transition:background .6s ease;
+  }
+
+  /* Stage scaffolding: transparent windows + floating glass chambers */
+  .pd-stage { position:relative; z-index:2; padding:clamp(76px,10vh,130px) 0; }
+  .pd-opening { min-height:100vh; min-height:100dvh; display:flex; align-items:center; padding-top:clamp(150px,17vh,184px); }
+  .pd-open-layout { display:grid; grid-template-columns:minmax(0,1.1fr); }
+  .pd-open-copy { max-width:900px; }
+  .pd-stamp { display:inline-flex; align-items:center; gap:10px; padding:7px 14px; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); font:500 var(--type-meta)/1.2 var(--font-mono); color:var(--color-dark-muted); letter-spacing:.06em; }
+  .pd-pulse { width:7px; height:7px; border-radius:50%; background:var(--color-accent-light); box-shadow:0 0 0 4px color-mix(in srgb,var(--color-accent-light) 22%,transparent); }
+  .pd-open-copy h1 { font:500 var(--type-object)/1.04 var(--font-display); letter-spacing:-.055em; margin-top:22px; font-size:clamp(40px,6vw,86px); }
+  .pd-open-copy h1 span { color:var(--color-accent-light); }
+  .pd-open-lead { margin-top:22px; max-width:56ch; font:400 var(--type-lead)/1.65 var(--font-body); color:var(--color-dark-muted); }
+  .pd-open-badges { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+  .pd-open-badges span { font:500 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.05em; padding:8px 12px; border:1px solid var(--color-dark-hairline); color:var(--color-dark-muted); }
+
+  .pd-product-stage { min-height:clamp(560px,100dvh,1000px); display:flex; align-items:center; }
+  .pd-chamber {
+    position:relative; width:min(100%,560px); margin-inline:clamp(20px,9vw,150px); padding:clamp(26px,3.4vw,44px);
+    background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline);
+    opacity:0; transform:translateY(26px); transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .pd-side-right .pd-chamber { margin-inline:auto clamp(20px,9vw,150px); }
+  .pd-stage.is-visible .pd-chamber { opacity:1; transform:none; }
+  .pd-chamber-wide { width:min(100%,840px); margin-inline:auto; }
+  .pd-chamber-head { padding-bottom:22px; margin-bottom:22px; border-bottom:1px solid var(--color-dark-hairline); }
+  .pd-chamber-index { font:500 var(--type-meta)/1.2 var(--font-mono); letter-spacing:.06em; color:var(--color-dark-muted); }
+  .pd-chamber-index span:first-child { color:var(--color-accent-light); font-size:var(--type-subtitle); }
+  .pd-chamber-cat { float:right; }
+  .pd-chamber-head h2 { font:600 var(--type-section-title)/1.08 var(--font-display); letter-spacing:-.028em; color:var(--color-dark-ink); margin-top:12px; }
+  .pd-chamber-head p:not(.pd-chamber-index) { margin-top:12px; max-width:60ch; font:400 var(--type-body)/1.68 var(--font-body); color:var(--color-dark-muted); }
+  .pd-product-chamber h2 { font-size:clamp(30px,4vw,56px); }
+  .pd-spec { font:500 var(--type-meta)/1.5 var(--font-mono); letter-spacing:.04em; color:var(--color-dark-muted); padding-block:12px; border-block:1px solid var(--color-dark-hairline); }
+  .pd-tags { list-style:none; padding:0; margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+  .pd-tags li { font:500 var(--type-meta)/1 var(--font-body); padding:8px 10px; border:1px solid var(--color-dark-hairline); color:var(--color-dark-muted); }
+  .pd-thread { display:inline-flex; align-items:center; gap:12px; min-height:46px; margin-top:22px; color:var(--color-accent-light); border-bottom:1px solid var(--color-accent-light); font-weight:500; }
+  .pd-thread:is(:hover,:focus-visible) { color:var(--color-dark-ink); border-color:var(--color-dark-ink); }
+
+  /* Glass content modules */
+  .pd-selectors { margin-top:6px; border-top:1px solid var(--color-dark-hairline); }
+  .pd-selectors button { display:flex; text-align:left; width:100%; align-items:center; gap:clamp(10px,1.6vw,24px); font:500 var(--type-subtitle)/1.25 var(--font-display); color:var(--color-dark-muted); border-bottom:1px solid var(--color-dark-hairline); padding:14px 0; min-height:50px; background:transparent; }
+  .pd-selectors button span:first-child { font:400 var(--type-meta)/1.4 var(--font-mono); }
+  .pd-selectors button span:last-child { margin-left:auto; opacity:0; }
+  .pd-selectors button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--color-dark-ink); border-color:currentColor; }
+  .pd-selectors button:is([aria-pressed=true],:hover,:focus-visible) span:last-child { opacity:1; }
+  .pd-samples { margin-top:24px; }
+  .pd-samples article { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(18px,2.4vw,36px); align-items:start; }
+  .pd-samples article:not([hidden]) { animation:pd-reveal .32s ease-out; }
+  .pd-samples .media { aspect-ratio:1.6; }
+  .pd-sample-copy h3 { font:500 var(--type-name)/1.2 var(--font-display); color:var(--color-dark-ink); }
+  .pd-sample-copy p { margin-top:10px; font:400 var(--type-body)/1.65 var(--font-body); }
+
+  .media { position:relative; overflow:hidden; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); }
+  .media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .media::before { content:attr(data-caption); position:absolute; inset:0; display:grid; place-items:center; z-index:-1; padding:12px; text-align:center; color:var(--color-dark-muted); font:500 var(--type-meta)/1.4 var(--font-body); }
+  .media:has(img:not([hidden]))::before { content:none; }
+
+  .pd-compare,.pd-faq { margin-top:20px; border-top:1px solid var(--color-dark-hairline); }
+  .pd-compare summary,.pd-faq summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; min-height:50px; list-style:none; cursor:pointer; color:var(--color-dark-ink); border-bottom:1px solid var(--color-dark-hairline); }
+  .pd-compare summary::-webkit-details-marker,.pd-faq summary::-webkit-details-marker { display:none; }
+  .pd-compare summary::after,.pd-faq summary::after { content:'+'; font-size:var(--type-subtitle); line-height:1; color:var(--color-accent-light); }
+  .pd-compare details[open] summary::after,.pd-faq details[open] summary::after { content:'−'; }
+  .pd-compare > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap,16px); padding-block:16px; }
+  .pd-compare .media { aspect-ratio:1.3; }
+  .pd-compare figcaption { padding-top:10px; }
+  .pd-compare strong { color:var(--color-dark-ink); font:500 var(--type-body)/1.4 var(--font-body); }
+  .pd-compare p,.pd-faq p { font:400 var(--type-caption)/1.6 var(--font-body); }
+  .pd-faq details p { padding:14px 0; max-width:68ch; }
+
+  .pd-finish-grid { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(18px,3vw,40px); align-items:start; }
+  .pd-finish-list { list-style:none; padding:0; }
+  .pd-finish-list li { padding-block:11px; border-bottom:1px solid var(--color-dark-hairline); color:var(--color-dark-muted); font:400 var(--type-body)/1.5 var(--font-body); }
+  .pd-chart { max-width:520px; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); }
+  .pd-chart img { display:block; width:100%; height:auto; }
+  .pd-chart-unavailable a { color:var(--color-accent-light); text-decoration:underline; }
+
+  .pd-effects-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+  .pd-effects-grid .media { aspect-ratio:1; }
+  .pd-effects-grid h3 { font:500 var(--type-body)/1.2 var(--font-display); color:var(--color-dark-ink); margin-top:10px; }
+  .pd-effects-grid p { font:400 var(--type-caption)/1.5 var(--font-body); margin-top:4px; }
+
+  .pd-packing-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+  .pd-packing-grid .media { aspect-ratio:4/3; }
+  .pd-packing-grid h3 { font:500 var(--type-body)/1.2 var(--font-display); color:var(--color-dark-ink); margin-top:10px; }
+
+  .pd-workshop { position:relative; z-index:2; }
+  .pd-contact-options { display:flex; flex-wrap:wrap; gap:10px; }
+  .pd-contact-options a { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px; border:1px solid var(--color-dark-muted); color:var(--color-dark-ink); overflow-wrap:anywhere; }
+  .pd-contact-options a:hover { background:var(--color-dark-ink); color:var(--color-foundry); }
+  .pd-inquiry { display:grid; gap:8px; margin-top:22px; }
+  .pd-inquiry label { margin-top:4px; color:var(--color-dark-ink); font-weight:500; }
+  .pd-inquiry :is(input,textarea) { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--color-dark-muted); background:var(--palette-a-0b0e12-30); color:var(--color-dark-ink); font:inherit; font-size:var(--type-body); }
+  .pd-inquiry textarea { resize:vertical; }
+  .pd-inquiry-actions { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+  .pd-inquiry-actions a { color:var(--color-accent-light); text-decoration:underline; }
+  .pd-primary { flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 24px; background:var(--color-accent-light); color:var(--color-foundry); border:0; border-radius:2px; font:500 var(--type-body)/1.4 var(--font-body); }
+  .pd-primary:disabled { opacity:.6; cursor:default; }
+  .pd-inquiry-status:empty { display:none; }
+  .pd-inquiry-status[data-state=error] { color:var(--color-umber); }
+
+  /* Fixed optical HUD, per-stage, only the active one shows */
+  .pd-hud { position:fixed; left:var(--layout-edge); bottom:36px; z-index:21; display:flex; align-items:center; gap:16px; padding:10px 16px 10px 12px; background:var(--color-foundry-glass-soft); border:1px solid var(--color-dark-hairline); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .45s ease,transform .45s ease,visibility .45s; max-width:min(90vw,640px); }
+  .pd-hud.is-active { opacity:1; visibility:visible; transform:none; }
+  .pd-reticle { position:relative; flex:none; width:60px; height:60px; }
+  .pd-reticle-svg { width:100%; height:100%; fill:none; stroke:var(--color-accent-light); stroke-width:1; opacity:.8; }
+  .pd-hud-code { position:absolute; inset:0; display:grid; place-items:center; font:500 9px/1 var(--font-mono); letter-spacing:.04em; color:var(--color-dark-ink); text-align:center; }
+  .pd-hud-meta { min-width:0; }
+  .pd-hud-meta strong { display:block; font:600 var(--type-meta)/1.3 var(--font-body); color:var(--color-dark-ink); letter-spacing:.03em; }
+  .pd-hud-meta span { display:block; margin-top:4px; font:400 var(--type-meta)/1.3 var(--font-mono); color:var(--color-dark-muted); }
+
+  /* Chapter rail */
+  .pd-rail { position:fixed; z-index:20; right:var(--layout-edge); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:2px; align-items:flex-end; }
+  .pd-rail a { display:flex; align-items:baseline; gap:8px; padding:6px 2px; color:var(--color-dark-muted); }
+  .pd-rail a span { font:500 var(--type-meta)/1 var(--font-mono); }
+  .pd-rail a small { font:500 var(--type-meta)/1.2 var(--font-body); opacity:0; transform:translateX(4px); transition:opacity .2s,transform .2s; }
+  .pd-rail a:is(:hover,:focus-visible) small,.pd-rail a.is-active small { opacity:1; transform:none; }
+  .pd-rail a.is-active { color:var(--color-dark-ink); }
+  .pd-rail a.is-active span { border-bottom:1px solid var(--color-accent-light); }
+
+  @keyframes pd-reveal { from { opacity:.4; } }
+  @media (prefers-reduced-motion:reduce) {
+    .pd-photo,.pd-spotlight,.pd-chamber,.pd-hud,.pd-reticle-svg { transition:none; animation:none; }
+  }
+  @media (max-width:1120px) {
+    .pd-rail { display:none; }
+    .pd-effects-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .pd-finish-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width:760px) {
+    .pd-opening { padding-top:132px; }
+    .pd-chamber { margin-inline:20px; padding-inline:20px; }
+    .pd-side-right .pd-chamber { margin-inline:20px; }
+    .pd-hud { display:none; }
+    .pd-samples article { grid-template-columns:1fr; }
+    .pd-effects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pd-packing-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pd-compare > div { grid-template-columns:1fr; }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('pd-immersion')!;
+  const stages = [...document.querySelectorAll<HTMLElement>('[data-pd-stage]')];
+  const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail]')];
+  const huds = [...document.querySelectorAll<HTMLElement>('[data-hud-for]')];
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyCamera(panX:string, panY:string, scale:string) {
+    if (reduceMotion) return;
+    root.style.setProperty('--pan-x', panX);
+    root.style.setProperty('--pan-y', panY);
+    root.style.setProperty('--cam-scale', scale);
+  }
+
+  if (stages.length) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target as HTMLElement;
+        el.classList.add('is-visible');
+        const no = el.dataset.pdStage ?? '00';
+        const panX = el.dataset.panX ?? '0%';
+        const panY = el.dataset.panY ?? '0%';
+        const scale = el.dataset.scale ?? '1.05';
+        const spotX = el.dataset.spotX ?? '66%';
+        const spotY = el.dataset.spotY ?? '44%';
+        const altMix = el.dataset.altMix ?? '0';
+        const film = el.dataset.film;
+
+        applyCamera(panX, panY, scale);
+        root.style.setProperty('--spot-x', spotX);
+        root.style.setProperty('--spot-y', spotY);
+        root.style.setProperty('--alt-opacity', altMix);
+        if (film) root.style.setProperty('--pd-primary', `url('${film}')`);
+
+        huds.forEach(hud => hud.classList.toggle('is-active', hud.dataset.hudFor === no));
+        railLinks.forEach(link => {
+          const key = no === '00' ? 'products' : link.dataset.rail;
+          const activeRail =
+            (no === '00' && key === 'products') ||
+            (no >= '01' && no <= '08' && link.dataset.rail === 'products') ||
+            (no === '09' && link.dataset.rail === 'customization') ||
+            (no === '10' && link.dataset.rail === 'finishes') ||
+            (no === '11' && link.dataset.rail === 'effects') ||
+            (no === '12' && link.dataset.rail === 'packaging') ||
+            (no >= '13' && link.dataset.rail === 'brief');
+          link.classList.toggle('is-active', activeRail);
+          if (activeRail) link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin:'-32% 0px -38% 0px', threshold:0 });
+    stages.forEach(st => observer.observe(st));
+  }
+
+  const selector = root.querySelector<HTMLElement>('.pd-selectors')!;
+  const methods = [...selector.querySelectorAll('button')];
+  const samples = [...root.querySelectorAll<HTMLElement>('.pd-samples article')];
+  function chooseMethod(index:number) {
+    methods.forEach((button,i) => {
+      button.setAttribute('aria-pressed',String(i===index));
+      samples[i].hidden = i!==index;
+    });
+  }
+  methods.forEach((button,i) => button.addEventListener('click',() => chooseMethod(i)));
+  chooseMethod(0);
+  selector.hidden = false;
+
+  root.querySelectorAll<HTMLImageElement>('.pd-chart img,.media img').forEach(img => {
+    const unavailable = () => {
+      img.hidden = true;
+      if (img.parentElement?.classList.contains('pd-chart')) {
+        img.parentElement.hidden = true;
+        root.querySelector<HTMLElement>('.pd-chart-unavailable')!.hidden = false;
+      }
+    };
+    img.addEventListener('error',unavailable);
+    if (img.complete && !img.naturalWidth) unavailable();
+  });
+
+  const form = root.querySelector<HTMLFormElement>('.pd-inquiry');
+  if (form && form.dataset.endpoint) {
+    const url = form.dataset.endpoint;
+    form.hidden = false;
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const message = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    const status = form.querySelector<HTMLElement>('.pd-inquiry-status')!;
+    submit.disabled = false;
+    message.addEventListener('input',()=>message.setCustomValidity(''));
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (submit.disabled) return;
+      if (!message.value.trim()) {
+        message.setCustomValidity('Tell us a little about what you want to make.');
+        message.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      submit.disabled = true;
+      form.setAttribute('aria-busy','true');
+      submit.textContent = 'Sending…';
+      status.dataset.state = 'pending';
+      status.textContent = '';
+      try {
+        const response = await fetch(url,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify({
+            email:String(data.get('email')).trim(),
+            message:message.value.trim(),
+            website:String(data.get('website')),
+          }),
+          credentials:'omit',
+          redirect:'error',
+          signal:AbortSignal.timeout(15000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error('Inquiry not confirmed');
+        form.reset();
+        status.dataset.state = 'success';
+        status.textContent = 'Inquiry received. We’ll reply to your email.';
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'We couldn’t confirm delivery. Try again or contact us by email.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Request a quote';
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
+</script>

@@ -7,7 +7,7 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 | 阶段 | 状态 |
 | --- | --- |
 | ① 首页设计与风格定调 | 首页沿用白底和 Hero 收边，已调整五卡橱窗、三图演示、案例、车间、流程、评价和询价。待正式素材复核 |
-| ② 五个一级内页设计统一 | Products 已改为八品类橱窗、工艺比较、电镀、效果、七款包装直览、车间与询价，工厂页保留独立暗房风格 |
+| ② 五个一级内页设计统一 | Products 与工厂页同用暗房一镜到底：一张贯穿全视口底片随滚动镜头推拉/聚光位移，8 张本地品类图叠化轮转、玻璃舱室承载文案，随后工艺、电镀、效果、包装、车间与询价 |
 | ③ 内容扩建与上线准备 | 进行中，29 页结构、商业文案、跨页链接、询盘前端、隐私与 404 已落地 |
 
 恢复到首次调整 Hero 过渡之前的 7 份源码与文档可用 [首页还原脚本](backup/home-transition-20261215/restore.bat)。
@@ -17,6 +17,10 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 2026-12-15 首页调整后通过 Astro 检查和 29 页构建。Edge 构建版模拟 320–1920px 共 24 档宽度，横竖测试图无横向溢出，抽屉展开前后等高。复核导航三态、目录跳转、手机菜单、键盘切图、主题、评价及询价入口。原始素材、视频、真机待验收。
 
 2026-12-15 Products 展厅版与首页共用 `Workshop.astro`。`npm run check` 通过，`npm run build` 生成 29 页。用 Node 模拟 DOM 和询盘响应验证切换、展开、放大、图片失败提示、提交防重、失败重试与确认后重置。此前 Edge 15 档宽度验证仅适用于旧版侧栏目录。
+
+2026-12-15 Products 重做为一镜到底暗房展厅（复用 about 的滚动叙事内核）：去掉白卡片 Hero 与放大查看，改为一张 sticky 全视口底片层，滚动驱动镜头推拉（`--pan/--cam-scale`）、聚光斑横移（`--spot-x/y`，照亮主体、压暗文字侧）、两帧叠化（`--alt-opacity`）；8 张本地品类图经 `getImage` 转 WebP，进入品类 stage 时切换底片主帧。共 15 个 stage（开场 + 8 品类 + 工艺/电镀/效果/包装/FAQ/询价），每 stage 一条固定 HUD 读数、玻璃舱室文案交替左右、右侧章节轨随滚动高亮；`prefers-reduced-motion` 降级。`npm run check` 0 错误 0 警告，`npm run build` 生成 29 页；产物校验 15 stage / 15 HUD / 6 侧轨 / 唯一 h1。底片构图、临时网络图、多档宽度与真机滚动手感待验收。
+
+2026-12-15 Products 精髓修复（对照 about 机制级评审后实施，改版前文件在 [backup/products-20261215-essence/](backup/products-20261215-essence/index.astro.bak)）：聚光斑改到玻璃舱室反侧（品类舱 side 条件翻转，spot 参数不动、仍符合拍摄规范奇左偶右）；底片切换改为真两帧叠化（新帧写入副层淡入后提升主帧，替代直接改写主帧造成的硬跳切）；工艺/电镀/效果/包装四舱由 840px 居中收窄为 ≤640px 并交替左右，恢复底片透视窗；电镀整张对照图升级为该 stage 的 contain 底片（定位于亮斑侧，远端图加载失败自动回退产品底片并显示索取提示）；效果区由五图墙改为列表 + 单图检视（tablist 支持方向键）；包装改为 12 列栅格上排三种礼盒、下排四种其他包装（手机双列末项横排）；HUD 准星 34px/mono 字体/章节编号（01–06）与 about 对齐，删除自相矛盾的 `/15` 分母；3 处裸字号归位 `--type-*`，h1 第二行改描边字（带 `@supports` 回退）；品类舱、工艺选择器、效果 tab 悬停联动镜头推近（`data-focus-*`）。
 
 更早的整站改版前 50 份源文件及设计文档已校验，可双击 [restore.bat](backup/before-quiet-precision-20261214/restore.bat) 还原。脚本先保存当前版本，保留新文件和媒体。独立副本实测 50 份文件还原一致，覆盖前版本可查。
 
@@ -81,10 +85,10 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 区域 | 实现与维护位置 |
 | --- | --- |
-| 页头、`#products` | `products/index.astro` 引用首页两幅照片，页头链接跳转定制区。`coreSlugs` 固定前四类，八个品类整卡直达详情，保留 slug 锚点。900px 及以下双列，540px 及以下隐藏工艺短语和箭头 |
-| `#customization`、`#crafts-craft` | `crafts.ts` 五种工艺选择、对应大图与指南，软硬珐琅对照可展开 |
-| `#finishes`、`#effects` | 四类电镀说明与整张对照图，五种效果图均为静态展示，已移除放大查看对话框 |
-| `#packaging`、`#about` | `packagingSamples` 按上三下四直接展示七种包装，静态展示、无放大查看。随后用 `<Workshop compact />` 展示车间横幅和工厂链接，省略首页数据栏 |
+| 页头、`#products` | `products/index.astro` 与 about 同构：`<SiteChrome chromeMode="dark-canvas">` 内 `.pd-immersion`，一张 sticky 全视口 `.pd-canvas`（主/副两帧 + 聚光罩）贯穿 15 个 stage。开场 stage 为文案窗口；8 个品类 stage 携带镜头/聚光参数，进入时新帧写入副层淡入后提升主帧（真两帧叠化，`src/assets/Products/` 本地图经 `getImage` 转 WebP），玻璃舱室 `.pd-chamber` 交替左右且永远位于聚光斑反侧，含编号、标题、描述、工艺行、规格行与详情直链，悬停联动镜头推近。右侧 `.pd-rail` 六章轨、每 stage 一条固定 `.pd-hud` 读数随滚动高亮，HUD 编号与六章轨一致（左舱高内容 stage 的读数移至右侧避让）；1120px 以下隐藏侧轨、760px 以下隐藏 HUD 并改为常规舱室流。slug 仍作锚点 |
+| `#customization`、`#crafts-craft` | `crafts.ts` 五种工艺选择（舱室 ≤640px 右置，选择器悬停/聚焦联动镜头）、对应大图与指南，软硬珐琅对照可展开 |
+| `#finishes`、`#effects` | 电镀整张对照图升级为该 stage 的 contain 底片（舱内左侧为电镀名列表、索取提示与指南直链，图加载失败自动回退产品底片）；五种效果改为列表 + 单图检视（tablist 支持方向键），均无放大查看 |
+| `#packaging`、`#about` | `packagingSamples` 按 12 列栅格上排三种礼盒、下排四种其他包装（手机双列、末项横排），无放大查看。随后用 `<Workshop compact />` 展示车间横幅和工厂链接，省略首页数据栏 |
 | `#how-to-order`、`#brief` | 六项采购问答。顶部、手机菜单和页脚通过 `quoteHref` 直达询价区。邮件与 WhatsApp 始终可用，仅在已配置接收地址且脚本就绪时显示邮箱与项目描述表单 |
 
 Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接收地址。接收端接受包含 `email`、`message` 和蜜罐字段 `website` 的 JSON POST，持久化确认后返回 2xx 与 `{"ok":true}`。跨域时需要为站点开放 JSON POST 的 CORS。校验、限流、收信凭据和转发留在接收端。未配置地址时，页面提供邮件与 WhatsApp 联系方式。
@@ -107,6 +111,7 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 | `src/data/manufacturing-process.ts` | 产品详情页共用 6 步生产与质检流程 |
 | `src/data/news-list.ts`、`resources.ts` | 新闻与相关推荐、制造指南索引及上下篇 |
 | `src/assets/Home/`、`public/videos/` | 3 张 Hero 本地图、metal-craft-hero.mp4 / .webm |
+| `src/assets/Products/` | Products 一镜到底底片的 8 张品类本地图（medal / challenge-coin / enamel-pin / keychain / cufflink / bottle-opener / fridge-magnet / button-badge），由 `filmImages` 经 `getImage` 转 WebP 并注入底片，可在同品类复用 |
 | `src/assets/fonts/` | 自托管 Space Grotesk、Inter、DM Mono，共 4 个 woff2 文件 |
 
 [global.css](src/styles/global.css) 的 `:root` 是样式变量定义入口。页面和组件只引用语义层，字号走 `--fs-* → --type-*`，颜色走 `--palette-* → --color-*`。浅色一级页面采用 `--color-paper`、`--color-stone`、`--color-pine`、`--color-patina` 和 `--color-brass`，标题 `--type-object` / `--type-name` / `--type-reading`，段距 `--breath`。首页和产品总览在 `SiteChrome.astro` 的 `data-collections` 范围使用中性白、灰及 `--flow` 段距。
@@ -117,7 +122,7 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 | --- | --- | --- |
 | 首页 Hero | 保留首屏视频与现有两幅轮播图。后续分别补组合成品和真实使用场景 | `src/assets/Home`、`public/videos` |
 | 首页橱窗 | 首页约 9:10，手机方图。主图居中并预留左右裁切空间，附图约 1:1。第 5 张目录卡使用 `MEDIA.crafts.platingMacro` 暗纹 | `productCatalog.image / secondaryImages` |
-| 产品总览页头与橱窗 | 首屏横图配左下角小图，使用 `astro:assets` 转 WebP。八类近方形照片，提供附图的品类在悬停或键盘聚焦时切图 | `src/assets/Home/home-hero-{1,2}.jpg`、`productCatalog.image / secondaryImages[0]` |
+| 产品总览底片与舱室 | 八类各一段贯穿底片镜头，主体落在聚光斑（奇数屏偏左、偶数屏偏右），文字玻璃舱室在反侧；本地图经 `getImage` 转 WebP。替换时按同名覆盖 `src/assets/Products/`，无需改代码 | `src/assets/Products/*.jpg`、`products/index.astro → filmImages` |
 | 首页定制示范 | 每组准备同一产品的方形设计稿、5:4 工艺近景、约 4:3 成品照。首张暂用参考照片，换齐真实稿件后更新 `photoStages` 首项、参考图说明和 alt | `index.astro → themes[].photos` 的 `[src,alt]` |
 | 首页案例 | 奖牌近方图，主体居中偏上，左下留字。纪念币、书签用约 2:1 横图，主体偏右，窄屏保留中上部主体。主图和辅助图均为临时预览 | `projects[].image`，`cases[].detail` 对应 `MEDIA.projects` 的 `medalVariantA`、`coinBack`、`bookmarkSetB` |
 | 首页与产品总览车间 | 横幅文案在左，手机保留中央主体，产品页宽屏横幅略矮。仅首页在照片外展示产能数据 | `Workshop.astro`、`site.ts → workshopImage / factoryStats` |
