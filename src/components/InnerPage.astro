@@ -1,0 +1,154 @@
+---
+import SiteChrome from './SiteChrome.astro';
+interface Props { quoteHref?: string; }
+const { quoteHref } = Astro.props;
+---
+
+<div class="inner-pages">
+  <a class="skip" href="#content">Skip to content</a>
+  <SiteChrome chromeMode="light" quoteHref={quoteHref}>
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+  </SiteChrome>
+</div>
+
+<style is:global>
+  .inner-pages main {
+    --space: var(--breath);
+  }
+  .inner-pages {
+    --gutter: clamp(24px, 4.6vw, 72px);
+    --motion: cubic-bezier(.22, 1, .36, 1);
+  }
+  .inner-pages .skip {
+    position: fixed;
+    z-index: 60;
+    left: 16px;
+    top: 12px;
+    padding: 12px 20px;
+    background: var(--color-plate);
+    transform: translateY(-160%);
+  }
+  .inner-pages .skip:focus { transform: none; }
+  .inner-pages main { padding-block: clamp(124px, 10vw, 160px) var(--space); }
+  .inner-pages main :is(a, button, summary) { touch-action: manipulation; }
+  .inner-pages main :is(button, summary) { cursor: pointer; }
+  .inner-pages main :is(h1,h2,h3,p,figure,dl,dd) { margin: 0; }
+  .inner-pages main :is(p,dd) { color: var(--color-ink-muted); line-height: 1.65; text-wrap: pretty; }
+  .inner-pages main :is(h1,h2,h3) { font-family: var(--font-display); }
+  .inner-pages main h1 { font: 500 var(--type-object)/1.04 var(--font-display); letter-spacing: -.055em; }
+  .inner-pages main h2 { font: 500 var(--type-name)/1.08 var(--font-display); letter-spacing: -.03em; }
+  .inner-pages main h3 { font: 500 var(--type-subtitle)/1.2 var(--font-display); letter-spacing: -.018em; }
+  .inner-pages main .lead { font-size: var(--type-lead); max-width: 46ch; }
+  .inner-pages main .block { margin-top: var(--space); }
+  .inner-pages :is(.block-head,.endcap) {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--gutter);
+  }
+  .inner-pages .block-head { margin-bottom: clamp(30px, 3.5vw, 54px); }
+  .inner-pages .block-head > * { min-width: 0; }
+  .inner-pages .block-head h2 { max-width: 19ch; }
+  .inner-pages .block-head p { max-width: 42ch; }
+  .inner-pages .endcap {
+    align-items: center;
+    border-top: 1px solid var(--color-hairline-strong);
+    margin-top: var(--space);
+    padding-top: clamp(38px,5vw,72px);
+  }
+  .inner-pages .endcap p { margin-top: 18px; max-width: 62ch; font-size: var(--type-lead); }
+  .inner-pages main .primary {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 50px;
+    padding: 12px 24px;
+    color: var(--color-dark-ink);
+    background: var(--color-ink);
+    border: none;
+    border-radius: 2px;
+    font: 500 var(--type-body)/1.4 var(--font-body);
+    transition: background .22s;
+  }
+  .inner-pages main .primary:hover { background: var(--color-accent); }
+  .inner-pages main .editorial-link { min-height: 44px; padding: 0; margin: 0; }
+  .inner-pages main .media {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-band);
+    overflow: hidden;
+  }
+  .inner-pages .media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .inner-pages main .media::before {
+    content: attr(data-caption);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: grid;
+    place-items: center;
+    color: var(--color-ink-meta);
+    font: 500 var(--type-caption)/1.4 var(--font-body);
+    text-align: center;
+    padding: 12px;
+  }
+  .inner-pages .media { border-radius: 0; }
+  .inner-pages main [hidden] { display: none; }
+  .inner-pages main .meta {
+    color: var(--color-ink-meta);
+    font: 400 var(--type-caption)/1.5 var(--font-body);
+    letter-spacing: .03em;
+  }
+  .inner-pages main .choice {
+    position: relative;
+    color: var(--color-ink-muted);
+    font: 500 var(--type-body)/1.4 var(--font-body);
+    padding: 12px 0;
+    min-height: 48px;
+    border: 0;
+    background: transparent;
+  }
+  .inner-pages .choice::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transition: transform .3s var(--motion);
+  }
+  .inner-pages main .choice:is(:hover,[aria-selected="true"],[aria-pressed="true"]) { color: var(--color-accent); }
+  .inner-pages .choice:is([aria-selected="true"],[aria-pressed="true"])::after { transform: scaleX(1); }
+  @media (max-width: 900px) {
+    .inner-pages :is(.block-head,.endcap) { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .inner-pages .block-head h2 { max-width: none; }
+    .inner-pages .lead { max-width: 60ch; }
+  }
+  @media (max-width: 640px) {
+    .inner-pages main { padding-top: 110px; }
+    .inner-pages main .lead, .inner-pages .endcap p { font-size: var(--type-body); }
+    .inner-pages main .choice { font-size: var(--type-caption); }
+    /* 只为这四页的窄屏页脚留出完整的长产品名。 */
+    .inner-pages .footer-main { grid-template-columns: minmax(0,1fr); }
+    .inner-pages .footer-col-products .footer-products { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
+    .inner-pages .footer-products a { white-space: normal; }
+    .inner-pages .footer-company-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('.inner-pages .media img').forEach(image => {
+    const fallback = () => { image.hidden = true; };
+    image.addEventListener('error', fallback);
+    if (image.complete && !image.naturalWidth) fallback();
+  });
+</script>

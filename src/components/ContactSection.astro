@@ -1,140 +1,64 @@
 ---
-/**
- * 底部直联询价区（首页及关键着陆收口复用）。
- * 彻底移除占位符，填入真实邮箱、WhatsApp、1 小时回复承诺与 8 大产品选项。
- */
-import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
+import { siteMeta, withBase } from '../data/site';
+import { MEDIA } from '../data/media';
 ---
-
-<section class="contact section" id="contact" aria-labelledby="contact-title">
-  <div class="wrap contact-layout">
-    <div class="contact-intro">
-      <h2 id="contact-title">READY TO START<br/>PRODUCTION?</h2>
-      <p class="contact-copy">
-        Send your artwork, dimensions and quantity. Start with a direct factory conversation, an itemized quotation and a free artwork proof.
-      </p>
-      <div class="contact-foot">NDA ON REQUEST · FREE DESIGN REVISION · NO MOQ</div>
-      <ul class="contact-points">
-        <li>RESPONSE TIME <b>{siteMeta.replyPromise}</b></li>
-        <li>DIRECT EMAIL <b><a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a></b></li>
-        <li>WHATSAPP / WECHAT <b>{siteMeta.phoneDisplay}</b></li>
-        <li>SAMPLING <b>7-day physical sample</b></li>
-      </ul>
+<section class="quiet invitation" id="contact" aria-labelledby="contact-title">
+  <div class="wrap prompt">
+    <div>
+      <h2 id="contact-title">Have a design in mind?</h2>
+      <p>Share a sketch, a reference image or just an idea.</p>
+      <div class="channels">
+        <a class="ask" href={withBase('/contact/')} data-open-quote>Get a free quote <span aria-hidden="true">↗</span></a>
+        <a href={`mailto:${siteMeta.email}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+          Email us
+        </a>
+        <a href={`https://wa.me/${siteMeta.whatsapp}?text=${encodeURIComponent(siteMeta.whatsappText)}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3l-5 2Z"/><path d="M8 8q1 7 8 8l1-2-3-1-1 1m-4-3 1-1-1-3-1 1"/></svg>
+          WhatsApp
+        </a>
+      </div>
     </div>
-
-    <form class="quote-form" id="section-quote-form" novalidate>
-      <div class="form-row">
-        <label>
-          YOUR NAME *
-          <input name="name" autocomplete="name" required placeholder="Your name or company…" />
-        </label>
-        <label>
-          EMAIL ADDRESS *
-          <input name="email" type="email" autocomplete="email" spellcheck="false" required placeholder="you@company.com…" />
-        </label>
-      </div>
-      <div class="form-row">
-        <label>
-          PRODUCT TYPE
-          <select name="product">
-            {inquiryProductOptions.map((opt) => (
-              <option value={opt}>{opt}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          ESTIMATED QUANTITY
-          <input name="quantity" placeholder="e.g. 500 pcs — rough range is fine…" />
-        </label>
-      </div>
-      <label>
-        PROJECT DETAILS *
-        <textarea
-          name="details"
-          rows="4"
-          required
-          placeholder="Share your design, size, finish, target deadline or reference link…"
-        ></textarea>
-      </label>
-      <p class="cf-error" data-cf-error role="alert" hidden></p>
-      <button class="gold-button submit-button" type="submit" data-cf-submit>
-        <span data-cf-label>SEND INQUIRY</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-      </button>
-      <p class="success" data-cf-success role="status" aria-live="polite" hidden>
-        Thank you — your inquiry details are logged. We usually respond within 1 business hour (for direct file attachments, email {siteMeta.email}).
-      </p>
-      <small class="privacy">
-        Confidential handling guaranteed. <a class="cf-privacy-link" href={withBase('/privacy/')}>See how we handle your data.</a>
-      </small>
-    </form>
+    <div class="pieces" aria-hidden="true">
+      <img src={MEDIA.products.enamelPins} width="580" height="420" alt="" loading="lazy"/>
+      <img src={MEDIA.projects.coinFront} width="310" height="310" alt="" loading="lazy"/>
+    </div>
   </div>
 </section>
-
 <style>
-  .contact-points a {
-    border-bottom: 1px solid var(--color-hairline-strong);
-    transition: color .2s ease, border-color .2s ease;
+  .invitation { padding-bottom:var(--flow); }
+  .prompt { display:grid; grid-template-columns:56fr 40fr; align-items:center; gap:4%; }
+  .pieces { position:relative; aspect-ratio:1.46; }
+  .pieces img {
+    position:absolute; object-fit:cover; border:clamp(5px,.6vw,10px) solid var(--color-plate);
+    box-shadow:0 1px 2px var(--color-hairline-strong),0 16px 32px -10px var(--color-hairline-strong);
   }
-  .contact-points a:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+  .pieces img:first-child { top:5%; right:3%; width:75%; height:80%; transform:rotate(4deg); }
+  .pieces img:last-child { bottom:3%; left:4%; width:40%; height:auto; aspect-ratio:1; transform:rotate(-7deg); }
+  .pieces:not(:has(img:not([hidden]))) { display:none; }
+  .pieces:has(img[hidden]) img:not([hidden]) { inset:5%; width:90%; height:90%; transform:none; }
+  .prompt p { margin:18px 0 28px; font-size:var(--type-lead); }
+  .channels { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:12px; max-width:548px; }
+  .channels a {
+    display:flex; justify-content:center; align-items:center; gap:9px; padding:10px;
+    min-height:50px; border:1px solid var(--color-ink-meta); border-radius:2px;
+    background:var(--color-plate); font-weight:500; white-space:nowrap;
+    transition:background-color .2s, border-color .2s;
   }
-  .cf-error {
-    margin: 0;
-    padding: 10px 12px;
-    border-left: 2px solid var(--color-accent);
-    background: var(--color-band);
-    color: var(--color-ink);
-    font: 500 var(--type-caption)/1.5 var(--font-body);
+  .channels svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; }
+  .channels a:hover { background:var(--color-band); border-color:var(--color-ink); }
+  .channels .ask { background:var(--color-ink); color:var(--color-plate); border-color:var(--color-ink); }
+  .channels .ask:hover { background:var(--color-shale); }
+  @media(max-width:940px) {
+    .channels { grid-template-columns:1fr 1fr; gap:10px; max-width:440px; }
+    .ask { grid-column:1/-1; }
   }
-  .cf-privacy-link {
-    border-bottom: 1px solid var(--color-hairline-strong);
-    transition: color .2s ease, border-color .2s ease;
+  @media(max-width:760px) {
+    .prompt { grid-template-columns:1fr; gap:26px; }
+    .pieces { grid-row:1; width:min(90%,380px); justify-self:center; }
+    .channels { width:100%; }
   }
-  .cf-privacy-link:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+  @media(max-width:360px) {
+    .channels a { font-size:var(--type-caption); padding-inline:6px; gap:6px; }
   }
 </style>
-
-<script>
-  const quoteForm = document.querySelector<HTMLFormElement>('#section-quote-form');
-  quoteForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const err = quoteForm.querySelector<HTMLElement>('[data-cf-error]');
-    const ok = quoteForm.querySelector<HTMLElement>('[data-cf-success]');
-    const btn = quoteForm.querySelector<HTMLButtonElement>('[data-cf-submit]');
-    const label = quoteForm.querySelector<HTMLElement>('[data-cf-label]');
-    const nameEl = quoteForm.querySelector<HTMLInputElement>('input[name="name"]');
-    const emailEl = quoteForm.querySelector<HTMLInputElement>('input[name="email"]');
-    const detailsEl = quoteForm.querySelector<HTMLTextAreaElement>('textarea[name="details"]');
-
-    if (!nameEl?.value.trim()) {
-      if (err) { err.textContent = 'Please enter your name or company.'; err.hidden = false; }
-      nameEl?.focus();
-      return;
-    }
-    if (!emailEl?.value.trim() || !emailEl.validity.valid) {
-      if (err) { err.textContent = 'Please enter a valid email address.'; err.hidden = false; }
-      emailEl?.focus();
-      return;
-    }
-    if (!detailsEl?.value.trim()) {
-      if (err) { err.textContent = 'Please add a short description of your project.'; err.hidden = false; }
-      detailsEl?.focus();
-      return;
-    }
-
-    if (err) err.hidden = true;
-    if (btn) btn.disabled = true;
-    if (label) label.textContent = 'SENDING…';
-
-    window.setTimeout(() => {
-      if (btn) btn.disabled = false;
-      if (label) label.textContent = 'SEND INQUIRY';
-      if (ok) ok.hidden = false;
-      quoteForm.reset();
-    }, 320);
-  });
-</script>

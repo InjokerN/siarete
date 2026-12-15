@@ -1,13 +1,13 @@
 ---
 /**
  * 全站共用询盘弹窗表单（嵌入 SiteChrome 的 <dialog id="quote-dialog">）
- * 字段与状态严格对齐 site-copy/INDEX.md 通用弹窗规范，覆盖 idle / loading / error / success 四态。
+ * 先准备可检查的邮件草稿，发信由访客在邮件客户端完成。
  */
 import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
 ---
 
 <div class="qd-wrap" data-quote-modal-root>
-  <form class="qd-form" id="global-quote-form" novalidate>
+  <form class="qd-form" id="global-quote-form" method="post" novalidate>
     <p class="qd-lead">
       Free design &amp; artwork proof · No MOQ · Reply within 1 business hour.
     </p>
@@ -74,19 +74,18 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     <div class="qd-actions">
       <a class="qd-privacy" href={withBase('/privacy/')}>See how we handle your data.</a>
       <button type="submit" class="qd-submit" id="qd-submit">
-        <span data-qd-btn-label>Send Request</span>
+        <span data-qd-btn-label>Review draft</span>
       </button>
     </div>
   </form>
 
-  <div class="qd-success" id="qd-success" role="status" aria-live="polite" hidden>
-    <p class="qd-success-tag">INQUIRY LOGGED</p>
-    <h3>Thank you.</h3>
-    <p>
-      Our team will review the details. We usually respond within one business hour. For direct artwork attachments, you can also email
-      <a href={`mailto:${siteMeta.email}`}>{siteMeta.email}</a>.
-    </p>
-    <button type="button" class="qd-back" id="qd-reset-btn">Back</button>
+  <div class="qd-success" id="qd-success" tabindex="-1" role="status" aria-live="polite" hidden>
+    <p>Nothing has been sent yet. Send your draft in your email app or copy the text to {siteMeta.email}.</p>
+    <pre></pre>
+    <div class="qd-actions">
+      <a data-email>Open email app</a>
+      <button type="button" class="qd-back" id="qd-reset-btn">Edit details</button>
+    </div>
   </div>
 </div>
 
@@ -119,9 +118,7 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
   }
 
   .qd-field label {
-    font: 500 var(--type-meta)/1.3 var(--font-mono);
-    letter-spacing: .06em;
-    text-transform: uppercase;
+    font: 500 var(--type-caption)/1.4 var(--font-body);
     color: var(--color-ink);
   }
 
@@ -194,12 +191,10 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     min-height: 46px;
     padding: 0 22px;
     border: 1px solid var(--color-ink);
-    border-radius: 0;
+    border-radius: 2px;
     background: var(--color-ink);
     color: var(--color-dark-ink);
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
+    font: 500 var(--type-caption)/1.4 var(--font-body);
     cursor: pointer;
     transition: background-color .2s ease, border-color .2s ease;
   }
@@ -219,19 +214,7 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     padding: 12px 0 6px;
   }
 
-  .qd-success-tag {
-    margin: 0 0 10px;
-    font: 500 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .08em;
-    color: var(--color-success);
-  }
-
-  .qd-success h3 {
-    margin: 0 0 10px;
-    font: 600 var(--type-subtitle)/1.2 var(--font-display);
-    color: var(--color-ink);
-  }
-
+  .qd-success pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin-bottom: 28px; }
   .qd-success p {
     margin: 0 0 22px;
     font: 400 var(--type-body)/1.65 var(--font-body);
@@ -261,11 +244,11 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
 </style>
 
 <script>
+  import { prepareInquiry } from '../data/site';
   const form = document.getElementById('global-quote-form') as HTMLFormElement | null;
   const errorEl = document.getElementById('qd-error');
   const successEl = document.getElementById('qd-success');
   const submitBtn = document.getElementById('qd-submit') as HTMLButtonElement | null;
-  const btnLabel = submitBtn?.querySelector<HTMLElement>('[data-qd-btn-label]');
   const resetBtn = document.getElementById('qd-reset-btn');
   const dialogTitle = document.getElementById('quote-dialog-title');
 
@@ -297,23 +280,20 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     }
 
     errorEl.hidden = true;
-    submitBtn.disabled = true;
-    if (btnLabel) btnLabel.textContent = 'Sending…';
-
-    window.setTimeout(() => {
-      submitBtn.disabled = false;
-      if (btnLabel) btnLabel.textContent = 'Send Request';
-      form.hidden = true;
-      successEl.hidden = false;
-      if (dialogTitle) dialogTitle.textContent = 'Thank you.';
-    }, 360);
+    form.hidden = true;
+    if (dialogTitle) dialogTitle.textContent = 'Review your email';
+    prepareInquiry(form,successEl);
   });
 
-  resetBtn?.addEventListener('click', () => {
+  function editDraft() {
     if (!form || !successEl) return;
-    form.reset();
     form.hidden = false;
     successEl.hidden = true;
     if (dialogTitle) dialogTitle.textContent = 'Get Your Free Quote';
+  }
+  resetBtn?.addEventListener('click', () => {
+    editDraft();
+    document.getElementById('qd-details')?.focus();
   });
+  form?.closest('dialog')?.addEventListener('close',editDraft);
 </script>

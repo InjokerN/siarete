@@ -371,6 +371,9 @@ const faqs = [
                 <button
                   type="button"
                   role="tab"
+                  id={`station-${idx}`}
+                  aria-controls={`station-panel-${idx}`}
+                  tabindex={idx === 0 ? 0 : -1}
                   class:list={['ab-bay-tab', { 'is-active': idx === 0 }]}
                   aria-selected={idx === 0 ? 'true' : 'false'}
                   data-bay-index={idx}
@@ -390,6 +393,9 @@ const faqs = [
                 <div
                   class:list={['ab-bay-panel', { 'is-active': idx === 0 }]}
                   role="tabpanel"
+                  id={`station-panel-${idx}`}
+                  aria-labelledby={`station-${idx}`}
+                  tabindex="0"
                   data-bay-panel={idx}
                   hidden={idx !== 0}
                 >
@@ -654,7 +660,16 @@ const faqs = [
     right: calc(var(--layout-edge) + 100px);
     bottom: auto;
     top: var(--hud-01-top, 72vh);
+    max-width: min(39vw, 550px);
   }
+
+  /* 工位正文居左，读数避开左侧正文。 */
+  .ab-hud[data-hud-for="03"] {
+    left: auto;
+    right: max(90px, var(--layout-edge));
+    max-width: 37vw;
+  }
+  .ab-hud-code { white-space: nowrap; }
 
   .ab-hud.is-past {
     opacity: 0;
@@ -725,7 +740,7 @@ const faqs = [
     align-items: center;
     justify-content: flex-end;
     min-width: 44px;
-    padding: 6px 8px;
+    padding: 10px 8px;
     font: 500 var(--type-meta)/1 var(--font-mono);
     color: var(--color-dark-muted);
     opacity: .62;
@@ -746,12 +761,14 @@ const faqs = [
   }
 
   .ab-rail a:hover,
+  .ab-rail a:focus-visible,
   .ab-rail a.is-active {
     opacity: 1;
     color: var(--color-accent-light);
   }
 
   .ab-rail a:hover small,
+  .ab-rail a:focus-visible small,
   .ab-rail a.is-active small {
     opacity: 1;
     transform: translateX(0);
@@ -778,7 +795,7 @@ const faqs = [
     min-height: 100dvh;
     /* 用相对位移而非 margin：.ab-canvas 的 -100dvh margin-bottom 会与 margin-top 合并，导致负值被吞掉 */
     top: -50px;
-    padding-top: clamp(132px, 17vh, 184px);
+    padding-top: clamp(150px, 17vh, 184px);
     padding-bottom: clamp(72px, 10vh, 120px);
     display: flex;
     align-items: center;
@@ -891,6 +908,15 @@ const faqs = [
     font-variant-numeric: tabular-nums;
     letter-spacing: -.03em;
     color: var(--color-dark-ink);
+  }
+  @media (min-width: 1121px) and (max-width: 1499px) {
+    .ab-tele-card:nth-child(2) strong { font-size: var(--type-feature); }
+    .ab-hud-code { white-space: normal; }
+    .ab-hud { max-width: 36vw; }
+    .ab-hud[data-hud-for="01"] { max-width: 36vw; }
+  }
+  @media (min-width: 1121px) and (max-width: 1650px) {
+    .ab-asymmetric.is-right, .ab-closing-grid { padding-right: 58px; }
   }
 
   .ab-tele-label {
@@ -1021,6 +1047,9 @@ const faqs = [
   }
 
   .ab-bay-tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
     padding: 14px 12px;
     text-align: left;
     color: var(--color-dark-ink);
@@ -1032,6 +1061,11 @@ const faqs = [
   .ab-bay-tab.is-active {
     background: var(--color-accent-glow);
   }
+
+  .ab-bay-tab.is-active strong { color: var(--color-accent-light); }
+  .about-immersion :focus-visible { outline-color: var(--color-accent-light); }
+  .about-immersion.at-end :is(.ab-rail, .ab-hud) { visibility: hidden; opacity: 0; }
+  .ab-faq-item summary:hover { color: var(--color-accent-light); }
 
   .ab-bay-tab:focus-visible {
     outline: 1px solid var(--color-accent-light);
@@ -1329,15 +1363,24 @@ const faqs = [
     .ab-open-aside {
       transform: none;
     }
-    .ab-hud[data-hud-for="01"] {
-      right: var(--layout-edge);
-    }
+    .ab-hud[data-hud-for="01"] { right: var(--layout-edge); max-width: none; }
+    .ab-hud[data-hud-for="03"] { max-width: 56vw; }
     .ab-tele-card.is-offset {
       transform: none;
     }
   }
 
+  @media (min-width: 761px) and (max-width: 976px) {
+    :global(.header:has(+ .about-immersion) .nav) { gap: 12px; }
+    :global(.header:has(+ .about-immersion) .nav a) { font-size: var(--type-caption); }
+    :global(.header:has(+ .about-immersion) .header-cta) { padding-inline: 10px; }
+  }
   @media (max-width: 760px) {
+    .ab-stage-opening { padding-top: 132px; }
+    .ab-chamber { padding-inline: 0; }
+    .ab-bay-readout { padding: 16px 0; }
+    .ab-bay-panel-top { flex-wrap: wrap; }
+    .ab-bay-tab { padding-inline: 8px; overflow-wrap: anywhere; }
     .ab-hud {
       display: none;
     }
@@ -1357,6 +1400,13 @@ const faqs = [
       gap: 12px;
     }
   }
+  @media (max-width: 430px) {
+    /* 只修正本页窄屏长链接的溢出，保留原页脚的双栏布局。 */
+    .about-immersion + :global(.footer .footer-main) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about-immersion + :global(.footer .footer-company-links) { grid-template-columns: minmax(0, 1fr); }
+    .about-immersion + :global(.footer .footer-products a) { white-space: normal; }
+    .about-immersion + :global(.footer .footer-col) { overflow-wrap: anywhere; }
+  }
 </style>
 
 <script>
@@ -1364,7 +1414,7 @@ const faqs = [
   const stages = [...document.querySelectorAll<HTMLElement>('[data-ab-stage]')];
   const railLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]')];
   const huds = [...document.querySelectorAll<HTMLElement>('[data-hud-for]')];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let activeStageState = {
     panX: '0%',
@@ -1373,7 +1423,7 @@ const faqs = [
   };
 
   function applyCamera(panX: string, panY: string, scale: string) {
-    if (!root || reduceMotion) return;
+    if (!root || reduceMotion.matches) return;
     root.style.setProperty('--pan-x', panX);
     root.style.setProperty('--pan-y', panY);
     root.style.setProperty('--cam-scale', scale);
@@ -1406,14 +1456,23 @@ const faqs = [
           });
 
           railLinks.forEach((link) => {
-            link.classList.toggle('is-active', link.dataset.railLink === no);
+            const active = link.dataset.railLink === no;
+            link.classList.toggle('is-active', active);
+            if (active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
           });
         });
       },
-      { rootMargin: '-32% 0px -38% 0px', threshold: 0.05 }
+      { rootMargin: '-32% 0px -38% 0px', threshold: 0 }
     );
 
     stages.forEach((st) => observer.observe(st));
+    const footer = document.querySelector('.footer');
+    if (footer) {
+      new IntersectionObserver(([entry]) => {
+        root.classList.toggle('at-end', entry.isIntersecting);
+      }).observe(footer);
+    }
   }
 
   // 2) 遥测卡片与车间工位悬停局部推镜反馈
@@ -1439,6 +1498,7 @@ const faqs = [
       const active = i === index;
       tab.classList.toggle('is-active', active);
       tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
       if (active) {
         applyCamera(
           tab.dataset.focusPanX ?? activeStageState.panX,
@@ -1457,9 +1517,10 @@ const faqs = [
   bayTabs.forEach((tab, idx) => {
     tab.addEventListener('click', () => activateBay(idx));
     tab.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
       const next =
+        event.key === 'Home' ? 0 : event.key === 'End' ? bayTabs.length - 1 :
         event.key === 'ArrowRight'
           ? (idx + 1) % bayTabs.length
           : (idx - 1 + bayTabs.length) % bayTabs.length;
@@ -1473,11 +1534,12 @@ const faqs = [
   const cluster = document.querySelector<HTMLElement>('.ab-telemetry-cluster');
   const pledgeHead = document.querySelector<HTMLElement>('#stage-pledge .ab-chamber-head');
 
+  let hud01Start = 0;
   let hud01Limit = Number.POSITIVE_INFINITY;
 
   function updateHud01() {
     if (!hud01) return;
-    hud01.classList.toggle('is-past', window.scrollY > hud01Limit);
+    hud01.classList.toggle('is-past', window.scrollY < hud01Start || window.scrollY > hud01Limit);
   }
 
   function measureHud01() {
@@ -1485,7 +1547,7 @@ const faqs = [
 
     // 全部换算成文档坐标后再比较：文档坐标不随滚动变化，量一次即可
     const scrollY = window.scrollY;
-    const cardsBottomDoc = cluster.getBoundingClientRect().bottom + scrollY;
+    const cardsBottomDoc = Math.max(...Array.from(cluster.children, card => card.getBoundingClientRect().bottom)) + scrollY;
     const headTopDoc = pledgeHead.getBoundingClientRect().top + scrollY;
     const hudH = hud01.offsetHeight || 0;
 
@@ -1493,6 +1555,7 @@ const faqs = [
     const top = Math.round(Math.min(cardsBottomDoc + 14, window.innerHeight - hudH - 36));
 
     hud01.style.setProperty('--hud-01-top', `${top}px`);
+    hud01Start = Math.max(0, Math.round(cardsBottomDoc + 14 - top));
     // 第二板块标题抵达读数底缘时即隐去，首段与第二段之间那段空档随之消失
     hud01Limit = Math.max(0, Math.round(headTopDoc - top - hudH - 12));
     updateHud01();

@@ -144,6 +144,8 @@ export const processOutcomes = [
 export const projects = [
   {
     slug: 'medal',
+    category: 'Medals',
+    quantity: '3,000 pcs',
     href: '/projects/medal/',
     tag: 'CORPORATE COMMEMORATIVE MEDAL',
     title: 'Long March Spirit Hike Medal Series',
@@ -159,6 +161,8 @@ export const projects = [
   },
   {
     slug: 'challenge-coin',
+    category: 'Coins',
+    quantity: '500 pcs',
     href: '/projects/challenge-coin/',
     tag: 'CORPORATE COMMEMORATIVE COIN',
     title: 'Oceanic Exploration Commemorative Coin',
@@ -174,6 +178,8 @@ export const projects = [
   },
   {
     slug: 'keychain',
+    category: 'Bookmarks',
+    quantity: '5,000 pcs',
     href: '/projects/keychain/',
     tag: 'CUSTOM BOOKMARK CASE STUDY',
     title: 'Etched Metal Bookmark Collection',
@@ -197,3 +203,21 @@ export const factoryStats = [
 ] as const;
 
 export const workshopImage = homeImg('aboutWorkshop');
+
+/** Same short inquiry from the home page or global quote dialog. No network submission. */
+export function prepareInquiry(form: HTMLFormElement, preview: HTMLElement) {
+  const data = new FormData(form);
+  const body = [
+    String(data.get('details')).trim(), '',
+    'Product: '+data.get('product'),
+    'Quantity: '+(data.get('quantity') || 'To discuss'),
+    data.get('name'), data.get('email'),
+  ].join('\n');
+  const link = preview.querySelector<HTMLAnchorElement>('[data-email]')!;
+  const url = 'mailto:'+siteMeta.email+'?subject=Custom%20metalwork&body='+encodeURIComponent(body);
+  preview.querySelector('pre')!.textContent = body;
+  link.hidden = url.length > 1900;
+  link.href = link.hidden ? 'mailto:'+siteMeta.email : url;
+  preview.hidden = false;
+  preview.focus();
+}

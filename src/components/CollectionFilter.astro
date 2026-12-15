@@ -1,0 +1,60 @@
+---
+interface Props {
+  label: string;
+  target: string;
+  options: [string, string][];
+}
+const { label, target, options } = Astro.props;
+---
+<div class="collection-filter" data-filter-for={target} hidden>
+  <div role="group" aria-label={label}>
+    {options.map(([key, text]) => (
+      <button class="choice" type="button" data-value={key} aria-controls={target} aria-pressed={key === 'all'}>{text}</button>
+    ))}
+  </div>
+  <output class="meta" aria-live="polite"></output>
+</div>
+<style>
+  .collection-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .collection-filter > div { display: flex; flex-wrap: wrap; gap: 2px clamp(12px, 3vw, 42px); }
+  @media (max-width: 640px) {
+    .collection-filter > div { width: 100%; justify-content: space-between; }
+    output { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter-for]').forEach(bar => {
+    const group = document.getElementById(bar.dataset.filterFor!);
+    if (!group) return;
+    const items = [...group.querySelectorAll<HTMLElement>('[data-category]')];
+    const buttons = [...bar.querySelectorAll('button')];
+    const count = bar.querySelector('output')!;
+    const select = (key: string) => {
+      let visible = 0;
+      items.forEach(item => {
+        item.hidden = key !== 'all' && item.dataset.category !== key;
+        if (!item.hidden) visible++;
+      });
+      buttons.forEach(btn => btn.setAttribute('aria-pressed', String(key === btn.dataset.value)));
+      count.value = visible ? `${visible} of ${items.length}` : 'No matches';
+    };
+    const url = new URL(location.href);
+    const initial = buttons.find(btn => btn.dataset.value === url.searchParams.get('category'));
+    select(initial?.dataset.value ?? 'all');
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.value!;
+      select(key);
+      const current = new URL(location.href);
+      if (key === 'all') current.searchParams.delete('category');
+      else current.searchParams.set('category', key);
+      history.replaceState(history.state, '', current);
+    }));
+    bar.hidden = false;
+  });
+</script>

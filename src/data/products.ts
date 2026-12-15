@@ -2,7 +2,7 @@
  * 产品目录与全站 8 大品类元数据
  *
  * FILE: src/data/products.ts
- * ROLE: 驱动 /products/ 目录页、首页 8 品类矩阵与页脚产品直链的数据源
+ * ROLE: 驱动 /products/ 目录页、首页产品选择器与页脚产品直链的数据源
  */
 
 import { MEDIA } from './media';
@@ -158,3 +158,16 @@ export const productCatalog: ProductCategory[] = [
     ctaLabel: 'View more',
   },
 ];
+
+// Shared silhouettes for navigation and missing photography.
+export const marks: Record<string,string> = {
+  bookmark: 'M12 4h24v40L24 33 12 44ZM16 11h16M24 15v12m-6-6h12',
+  medals: 'M18 23 8 4h10l8 16M27 14l5-10h9L30 24M12 33a12 12 0 1 0 24 0 12 12 0 1 0-24 0M24 26l2 5 5 .5-4 3 1 5-4-3-4 3 1-5-4-3 5-.5Z',
+  'challenge-coins': 'M4 24a20 20 0 1 0 40 0 20 20 0 1 0-40 0M8 24a16 16 0 1 0 32 0 16 16 0 1 0-32 0M24 11l3 10 10 3-10 3-3 10-3-10-10-3 10-3Z',
+  'enamel-pins': 'M7 24Q15 7 40 6Q41 29 24 37Q14 41 7 24ZM4 43 34 13M20 27 20 18M15 32l12-1M26 21l6-1',
+  keychains: 'M7 15a11 11 0 1 0 22 0 11 11 0 1 0-22 0M21 18l8 9M21 30l.5-8 9-1 14 14-10 10Z',
+  cufflinks: 'M4 13l13-7 12 7v14l-12 7-13-7ZM9 16l8-5 7 5v8l-7 5-8-5ZM30 18l10 6 2 13-11 7-12-7M28 30l6 5',
+  'bottle-openers': 'M6 13a10 10 0 0 1 17-6l7 7-2 8 15 15-6 6-15-15-8 2-8-8ZM10 15l8-7 6 8-8 7ZM34 34l4 4',
+  'fridge-magnets': 'M6 40V8h36v32ZM6 33l11-13 9 9 5-5 11 11M28 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0',
+  'button-badges': 'M4 24a20 20 0 1 0 40 0 20 20 0 1 0-40 0M9 21Q12 10 24 9M16 27q8 11 16 0M18 20v1m12-1v1',
+};

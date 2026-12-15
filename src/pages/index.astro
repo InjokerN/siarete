@@ -2,16 +2,17 @@
 /*
   PAGE: /
   FILE: src/pages/index.astro
-  ROLE: 首页 — 纯视觉序幕 + 8 大产品直链 + 制造能力与 5 步流程 + 3 个真实案例光学检视台 + 真实买家评价 + 直联询盘
+  ROLE: 视频序幕、产品橱窗、定制示范、案例、工厂与合作流程、评价及询价
 */
 import { getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
+import Workshop from '../components/Workshop.astro';
 import ProductGrid from '../components/ProductGrid.astro';
 import TestimonialConsole from '../components/TestimonialConsole.astro';
 import ContactSection from '../components/ContactSection.astro';
-import { slides, steps, projects, processOutcomes, factoryStats, withBase } from '../data/site';
-import { VIDEO, homeImg } from '../data/media';
+import { slides, steps, projects, withBase } from '../data/site';
+import { VIDEO, MEDIA } from '../data/media';
 import homeHero1 from '../assets/Home/home-hero-1.jpg';
 import homeHero2 from '../assets/Home/home-hero-2.jpg';
 import heroVideoCover from '../assets/Home/pexels-photo-7708806.avif';
@@ -27,9 +28,50 @@ const heroSlides = slides.map((slide, i) => ({
   image: i === 0 ? heroCoverImg.src : i === 1 ? heroImg1.src : heroImg2.src,
 }));
 
+// Replace the first reference with approved artwork and update the label when available.
+const photoStages = ['Design reference', 'Craft detail', 'Finished piece'];
+const themes = [
+  {
+    label:'Sports & events', name:'Summit Run',
+    text:'A race emblem moves from the finish line to a club coin, a pin and a keepsake for volunteers.',
+    photos:[
+      [MEDIA.crafts.offsetPrinting,'Color reference for a race emblem'],
+      [MEDIA.products.medalsRibbon,'Medal ribbon detail'],
+      [MEDIA.products.medals,'Race medals'],
+    ],
+  },
+  {
+    label:'Organizations & recognition', name:'North Star',
+    text:'A shared insignia connects service awards, membership coins and everyday accessories.',
+    photos:[
+      [MEDIA.about.artisanBench,'Reference for a custom insignia'],
+      [MEDIA.crafts.platingMacro,'Metal plating detail'],
+      [MEDIA.products.challengeCoins,'Membership coins'],
+    ],
+  },
+  {
+    label:'Brands & merchandise', name:'Bloom',
+    text:'One floral motif becomes a coordinated set of gifts and collectible merchandise.',
+    photos:[
+      [MEDIA.crafts.uvPrinting,'Color reference for a merchandise collection'],
+      [MEDIA.crafts.hardEnamel,'Hard enamel detail'],
+      [MEDIA.products.enamelPins,'Collectible enamel pins'],
+    ],
+  },
+];
+const cases = [
+  { ...projects[0], focus:'Four regional editions. One event date.', detail:MEDIA.projects.medalVariantA },
+  { ...projects[1], focus:'A ship’s wheel in two metals', result:'500 coins with openwork, antique bronze and silver plating.', detail:MEDIA.projects.coinBack },
+  { ...projects[2], focus:'Fine lines, five original designs', result:'5,000 etched bookmarks with multicolor UV printing.', detail:MEDIA.projects.bookmarkSetB },
+];
+const stages = [
+  ['Share your idea', steps[0][2], MEDIA.about.artisanBench],
+  ['Approve the artwork', steps[1][2], MEDIA.projects.medalVariantA],
+  ['Check the sample', steps[2][2], MEDIA.products.medalsDetail],
+  ['Production & delivery', steps[4][2], MEDIA.projects.medalVariantB],
+];
 const heroSlide = heroSlides[0];
 const heroVideoId = 'hero-video';
-const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.result })));
 ---
 
 <BaseLayout
@@ -37,7 +79,8 @@ const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.
   title="SIARETE — Custom Metal Crafts Manufacturer | CM Crafts & Gifts"
   description="Custom medals, challenge coins, enamel pins and keychains from one factory since 2015 — free design & proof, no MOQ, 7-day physical samples."
 >
-  <main id="home" style={`--about-bg:url('${homeImg('aboutWorkshop')}')`}>
+  <main id="home">
+    <a href="#products" class="skip">Skip to products</a>
     <SiteChrome>
       <!-- 1. Hero：100dvh 纯视觉序幕，零 CTA 按钮、零滚动引导按钮 -->
       <section class="hero" aria-label="Featured custom metalwork" data-hero-slides={JSON.stringify(heroSlides)}>
@@ -70,487 +113,266 @@ const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.
         </div>
       </section>
 
-      <!-- 2. Products：横向手风琴工艺走廊（4 个主力品类悬停/点击展开 + 第 5 张直达全目录） -->
       <ProductGrid />
 
-      <!-- 3A. Manufacturing Capabilities：无框不对称图文 + 真实工厂硬指标 -->
-      <section class="about section" id="about" aria-labelledby="about-title">
+      <section id="ideas" class="quiet studio" data-theme="0" aria-labelledby="ideas-title">
         <div class="wrap">
-          <div class="about-layout">
-            <div class="about-image image-frame">
-              <div class="image-parallax" aria-hidden="true"></div>
-              <div class="image-caption">ZHONGSHAN WORKSHOP · SINCE 2015</div>
+          <div class="row">
+            <h2 id="ideas-title">One design, many possibilities</h2>
+            <div class="subjects" role="group" aria-label="Collection theme">
+              {themes.map((theme,i)=><button type="button" aria-pressed={i===0} aria-controls="sample-set">{theme.label}</button>)}
             </div>
-            <div class="about-text">
-              <h2 id="about-title">ONE FACTORY,<br/>FROM DIE TO DELIVERY.</h2>
-              <p class="lead">Tooling, stamping, enamel and inspection under one roof.</p>
-              <p>
-                Since 2015, CM Crafts &amp; Gifts (SIARETE) has run CNC die engraving, stamping, die-casting, coloring, plating coordination and 100% piece-by-piece QC in one building — the same team from your first proof to the final export carton.
-              </p>
-              <dl class="factory-stats">
-                {factoryStats.map((st) => (
-                  <div class="factory-stat">
-                    <dt>{st.label}</dt>
-                    <dd>{st.value}</dd>
+          </div>
+          <div id="sample-set" aria-live="polite">
+            {themes.map((theme,i)=>(
+              <figure hidden={i!==0}>
+                <figcaption>
+                  <h3>{theme.name}</h3>
+                  <p>{theme.text}</p>
+                  <span>Concept collection · Reference photos</span>
+                </figcaption>
+                {theme.photos.map(([src,alt],stage)=>(
+                  <div class="sample-photo">
+                    <div class="exposure">
+                      <img src={src} alt={alt} width="760" height="640" loading="lazy"/>
+                    </div>
+                    {stage<2 && (
+                      <svg class="bridge" viewBox="0 0 120 76" aria-hidden="true">
+                        <path class="curve" pathLength="1" d="M16 61Q50 14 103 25"/>
+                        <path class="tip" d="M92 15l12 10-15 6"/>
+                      </svg>
+                    )}
+                    <span>{photoStages[stage]}</span>
                   </div>
                 ))}
-              </dl>
-              <a class="editorial-link" href={withBase('/about/')}>
-                <span>SEE OUR FACTORY &amp; TIMELINE</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3B. Process：无围框水平 5 阶段下单与交付细线轨 -->
-      <section class="process section" id="process" aria-labelledby="process-title">
-        <div class="wrap">
-          <div class="section-heading">
-            <h2 id="process-title">CLEAR STEPS,<br/>NO SURPRISES.</h2>
-            <p class="heading-note">
-              From your first email to the delivered carton — what happens at each stage, with nothing cut before you approve the proof.
-            </p>
-          </div>
-          <div class="process-rail-open">
-            {steps.map(([no, title, desc], i) => (
-              <article class="process-step-open">
-                <div class="step-meta-row">
-                  <span class="step-dot" aria-hidden="true"></span>
-                  <span class="step-index">{no}</span>
-                </div>
-                <h3>{title}</h3>
-                <p>{desc}</p>
-                <span class="stage-outcome">{processOutcomes[i]}</span>
-              </article>
+              </figure>
             ))}
           </div>
         </div>
       </section>
 
-      <!-- 4. Selected Work：吸顶光学检视台（3 个真实生产案例，直达 /projects/*） -->
-      <section class="work section" id="work" aria-labelledby="work-title">
+      <section class="quiet projects" id="work" aria-labelledby="work-title">
         <div class="wrap">
-          <div class="section-heading">
-            <h2 id="work-title">REAL PROJECTS.<br/>REAL PROOF.</h2>
-            <p class="heading-note">
-              Quantity, dimensions, finish and delivery timeline on three recent runs — the exact specifications our workshop was held to.
-            </p>
-          </div>
-
-          <div class="opt-layout" data-optical-stage data-opt-meta={optMetaJson}>
-            <aside class="opt-sticky" aria-label="Optical specimen viewport">
-              <div class="opt-bar">
-                <span class="opt-cam" data-opt-cam>{projects[0]?.tag}</span>
-                <div class="opt-picks" role="group" aria-label="Select project specimen">
-                  {projects.map((item, i) => (
-                    <button
-                      type="button"
-                      class:list={['opt-pick', i === 0 && 'is-active']}
-                      data-opt-pick={i}
-                      aria-pressed={i === 0}
-                      aria-label={`View ${item.title}`}
-                    >
-                      0{i + 1}
-                    </button>
-                  ))}
+          <h2 id="work-title">Selected projects</h2>
+          <div class="portfolio">
+            {cases.map((item,i)=>(
+              <a class:list={['project',{medal:i===0}]} href={withBase(item.href)}>
+                <div class="project-image">
+                  <img class="scene" src={item.image} width="900" height="720" loading="lazy" alt={item.title}/>
+                  <img class="detail" src={item.detail} width="900" height="720" loading="lazy" alt=""/>
                 </div>
-              </div>
-
-              <div class="opt-window" data-opt-window>
-                {projects.map((item, i) => (
-                  <figure class:list={['opt-slide', i === 0 && 'is-active']} data-opt-slide={i}>
-                    <img
-                      src={item.image}
-                      alt={`${item.tag}: ${item.title}`}
-                      width="1280"
-                      height="720"
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                    />
-                  </figure>
-                ))}
-              </div>
-
-              <div class="opt-readout">
-                <span class="opt-result" data-opt-result>{projects[0]?.result}</span>
-              </div>
-            </aside>
-
-            <div class="opt-list">
-              {projects.map((item, i) => (
-                <article class:list={['opt-item', i === 0 && 'is-active']} data-opt-item={i}>
-                  <div class="opt-mobile-media">
-                    <img src={item.image} alt={`${item.tag}: ${item.title}`} width="1280" height="800" loading="lazy" />
-                    <span class="opt-mobile-tag">{item.tag}</span>
-                  </div>
-
-                  <p class="opt-meta">{item.tag}</p>
-                  <h3>{item.title}</h3>
-                  <p class="opt-detail opt-detail-desktop">{item.detail}</p>
-                  <p class="opt-detail opt-detail-mobile">{item.mobileDetail}</p>
-
-                  <dl class="opt-specs">
-                    {item.specs.map(([label, spec]) => (
-                      <div class="opt-spec-row">
-                        <dt>{label}</dt>
-                        <dd>{spec}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <a href={withBase(item.href)} class="editorial-link">
-                    <span>READ CASE STUDY</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                  </a>
-                </article>
-              ))}
-            </div>
+                <span class="project-kind">{item.category}</span>
+                <div class="project-story">
+                  <h3>{item.focus}</h3>
+                  {i===0 ? (
+                    <p class="outcome"><span><b>3,000</b> medals</span><span><b>20</b> days</span></p>
+                  ) : <p>{item.result}</p>}
+                  <span class="thread">View project</span>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      <!-- 5. Client Feedback：真实买家评价控制台 -->
-      <TestimonialConsole />
+      <Workshop />
 
-      <!-- 6. Contact：直联询盘收口 -->
+      <section class="quiet path" id="process" aria-labelledby="process-title">
+        <div class="wrap">
+          <h2 id="process-title">From your idea to delivery</h2>
+          <ol>
+            {stages.map(([title,copy,photo],i)=>(
+              <li>
+                <div class="step-image"><img src={photo} alt="" loading="lazy" width="540" height="360"/></div>
+                <span class="step-order" aria-hidden="true">0{i+1}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <TestimonialConsole />
       <ContactSection />
     </SiteChrome>
   </main>
 </BaseLayout>
 
 <style>
-  .factory-stats {
-    margin: 22px 0 8px;
-    padding: 16px 0;
-    border-top: 1px solid var(--color-hairline);
-    border-bottom: 1px solid var(--color-hairline);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 24px;
-  }
-
-  .factory-stat {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 2px;
-  }
-
-  .factory-stat dt {
-    font: 500 var(--type-meta)/1.3 var(--font-mono);
-    letter-spacing: .06em;
-    color: var(--color-ink-meta);
-  }
-
-  .factory-stat dd {
-    margin: 0;
-    font: 600 var(--type-subtitle)/1.15 var(--font-display);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.02em;
-    color: var(--color-ink);
-  }
-
-  .opt-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-    gap: clamp(28px, 4vw, 56px);
-    align-items: start;
-  }
-
-  .opt-sticky {
-    position: sticky;
-    top: 108px;
-    background: var(--color-foundry);
-    border: 1px solid var(--color-hairline-strong);
-    color: var(--color-dark-ink);
-  }
-
-  .opt-sticky :focus-visible {
-    outline-color: var(--color-accent-light);
-  }
-
-  .opt-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--palette-a-ffffff-18);
-  }
-
-  .opt-cam {
-    font: 500 var(--type-meta)/1.2 var(--font-body);
-    letter-spacing: .04em;
-    color: var(--color-dark-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .opt-picks {
-    display: inline-flex;
-    gap: 6px;
-    flex: none;
-  }
-
-  .opt-pick {
-    appearance: none;
-    min-width: 32px;
-    height: 26px;
-    padding: 0 7px;
-    border: 1px solid var(--palette-a-ffffff-18);
-    background: transparent;
-    color: var(--color-dark-muted);
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
-  }
-
-  .opt-pick:hover {
-    border-color: var(--color-accent-light);
-    color: var(--color-dark-ink);
-  }
-
-  .opt-pick.is-active {
-    background: var(--color-accent-light);
-    border-color: var(--color-accent-light);
-    color: var(--color-foundry);
-  }
-
-  .opt-window {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--color-foundry);
-  }
-
-  .opt-slide {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    z-index: 0;
-    opacity: 0;
-    pointer-events: none;
-    clip-path: inset(0 0 0 0);
-  }
-
-  .opt-slide.is-prev {
-    z-index: 1;
-    opacity: 1;
-  }
-
-  .opt-slide.is-active {
-    z-index: 2;
-    opacity: 1;
-  }
-
-  .opt-slide.is-entering {
-    animation: shutterWipe .55s cubic-bezier(.22, 1, .36, 1) both;
-  }
-
-  .opt-slide img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  @keyframes shutterWipe {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-  }
-
-  .opt-readout {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    padding: 11px 14px;
-    border-top: 1px solid var(--palette-a-ffffff-18);
-    background: var(--palette-a-111419-92);
-    font: 400 var(--type-meta)/1.3 var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .04em;
-  }
-
-  .opt-result {
-    color: var(--color-dark-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-  }
-
-  .opt-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .opt-item {
-    min-height: 344px;
-    padding: 24px 0 24px 26px;
-    border-left: 2px solid var(--color-hairline);
-    border-bottom: 1px solid var(--color-hairline);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    transition: border-left-color .26s ease;
-  }
-
-  .opt-item:first-child {
-    padding-top: 16px;
-  }
-
-  .opt-item.is-active {
-    border-left-color: var(--color-accent);
-  }
-  .opt-item .editorial-link { color: var(--color-ink-muted); }
-  .opt-item.is-active h3 { color: var(--color-ink); }
-  .opt-item.is-active .opt-detail { color: var(--color-ink-muted); }
-  .opt-item.is-active .editorial-link { color: var(--color-ink); }
-
-  .opt-item:last-child {
-    border-bottom: 0;
-    padding-bottom: 16px;
-  }
-
-  .opt-mobile-media {
-    display: none;
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--color-foundry);
-    margin-bottom: 16px;
-    border: 1px solid var(--color-hairline-strong);
-  }
-
-  .opt-mobile-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .opt-mobile-tag {
-    position: absolute;
-    left: 12px;
-    bottom: 12px;
-    padding: 5px 9px;
-    background: var(--palette-a-111419-92);
-    border: 1px solid var(--palette-a-ffffff-18);
-    font: 500 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .07em;
-    color: var(--color-dark-ink);
-  }
-
-  .opt-meta {
-    margin: 0 0 8px;
-    font: 500 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .06em;
-    color: var(--color-ink-meta);
-  }
-
-  .opt-item h3 {
-    margin: 0 0 6px;
-    font: 600 var(--type-subtitle-sm)/1.2 var(--font-display);
-    letter-spacing: -.018em;
-    color: var(--color-ink-muted);
-    transition: color .26s ease;
-  }
-
-  .opt-detail {
-    margin: 0 0 14px;
-    font: 400 var(--type-body)/1.55 var(--font-body);
-    color: var(--color-ink-meta);
-    transition: color .26s ease;
-  }
-
-  .opt-detail-mobile {
-    display: none;
-  }
-
-  .opt-specs {
-    margin: 0 0 8px;
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  .opt-spec-row {
-    display: grid;
-    grid-template-columns: 158px minmax(0, 1fr);
-    gap: 12px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--color-hairline);
-    align-items: baseline;
-  }
-
-  .opt-spec-row dt {
-    font: 500 var(--type-meta)/1.3 var(--font-mono);
-    letter-spacing: .06em;
-    color: var(--color-ink-meta);
-  }
-
-  .opt-spec-row dd {
-    margin: 0;
-    font: 400 var(--type-body)/1.45 var(--font-body);
-    color: var(--color-ink);
-  }
-
-  @media (max-width: 1120px) {
-    .opt-layout {
-      grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+  .skip { position: fixed; left: 20px; top: 12px; background: var(--color-plate); padding: 14px; transform: translateY(-150%); z-index: 60; }
+  .skip:focus { transform: none; }
+  #home { background:var(--color-plate); }
+  /* Keep the media at its native hero size. Only its visible edges move. */
+  @media (prefers-reduced-motion:no-preference) {
+    #home .hero {
+      --frame-progress:0;
+      --frame-edge:0px;
+      --frame-travel:0px;
+      clip-path:inset(0 calc(var(--frame-progress) * var(--frame-edge)));
     }
-    .opt-item {
-      min-height: 316px;
-    }
+    #home .hero-content { translate:calc(var(--frame-travel) * var(--frame-progress)) 0; }
+    #home .hero-controls { translate:calc(-1 * var(--frame-travel) * var(--frame-progress)) 0; }
   }
-
-  @media (max-width: 900px) {
-    .opt-layout {
-      grid-template-columns: 1fr;
-    }
-    .opt-sticky {
-      display: none;
-    }
-    .opt-item {
-      min-height: 0;
-      padding: 20px 0 24px 18px;
-    }
-    .opt-item h3,
-    .opt-item .opt-detail,
-    .opt-item .editorial-link {
-      color: var(--color-ink);
-    }
-    .opt-item .opt-detail { color: var(--color-ink-muted); }
-    .opt-item:first-child {
-      padding-top: 0;
-    }
-    .opt-mobile-media {
-      display: block;
-    }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:28px; }
+  #home :global(section.quiet) { scroll-margin-top:96px; }
+  .studio,.projects,.path { padding-bottom:var(--flow); }
+  .studio h2 { max-width: 18ch; }
+  .subjects { display:flex; align-items:center; gap:clamp(14px,2.4vw,38px); }
+  .subjects button { min-height:44px; text-align:left; color: var(--color-ink-meta); font-size:var(--type-body); font-weight:500; }
+  .subjects button[aria-pressed=true],.subjects button:hover { color:var(--color-ink); text-decoration:underline; text-underline-offset:7px; text-decoration-color:var(--color-ink); text-decoration-thickness:2px; }
+  #sample-set { margin-top:clamp(26px,3.4vw,52px); }
+  #sample-set figure {
+    display:grid; grid-template-columns:16fr 10fr 24fr 10fr 40fr; align-items:end;
+    row-gap:clamp(20px,2vw,32px);
   }
-
-  @media (max-width: 640px) {
-    .opt-detail-desktop {
-      display: none;
-    }
-    .opt-detail-mobile {
-      display: block;
-    }
-    .opt-spec-row {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
+  figcaption { grid-area:1/1/2/4; align-self:start; }
+  figcaption h3 { font-size:var(--type-feature); letter-spacing:-.035em; }
+  figcaption p { max-width:44ch; margin-top:12px; font-size:var(--type-lead); }
+  figcaption span,.sample-photo span { display:block; margin-top:12px; color:var(--color-ink-meta); font-size:var(--type-caption); }
+  .sample-photo { min-width:0; position:relative; grid-area:2/1; }
+  .sample-photo:nth-of-type(2) { grid-area:2/3; }
+  .sample-photo:last-child { grid-area:1/5/3/6; }
+  .exposure { position:relative; background:var(--color-stone); aspect-ratio:1.25; }
+  .exposure img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .sample-photo span { line-height:1.45; }
+  .sample-photo:first-of-type .exposure {
+    aspect-ratio:1; transform:rotate(-4deg) scale(.94); border:clamp(6px,.65vw,11px) solid var(--color-plate);
+    box-shadow:0 0 0 1px var(--color-hairline),0 6px 10px var(--color-hairline),0 15px 24px var(--color-blueprint-line);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .opt-slide.is-entering {
-      animation: none !important;
-      transition: none !important;
+  .sample-photo:first-of-type span { margin-top:18px; }
+  .sample-photo:nth-of-type(2) .exposure::after {
+    content:''; position:absolute; inset:10%; pointer-events:none;
+    --mark:linear-gradient(var(--color-plate),var(--color-plate));
+    background:var(--mark) left top,var(--mark) right top,var(--mark) left bottom,var(--mark) right bottom,
+      var(--mark) left top,var(--mark) right top,var(--mark) left bottom,var(--mark) right bottom;
+    background-size:9% 2px,9% 2px,9% 2px,9% 2px,2px 11%,2px 11%,2px 11%,2px 11%;
+    background-repeat:no-repeat; filter:drop-shadow(0 1px 2px var(--color-hairline-strong));
+  }
+  .sample-photo:last-child .exposure {
+    aspect-ratio:1.32; box-shadow:0 12px 24px -12px var(--color-hairline-strong);
+  }
+  .sample-photo:last-child span { color:var(--color-ink); font-weight:500; }
+  .bridge {
+    position:absolute; left:100%; bottom:38%; width:62.5%; height:auto;
+    color:var(--color-umber); stroke-width:1.7; pointer-events:none;
+  }
+  .sample-photo:nth-of-type(2) .bridge { width:41.6667%; bottom:45%; --delay:.34s; }
+  @media(prefers-reduced-motion:no-preference) {
+    #sample-set figure:not([hidden]) { animation:show-set .34s ease-out; }
+    .studio.waiting .bridge { visibility:hidden; }
+    .studio.is-visible .curve { stroke-dasharray:1; animation:draw-link .56s ease-out var(--delay,0s) both; }
+    .studio.is-visible .tip { animation:show-tip .16s ease-out calc(var(--delay,0s) + .4s) both; }
+  }
+  @keyframes show-set { from { opacity:.45; } }
+  @keyframes draw-link { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes show-tip { from { opacity:0; } to { opacity:1; } }
+  .portfolio,.path ol { display:grid; margin-top:clamp(26px,3.4vw,52px); }
+  .portfolio {
+    grid-template-columns:1.18fr 1fr; grid-template-rows:1fr 1fr;
+    gap:clamp(6px,.6vw,10px); padding:clamp(6px,.6vw,10px);
+    border:1px solid var(--color-hairline-strong);
+  }
+  .project {
+    position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between;
+    min-height:clamp(276px,22vw,348px); color:var(--color-plate); background:var(--color-foundry);
+  }
+  .project-image { position:absolute; inset:0; z-index:-1; }
+  .project-image img,.step-image img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .project-image img { object-position:65% center; }
+  .project-image .detail { opacity:0; transition:opacity .5s ease; }
+  .project:is(:hover,:focus-visible) .detail,.scene[hidden] + .detail { opacity:1; }
+  .project-image::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(65deg,var(--color-foundry-glass-strong),var(--color-foundry-glass-soft) 55%,transparent 95%);
+  }
+  .project-kind {
+    display:flex; align-items:center; gap:10px; padding:20px clamp(22px,2.2vw,36px) 0;
+    font-size:var(--type-caption); font-weight:500;
+  }
+  .project-kind::before { content:''; width:25px; height:2px; background:var(--color-accent-light); transition:width .32s ease; }
+  .project:is(:hover,:focus-visible) .project-kind::before { width:44px; }
+  .project-story { padding:24px clamp(22px,2.2vw,36px) 16px; }
+  .project h3,.path h3 { font-size:var(--type-subtitle); line-height:1.22; letter-spacing:-.02em; text-wrap:balance; }
+  .project h3 { font-size:var(--type-reading); max-width:17ch; }
+  .project p,.path p { margin-top:10px; }
+  .project p { color:inherit; max-width:30ch; line-height:1.5; }
+  .project .thread { margin-top:10px; }
+  .project:focus-visible { outline-offset:5px; }
+  .project:is(:hover,:focus-visible) .thread::after { transform:translateX(5px); }
+  .project:is(:hover,:focus-visible) .thread { text-decoration:underline; text-underline-offset:5px; }
+  .medal { grid-row:span 2; }
+  .medal .project-image img { object-position:center; }
+  .medal .project-image::after {
+    background:linear-gradient(0deg,var(--color-foundry-glass-strong),var(--color-foundry-glass-soft) 40%,transparent 84%);
+  }
+  .medal .project-kind { padding:clamp(26px,3vw,56px); background:linear-gradient(180deg,var(--color-foundry-glass-soft),transparent); }
+  .medal .project-story { padding:clamp(26px,3vw,56px); }
+  .medal h3 { max-width:21ch; font-size:var(--type-feature); letter-spacing:-.035em; }
+  .medal .outcome {
+    display:flex; flex-wrap:wrap; gap:12px clamp(18px,2vw,40px);
+    margin-top:22px; line-height:1.2; max-width:none;
+  }
+  .outcome b { font:500 var(--type-name)/1 var(--font-display); letter-spacing:-.045em; margin-right:4px; }
+  .path ol {
+    --step-gap:clamp(12px,1.5vw,24px);
+    padding:0; list-style:none; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--step-gap);
+  }
+  .step-image {
+    position:relative; aspect-ratio:1.5; background:var(--color-stone);
+    border:clamp(4px,.4vw,7px) solid var(--color-plate); outline:1px solid var(--color-hairline-strong);
+  }
+  .step-order {
+    display:flex; align-items:center; gap:16px; margin-block:20px 12px;
+    font:500 var(--type-lead)/1.3 var(--font-mono); color:var(--color-ink-muted);
+  }
+  .step-order::before { content:''; width:7px; height:7px; background:var(--color-umber); transform:rotate(45deg); margin:0 -6px 0 2px; }
+  .step-order::after { content:''; flex:1; height:1px; background:var(--color-hairline-strong); }
+  .path li:not(:last-child) .step-order { margin-right:calc(-1 * var(--step-gap)); }
+  .path li:last-child .step-order::after { background:linear-gradient(90deg,var(--color-hairline-strong),transparent); }
+  @media(max-width: 1050px) {
+    .row { flex-direction:column; align-items:start; gap:20px; }
+    .studio h2 { max-width:none; }
+    .portfolio { grid-template-columns:1fr 1fr; grid-template-rows:auto auto; }
+    .medal { grid-area:1/1/2/3; min-height:clamp(365px,52vw,510px); }
+    .project:not(.medal) h3 { max-width:22ch; }
+    .project:not(.medal) { min-height:clamp(300px,36vw,390px); }
+    .project-image::after { background:linear-gradient(0deg,var(--color-foundry-glass-strong),var(--color-foundry-glass-soft) 58%,transparent 100%); }
+    .path ol { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:32px; }
+    .path li:nth-child(2) .step-order { margin-right:0; }
+    .project:not(.medal) .project-kind { background:linear-gradient(180deg,var(--color-foundry-glass-soft),transparent); padding-bottom:24px; }
+    figcaption { grid-area:1/1/2/-1; }
+    figcaption p { max-width:56ch; font-size:var(--type-body); }
+    .sample-photo:last-child { grid-area:2/5; }
+    .bridge { stroke-width:2.5; }
+  }
+  @media(max-width: 680px) {
+    .subjects { width:100%; justify-content:space-between; gap:12px; align-items:stretch; }
+    .subjects button { font-size:var(--type-caption); text-wrap:balance; line-height:1.38; }
+    .subjects button[aria-pressed=true],.subjects button:hover { text-decoration:none; box-shadow:inset 0 -2px var(--color-ink); }
+    #sample-set figure { grid-template-columns:32fr 20fr 48fr; row-gap:20px; }
+    .sample-photo span { font-size:var(--type-meta); margin-top:9px; }
+    .sample-photo:first-of-type span { margin-top:12px; }
+    .sample-photo:last-child { grid-area:3/1/4/-1; width:88%; justify-self:center; margin-top:26px; }
+    .sample-photo:last-child .exposure { aspect-ratio:1.5; }
+    .sample-photo:nth-of-type(2) .bridge {
+      left:46%; width:41px; bottom:-36px; transform:rotate(129deg); stroke-width:3.2;
     }
+    .portfolio { grid-template-columns:1fr; }
+    .medal { grid-area:auto; min-height:390px; }
+    .medal .project-story,.project-story { padding:18px; }
+    .project .project-kind { padding:18px 18px 28px; }
+    .medal h3 { font-size:var(--type-subtitle-sm); }
+    .project .thread { margin-top:4px; }
+    .path p { font-size:var(--type-caption); }
+    .path h3 { font-size:var(--type-lead); }
+    .step-image { aspect-ratio:1.15; }
+    .step-order { margin-block:14px 8px; font-size:var(--type-body); }
+  }
+  @media(max-width:340px) {
+    #home .hero-headline { padding-left:10px; }
+    #home .hero h1 { letter-spacing:-.045em; }
   }
 </style>
-
 <script>
   type HeroSlide = { titleTop: string; titleBottom: string; image: string };
 
@@ -579,7 +401,36 @@ const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.
 
   const gradient = (image: string) =>
     `linear-gradient(90deg, var(--palette-a-1c2026-84) 0%, var(--palette-a-1c2026-44) 44%, var(--palette-a-1c2026-08) 100%), linear-gradient(0deg, var(--palette-a-1c2026-56), transparent 34%), url('${image}')`;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = motionPreference.matches;
+
+  // Match the actual shelf gutters, including its max-width and responsive breakpoints.
+  const shelf = document.querySelector<HTMLElement>('#products .shelf-title');
+  if (hero && heroContent && shelf) {
+    let travel = 1;
+    let last = -1;
+    const moveFrame = () => {
+      const t = motionPreference.matches ? 0 : Math.min(1, Math.max(0, (window.scrollY - 32) / travel));
+      if (last === t) return;
+      last = t;
+      hero.style.setProperty('--frame-progress', String(t * t * (3 - 2 * t)));
+    };
+    const measureFrame = () => {
+      const edge = shelf.getBoundingClientRect().left;
+      const origin = heroContent.offsetLeft;
+      const gutter = Math.min(50, Math.max(12, hero.clientWidth * .032));
+      travel = Math.max(1, hero.clientHeight * .5 - 32);
+      hero.style.setProperty('--frame-edge', edge + 'px');
+      hero.style.setProperty('--frame-travel', (edge + gutter - origin) + 'px');
+      moveFrame();
+    };
+    const frameSize = new ResizeObserver(measureFrame);
+    frameSize.observe(hero);
+    frameSize.observe(shelf);
+    window.addEventListener('scroll', moveFrame, { passive:true });
+    motionPreference.addEventListener('change', moveFrame);
+    measureFrame();
+  }
 
   function applyContent(slide: HeroSlide) {
     if (titleTop) titleTop.textContent = slide.titleTop;
@@ -669,7 +520,7 @@ const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.
 
   function scheduleNext() {
     if (timer !== undefined) window.clearTimeout(timer);
-    if (active !== VIDEO_SLIDE) {
+    if (!reducedMotion && active !== VIDEO_SLIDE) {
       timer = window.setTimeout(() => goTo(active + 1), SLIDE_DURATION);
     }
   }
@@ -700,104 +551,26 @@ const optMetaJson = JSON.stringify(projects.map((p) => ({ cam: p.tag, result: p.
     if (active === VIDEO_SLIDE) goTo(1);
   }, true);
 
-  const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
-  const smooth = (t: number) => t * t * (3 - 2 * t);
-  const narrow = window.matchMedia('(max-width: 900px)');
+  document.querySelectorAll<HTMLImageElement>('.quiet img').forEach(image => {
+    const hide = () => { image.hidden = true; };
+    image.addEventListener('error',hide);
+    if (image.complete && !image.naturalWidth) hide();
+  });
 
-  const aboutFrame = document.querySelector<HTMLElement>('#home .about-image.image-frame');
-  const aboutLayer = document.querySelector<HTMLElement>('#home .about-image .image-parallax');
-
-  if (!reducedMotion && aboutFrame && aboutLayer) {
-    let ticking = false;
-    const updateAbout = () => {
-      if (narrow.matches) { aboutLayer.style.transform = ''; return; }
-      const rect = aboutFrame.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const frameH = aboutFrame.clientHeight || 1;
-      const pad = (aboutLayer.clientHeight - frameH) / 2;
-      if (pad <= 0) return;
-      const maxShift = pad * 0.92;
-      const centerOffset = rect.top + rect.height / 2 - vh / 2;
-      const p = clamp01((centerOffset + vh) / (vh * 2));
-      const shift = (0.5 - smooth(p)) * 2 * maxShift;
-      aboutLayer.style.transform = `translate3d(0,${shift.toFixed(1)}px,0)`;
-    };
-
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        updateAbout();
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    narrow.addEventListener('change', onScroll);
-    updateAbout();
+  const studio = document.querySelector<HTMLElement>('#ideas')!;
+  if ('IntersectionObserver' in window) {
+    studio.classList.add('waiting');
+    const entrance = new IntersectionObserver(([entry],observer)=>{
+      if (!entry.isIntersecting) return;
+      studio.classList.replace('waiting','is-visible');
+      observer.disconnect();
+    },{threshold:.08});
+    entrance.observe(studio.querySelector('#sample-set')!);
   }
-
-  // SELECTED WORK：读取真实案例元数据驱动吸顶光学视窗
-  const opticalStage = document.querySelector<HTMLElement>('#work [data-optical-stage]');
-  if (opticalStage) {
-    const slides3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-slide]')];
-    const picks3B = [...opticalStage.querySelectorAll<HTMLButtonElement>('[data-opt-pick]')];
-    const items3B = [...opticalStage.querySelectorAll<HTMLElement>('[data-opt-item]')];
-    const camReadout = opticalStage.querySelector<HTMLElement>('[data-opt-cam]');
-    const resultReadout = opticalStage.querySelector<HTMLElement>('[data-opt-result]');
-    let optData: Array<{ cam: string; result: string }> = [];
-    try {
-      optData = JSON.parse(opticalStage.dataset.optMeta ?? '[]');
-    } catch {
-      optData = [];
-    }
-
-    let activeOpt = 0;
-    const activateOptical = (nextIdx: number) => {
-      if (nextIdx === activeOpt || nextIdx < 0 || nextIdx >= slides3B.length) return;
-      const prevIdx = activeOpt;
-      activeOpt = nextIdx;
-
-      slides3B.forEach((s, si) => {
-        s.classList.remove('is-prev', 'is-entering');
-        s.classList.toggle('is-active', si === nextIdx);
-        if (si === prevIdx) s.classList.add('is-prev');
-        if (si === nextIdx && !reducedMotion) {
-          void s.offsetWidth;
-          s.classList.add('is-entering');
-        }
-      });
-
-      picks3B.forEach((p, pi) => {
-        const selected = pi === nextIdx;
-        p.classList.toggle('is-active', selected);
-        p.setAttribute('aria-pressed', String(selected));
-      });
-
-      items3B.forEach((item, ii) => item.classList.toggle('is-active', ii === nextIdx));
-
-      const meta = optData[nextIdx];
-      if (meta) {
-        if (camReadout) camReadout.textContent = meta.cam;
-        if (resultReadout) resultReadout.textContent = meta.result;
-      }
-    };
-
-    picks3B.forEach((btn, idx) => btn.addEventListener('click', () => activateOptical(idx)));
-
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (narrow.matches) return;
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            const idx = Number((entry.target as HTMLElement).dataset.optItem ?? -1);
-            if (idx >= 0) activateOptical(idx);
-          });
-        },
-        { rootMargin: '-22% 0px -52% 0px', threshold: 0.01 }
-      );
-      items3B.forEach((item) => observer.observe(item));
-    }
-  }
+  const topics = studio.querySelectorAll('button');
+  topics.forEach((button,i)=>button.addEventListener('click',()=>{
+    studio.dataset.theme=String(i);
+    studio.querySelectorAll('figure').forEach((figure,j)=>figure.hidden=i!==j);
+    topics.forEach((other,j)=>other.setAttribute('aria-pressed',String(i===j)));
+  }));
 </script>

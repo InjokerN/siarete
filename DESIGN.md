@@ -1,36 +1,36 @@
 ---
 name: SIARETE
-description: Precision custom metal manufacturing — industrial pewter & antique bronze design system
+description: Quiet Precision — custom metalwork, samples and workshop
 colors:
-  accent-bronze: "#6e522e"
+  accent-bronze: "#705331"
   accent-bronze-light: "#d1b789"
-  pewter-canvas: "#d9dce0"
-  aluminum-band: "#cfd3d8"
-  specimen-plate: "#e6e8eb"
-  plate-hover: "#eff1f3"
-  carbon-ink: "#141619"
-  graphite-muted: "#434952"
-  steel-meta: "#525a65"
-  foundry-dark: "#1c2026"
+  pewter-canvas: "#f8f8f6"
+  aluminum-band: "#eaeae6"
+  specimen-plate: "#ffffff"
+  plate-hover: "#f1f4f8"
+  carbon-ink: "#202624"
+  graphite-muted: "#464b48"
+  steel-meta: "#62635f"
+  foundry-dark: "#14171c"
   dark-ink: "#f4f6f8"
-  hairline: "rgba(20, 22, 25, 0.13)"
+  hairline: "rgba(17, 19, 23, 0.11)"
 typography:
   display:
     fontFamily: "Space Grotesk, Space Grotesk Fallback, Arial, sans-serif"
-    fontSize: "clamp(42px, 6.2vw, 84px)"
-    fontWeight: 700
-    lineHeight: 0.98
-    letterSpacing: "-0.035em"
+    fontSize: "clamp(36px, 4.75vw, 72px)"
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: "-0.055em"
   headline:
     fontFamily: "Space Grotesk, Space Grotesk Fallback, Arial, sans-serif"
-    fontSize: "clamp(28px, 3.8vw, 48px)"
-    fontWeight: 600
+    fontSize: "clamp(28px, 3.55vw, 56px)"
+    fontWeight: 500
     lineHeight: 1.08
-    letterSpacing: "-0.028em"
+    letterSpacing: "-0.03em"
   title:
     fontFamily: "Space Grotesk, Space Grotesk Fallback, Arial, sans-serif"
     fontSize: "22px"
-    fontWeight: 600
+    fontWeight: 500
     lineHeight: 1.25
     letterSpacing: "-0.015em"
   lead:
@@ -53,10 +53,10 @@ typography:
     letterSpacing: "0.08em"
 rounded:
   none: "0px"
-  pill: "999px"
+  control: "2px"
 spacing:
-  section-desktop: "128px"
-  section-mobile: "76px"
+  section-desktop: "132px"
+  section-mobile: "72px"
   container-max: "1400px"
   gutter-desktop: "50px"
   gutter-mobile: "20px"
@@ -64,8 +64,8 @@ components:
   button-primary:
     backgroundColor: "{colors.carbon-ink}"
     textColor: "{colors.dark-ink}"
-    rounded: "{rounded.none}"
-    padding: "14px 24px"
+    rounded: "{rounded.control}"
+    padding: "12px 24px"
   button-primary-hover:
     backgroundColor: "{colors.accent-bronze}"
     textColor: "{colors.dark-ink}"
@@ -81,109 +81,45 @@ components:
     padding: "14px 16px"
 ---
 
-# Design System: SIARETE
+# SIARETE 设计规范
 
-## Overview
+## 设计目标
 
-**Creative North Star: "The Precision Foundry Inspection Table"（精密铸造检验台）**
+首页和 Products 以专业定制为主题，突出品类差异与交付过程。资源、新闻和联系页延续 Quiet Precision。先让访客看清物件及其做法，再决定是否索样或询价。保留首页视频序幕、原页脚和 About Us 暗房叙事。子路由详情页沿用原系统。
 
-SIARETE 的视觉世界取材自精密铸币与金属加工检验台：以冷调氧化铝浅锡灰（`#d9dce0` / `#cfd3d8`）作为全站画布，以深碳墨（`#141619`）承载主阅读层级，以哑光古铜（`#6e522e`）作为稀缺的工艺聚焦色，并用暗调铸造摄影与首屏视频序幕（`#1c2026`）建立金属立体光影张力。
+## 视觉层级
 
-**Key Characteristics:**
-- **浅锡灰工业展陈为主调**：摒弃同质化“黑底金字”模板，全站（含顶栏滚动态、浮动工具与 Phase 2 二级页面）统一在工业浅锡灰系统内呼吸。
-- **首屏纯视觉钩子（Pure-Hook Hero）**：首屏不放任何 CTA 按钮或滚动按钮，靠视频、金属微距摄影与字重反差自然吸引访客向下浏览，在高意向节点（产品档案、页面底部询盘）克制投放行动入口。
-- **克制的仪器感与交互差异化**：不同板块绝不重复同一套交互逻辑——`ProductGrid` 采用 4+1 横向手风琴工艺走廊（4 个主力品类竖向窄条悬停/点击横向展开看大图与完整材质参数 + 第 5 张 `VIEW ALL PRODUCTS` 直达 `/products/`），`#work` 采用滚动联动的吸顶光学检视台（`clip-path` 机械光圈切图），`TestimonialConsole` 采用滚动堆叠卡片，中间以开放式图文与无围框 5 步细线轨拉开节奏。
+- 首页正文统一白底，以留白、图幅和对齐关系区分模块。产品总览沿用连续白底，细框收拢相关图文。深色用于主要操作，保持产品原色。其他浅色页采用瓷白、浅灰、炭黑和少量氧化铜色。铜色集中用于选中标识、线稿、链接和工艺示意。深色大面积只用于有明确内容的部分，如车间全景和工艺手册封面。
+- 自托管 Space Grotesk 500 用于标题，Inter 用于正文与操作，DM Mono 仅用于编号等少量短数据。首屏视频保留原来的大写字与字号。
+- 页面标题用 `--type-object` 或 `--type-name`，栏目与品名用 `--type-name`，项目标题与引语用 `--type-reading`。页面、组件只使用 `--type-*`、`--color-*`，取值见 `global.css`。
+- 版心最宽 1400px，宽屏边距 50px，中屏 30px，手机 20px。首页和产品总览段距 `--flow: clamp(62px,7vw,112px)`，其他浅色页 `--breath: clamp(72px,9.2vw,154px)`。主操作 2px 圆角，次操作使用文字与箭头。分隔线用于选择、表单和规格关系。
 
-## Colors
+## 图片与装饰
 
-整体采用**克制单重点色策略（Restrained + 1 Accent）**：90% 以上面积由中性锡灰与深碳墨主导，古铜色仅在关键激活态与焦点节点出现。
+1. 使用矩形图幅，禁用照片圆形蒙版、切角和悬停放大裁边。产品总览的主图、缩略图、工艺和包装图满幅铺放，主体靠中。整张电镀对照图和详情页规格图按原比例显示，核对细绳、扣件和包装边缘。
+2. 首页的橱窗、项目、车间、流程、评价和询价按场景构图，允许 `cover` 满幅裁切。换图时按 [INDEX.md](INDEX.md) 预留文案区与安全区。先调构图和焦点，避免灰边与关键部位截断。
+3. Hero 占一屏，滚动时从两侧露出白色留白，在半屏处收至橱窗宽度，标题和轮播点随之向内移动。减少动态时画面保持全宽。导航从透明转为半透明深底，橱窗接近顶栏时转浅灰，字形和水平位置不变。
+4. 橱窗前四张卡片保留小内边距，用细框把品名、工艺和图片收为一体。第五张是约 15% 宽的深色目录入口，窄屏独占一行。抽屉展开时整行保持等高。
+5. 定制示范从左到右按 2:3:5 展示设计参考、工艺近景和成品，三图合计占版心宽度的 80%。设计参考用稿纸阴影，工艺图用取景角标，两段弧线按顺序绘制。手机前两张并排，成品置于下一行。减少动态时直接显示连线。正式素材应对应同一设计的不同阶段。
+6. 案例用窄缝与共享外框归为一组，重要主体避开图上文字。车间全景和数据栏共框，流程编号和连线放在照片下方。评价图文同框，引用符号与原文分离。询价用两张样品照轻叠，三个按钮等高，主操作实心、其余描边。
 
-### Primary
-- **Matte Antique Bronze** (`#6e522e`): 浅锡灰背景上的主强调色，用于激活指示条、关键步骤标记、主要按钮 hover 态与焦点装饰。
-- **Brushed Warm Bronze** (`#d1b789`): 仅限暗调序幕（Hero）与深色媒体视窗内部的高光点缀，避免深底上 `#6e522e` 对比度不足。
+## 页面与交互
 
-### Neutral
-- **Pewter Canvas** (`#d9dce0`): 全站主体连续画布底色。
-- **Brushed Aluminum Band** (`#cfd3d8`): 页脚底色（`#home .footer`）与部分次级面板基底；首页正文全段保持统一的 `#d9dce0` 浅锡灰连续画布，不以深浅色带切割正文区块。
-- **Specimen Plate** (`#e6e8eb`) / **Plate Hover** (`#eff1f3`): 可交互控制台、标本卡与表单输入框的抬升面。
-- **Carbon Ink** (`#141619`): 一级标题、主正文与实心主按钮底色。
-- **Graphite Muted** (`#434952`): 段落说明与次级正文（满足浅灰底 WCAG AA 对比度）。
-- **Steel Meta** (`#525a65`): 技术规格标签与辅助信息，严禁使用更低对比度的浅灰小字。
-- **Foundry Dark** (`#1c2026`) / **Dark Ink** (`#f4f6f8`): 专用于首屏 Hero 序幕与产品视窗媒体框的深色舞台，烘托金属质感。
-- **Structural Hairline** (`rgba(20, 22, 25, 0.13)`): 仪器界面内部必要的 `1px` 分割线。
+- 首页从品类到定制示范、项目、车间、四步流程、评价和询价。切换时保持相邻控件稳定，买家评价手动切换。视频以外不增加自动轮播或滚动劫持。
+- 产品总览以短标题、定制入口和一组叠放的成品照开场。八个品类在桌面排成四列两行，900px 及以下双列。保留首页橱窗的细框、品名、箭头和工艺短语。整卡直达详情，有附图时悬停或键盘聚焦切换，卡片尺寸固定。
+- 工艺区左选右看，窄屏把样图放在选项前。软硬珐琅可展开并排比较。电镀独立成区，完整保留对照图。电镀和五种附加效果都可放大查看。包装图按 4:3 排列，上排三种礼盒，下排四种其他包装，图下左对齐名称。手机双列，末项横排。七款均直接可见，点击放大并查看说明。
+- 包装后、采购问答前展示首页车间横幅与工厂入口。四项产能数据仅在首页出现。页末保留邮件与 WhatsApp，接收地址已配置且脚本可用时显示只需邮箱和项目描述的询价表单。
+- 资源页按工艺问题查阅，文件可以跨分类选择。新闻以事件日期组织。联系页先写需求，再展开可选规格。表单起草和真实发送的状态必须区分。
+- 窄屏在浅色导航内安放 WhatsApp 与回顶入口，避免覆盖图片和文字。菜单展开时隐藏这两个入口。所有页面保留键盘焦点，遵守减少动态偏好。实拍验收须在实际图片上检查正文和导航对比度。
 
-**The One-Accent Rule.** 古铜强调色在任意一屏内的视觉占比不超过 10%；它的克制本身就是高级感来源。
+## 本轮参考与边界
 
-**The Unified Light-Chrome Rule.** 一旦访客滚离暗调 Hero 序幕，顶部导航栏、移动端抽屉菜单、右下角浮动按钮与页脚必须全部归属于浅锡灰（`#d9dce0` / `#cfd3d8` + `#141619`）体系，不再保留深炭黑顶栏或深黑浮块悬浮于浅色页面之上。
+参考页面的信息组织和用户任务，未引入外部品牌素材或代码。
 
-**The Whole-Site Token Rule.** 所有颜色必须定义在 `src/styles/global.css :root` 的两层 Token 中，禁止在页面内部编写裸十六进制色值，确保 5 个二级页面直接继承同一套设计语言。
+- [PinMart 定制徽章](https://www.pinmart.com/custom-pins/) 把工艺选择与软硬珐琅的触感差异放在购买路径中。对应本站的双样对照与工艺专题链接。
+- [Vitsœ 606](https://www.vitsoe.com/gb/606) 将产品图、结构、购买与协作步骤拆开。对应本站的品类选择、工艺比较和下单流程。
+- [The Royal Mint 制章问答](https://www.royalmint.com/stories/collect/a-badge-of-honour-our-pride-in-making-medals-at-the-royal-mint/) 以问题解释设计决定和工艺变化。对应本站的指南目录与询价前问答。
 
-**The Unified Light-Surface Rule（Phase 2 全站落地）.** 浅锡灰体系不再局限于首页：`BaseLayout` 的 `surface="pewter"` 在 `<body>` 输出 `body.surface-pewter`，首页与 5 个二级页面统一开启。`global.css` 中原本 `#home` 作用域的全部浅色外壳规则已迁移为 `.surface-pewter`，并在该作用域把二级页遗留的 `--color-*-warm` 与旧深色 palette 别名一次性重映射到首页语义层（如 `--color-bg-warm → --color-canvas`、`--palette-17191c → --color-plate`），因此二级页内联样式无需逐条改写即继承同一色彩语言。各二级页 `<style>` 末尾的「Phase 2 覆盖层」只处理结构性差异：Hero 暗调序幕内的浅色文字、图片暗底说明文字、CTA 浅色收口、墨黑主按钮 hover 古铜、eyebrow 去装饰横线与字号收敛。二级页 Hero 与首页一致保留暗调序幕，滚出 Hero 后顶栏/抽屉/浮动按钮/页脚全部为浅锡灰。
+## 验收
 
-## Typography
-
-全站统一使用三款自托管开源字体（`Space Grotesk` / `Inter` / `DM Mono`），并在 `BaseLayout.astro` 预加载且配置度量匹配 Fallback，杜绝 FOUT 布局跳动。
-
-**Character:** 展示标题紧凑、几何硬朗，正文理性克制，等宽字体严格限定于真实金属参数与技术规格。
-
-### Hierarchy
-- **Display** (700, `clamp(42px, 6.2vw, 84px)`, line-height `0.98`, letter-spacing `-0.035em`): 专用于首屏 Hero 主标题。
-- **Headline** (600, `clamp(28px, 3.8vw, 48px)`, line-height `1.08`, letter-spacing `-0.028em`): 板块主标题，减少无意义的强制双行拆词与固定模板。
-- **Title** (600, `22px`, line-height `1.25`, letter-spacing `-0.015em`): 产品名称、案例标题、步骤标题。
-- **Lead** (400, `17px`, line-height `1.65`): 关键导语与品牌定位陈述。
-- **Body** (400, `15px`, line-height `1.7`, max-width `65ch`): 全站标准正文与描述（从旧版 `13px` 抬升至 `15px`）。
-- **Label / Mono** (500, `12px`, line-height `1.4`, letter-spacing `0.08em`): 仅用于真实规格、尺寸、公差、日期与导航标签。
-
-**The 12px Floor Rule.** 全站最小可阅读字号（含 `DM Mono` 规格与页脚法务信息）不得低于 `12px`，彻底废除 `10px` 与 `11px` 过小标签。
-
-**The Earned-Mono Rule.** `DM Mono` 只用于承载真实技术参数（如 `20–70 mm`、`0.25mm`、阶段编号），不再用作每个板块头部的装饰性 ALL-CAPS Eyebrow 模板。
-
-## Layout
-
-采用 `1400px` 最大版心（由 `global.css :root --layout-max` 唯一管理，`--layout-edge` 亦引用该变量；桌面左右留白 `50px` 或自适应居中，移动端 `20px`），以宽松纵向节奏（桌面段间距 `128px` / 移动端 `76px`）为主，让**无边框开放叙事区**与**精密结构化展陈区**交替出现，避免连续矩形盒子堆叠。
-
-**首页 6 段精简结构（Phase 1 目标架构）：**
-1. **Hero（`100dvh` 纯视觉序幕）**：视频 + 金属微距图轮播，仅留简洁标题、极简轮播点，无 CTA、无滚动按钮。轮播点是**功能性控件**：三个 `18×10px` 矩形（激活态 `34px` 古铜）必须全部清晰可见，非激活态用 `--palette-a-ffffff-32`，透明伪元素把垂直点击热区扩至 `44px`；严禁用未定义色值 token 或用旋转造型削弱可发现性。主标题固定 `Display` 级（700 / `clamp(42px,6.2vw,84px)` / `-0.035em`）+ 左侧 `2px` 古铜游标，不得以"去装饰"为由下调字号或字重。
-2. **Products（`ProductGrid` 4+1 横向手风琴工艺走廊）**：4 个主力品类（奖牌、挑战币、珐琅徽章、钥匙扣）以竖向窄条并列，悬停或点击横向展开为器物大图 + 材质/MOQ/交期/工艺档案（内部锁定 `--pg-open-w` 宽度配合外层 `overflow: hidden`，消除重排抖动），第 5 张常驻 `VIEW ALL PRODUCTS` 直达 `/products/`。
-3. **Craft & Process（工坊能力与 5 步定制流程融合）**：删除重叠的 4 格能力方框；上半开放式不对称图文（视差工坊图 + 核心制造观），下半采用无围框水平细线步骤轨。
-4. **Selected Work（`#work` 吸顶光学检视台）**：左侧暗房光学检视窗（带毫米标尺、十字准星与 `clip-path` 机械光圈切图）与右侧单张规格卡等高（约 `344px`）并随滚动吸顶联动，右侧 3 张工单紧密衔接无多余留白；移动端退化为行内单图工单。
-5. **Proof（`TestimonialConsole` 客户证言控制台）**：安静的高信任双栏收敛区，衔接至底部转化。
-6. **Contact & Footer（`ContactSection` 询盘收口 + 浅色一体化页脚）**：全站最核心的转化按钮落点；页脚与右下角浮动按钮保留充足底部避让空间，杜绝遮挡法务声明。
-
-**The Pure-Hook Hero Rule.** 首屏不得放置任何行动按钮或“向下滚动”引导按钮；视觉质感与节奏本身决定访客是否继续浏览。
-
-**The No-Adjacent-Boxes Rule.** 两个相邻板块禁止同时采用“全边框矩形网格”结构；开放留白区与仪器化容器必须交替编排。
-
-## Elevation & Depth
-
-以**连续画布与细线结构分层（Continuous Canvas + Hairline Layering）**为主、投影为辅：首页正文通篇使用单一 `#d9dce0` 浅锡灰画布，局部卡片/控制台使用抬升面板（`#e6e8eb`），页脚使用 `#cfd3d8` 收底，不使用厚重阴影；仅浮动的 `.fab` 工具按钮、模态弹窗与主按钮 hover 时允许克制的环境投影（如 `0 6px 18px rgba(20, 22, 25, 0.14)`）。
-
-## Shapes
-
-坚持**建筑级直角（`0px` radius）**作为全站容器、按钮、输入框与卡片的唯一几何语言，呼应精密金属冲压与切削工艺；圆形/胶囊形（`999px`）严格保留给物理指示器（金属镀层色板圆点、滚动条滑块）。
-
-## Components
-
-- **Navigation（`SiteChrome.astro`）**：首屏顶部透明白字，保持纯视觉序幕的高级感；滚出 Hero 后切换为**抬升标本板（Specimen Plate Header）**——浅铝抬升面（`--color-plate` `#e6e8eb`）配顶边白色高光、底边 `2px` 哑光古铜游标线、品牌 `CM` 左侧 `3px` 古铜零位游标与克制环境投影（`0 6px 18px rgba(20,22,25,.14)`），深碳墨文字。区分度来自明度差 + 实体感 + 签名色，不再依赖与画布同色的半透明叠加与 1px 灰线。移动端抽屉菜单同步切换为浅锡灰高对比面板。
-- **Floating Actions & Footer（`SiteChrome.astro`）**：右下角 `.fab-stack` 改用浅锡灰抬升面（`#e6e8eb` + `1px` 细边框 + `#141619` 图标），彻底消除深黑方块悬浮与底部遮挡——移动端页脚 `CONTACT` 列恢复左对齐，`.footer-bottom` 预留足够底距或避让空间防止 `.fab-stack` 压盖法务文案。
-- **Buttons（恰当节点克制投放）**：
-  - 主按钮：实心深碳墨（`#141619`）配浅色字，hover 转哑光古铜（`#6e522e`），`0px` 直角，集中用于 `ContactSection` 表单提交及标本台主入口。
-  - 次按钮：透明底 + `1px` 细边描边，用于辅助跳转（如标本台内前往全产品目录）。
-- **Horizontal Accordion Corridor（`ProductGrid.astro`）**：0px 建筑直角 4+1 横向手风琴工艺走廊（`--color-canvas` / `--color-plate` + `1px` `--color-hairline` 分隔）：桌面端恒定高度 `480px`，展开态锁定 `--pg-open-w` 目标宽度配合外层 `overflow: hidden` 实现零折行抖动，第 5 张 `--color-band` `VIEW ALL PRODUCTS` 卡片克制描边收口并直达 `/products/`。
-
-## Do's and Don'ts
-
-### Do:
-- **Do** 严格遵守首屏“零按钮”原则，让作品与工艺画面直接建立第一眼吸引力。
-- **Do** 在 `ContactSection` 表单提交与 `ProductGrid` 探索节点提供清晰、克制的按钮。
-- **Do** 统一顶栏滚动态、移动端菜单与 `.fab-stack` 为浅锡灰工业体系，并确保页脚底部在 `390px` 视口下不被浮动按钮遮挡。
-- **Do** 将所有复用色彩、字号与间距收敛到 `src/styles/global.css :root` 的两层 Token 中。
-
-### Don'ts:
-- **Don't** 在 Hero 与产品区之间加入模板化的横向 Ticker 跑马灯。
-- **Don't** 在多个板块底部重复堆叠一模一样的 `.section-end` 导流横条。
-- **Don't** 对每个板块强行套用相同的 `圆点 + ALL-CAPS eyebrow + 双行标题 + 右侧短评` 公式与连续 `1px` 框墙。
-- **功能性控件 vs 装饰的边界**：轮播点、切换 Tab、表单字段、导航是控件，必须保证可见性与可点击性（热区 ≥44px）；十字准星、CAM 编号、公差读数、VERIFIED 标签是装饰，可删。"去杂志味"只删装饰，不得削弱控件的视觉重量或把标题字号当作"装饰"一并缩小。
-- **板块标题权重**：`.section-heading h2` / `.about-text h2` / `.contact h2` 固定 `Headline` 级（600 / `--type-section-title` / `-0.028em`），与图文两栏中的图片保持视觉平衡；下调到 `Title` 级会造成"图重文轻、头重脚轻"。
-- **目录索引带层级**：`.pa-index` 中品类清单是主体内容（正文级字号 + `--color-ink`），`MORE CUSTOM LINES · 08+` 是次级注记（`--type-meta` + `--color-ink-meta`），`ALL PRODUCTS` 是三级 CTA（描边透明，hover 才填充墨黑）。禁止"标签与 CTA 比内容更重"的层级倒置。
-- **Don't** 使用低于 `12px` 的文字或未经 Token 化的裸色值/裸字号；不要在二级页面局部覆盖 `--font-*`。
+在 320、375、390、768、1024、1280、1440px 逐页检查页面宽度、导航、字重、标题换行和图片容器。使用 640×390 与 360×540 四角带标记的测试图覆盖实物图位，完整图位核查四角，满幅图位核查裁切、焦点和文字对比。再检查实拍图，验证工艺与附加效果图片、整张电镀图、双页菜单、页内询盘提交与焦点。浏览器模拟与测试图检查不能代替真机与实拍验收。

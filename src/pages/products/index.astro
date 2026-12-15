@@ -1,1459 +1,465 @@
 ---
-/*
-  PAGE: /products/
-  FILE: src/pages/products/index.astro
-  ROLE: 产品总目录页 — 首页产品模块独立副本（2×2 浅铝多图画廊 + 4 列紧凑标本卡 + 通栏索引带）→ 无框 5 步细线轨 → 表面处理预览 → 4-Tab 工艺矩阵 → 询盘收口
-  视觉：与首页同源的工业浅锡灰单画布，古铜只在激活/游标/焦点出现；mono 仅承载真实参数。
-*/
-import { getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
+import heroMedal from '../../assets/Home/home-hero-1.jpg';
+import heroBadge from '../../assets/Home/home-hero-2.jpg';
+import Workshop from '../../components/Workshop.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteChrome from '../../components/SiteChrome.astro';
-import { productCatalog } from '../../data/products';
+import InnerPage from '../../components/InnerPage.astro';
+import { productCatalog, marks } from '../../data/products';
 import { craftTechniques, craftAddons, packageGroups, platingSwatches } from '../../data/crafts';
-import { withBase } from '../../data/site';
-import { MEDIA } from '../../data/media';
-import homeHero1 from '../../assets/Home/home-hero-1.jpg';
-import homeHero2 from '../../assets/Home/home-hero-2.jpg';
+import { siteMeta, withBase } from '../../data/site';
 
-const [heroImg1, heroImg2] = await Promise.all([
-  getImage({ src: homeHero1, format: 'jpg', quality: 80 }),
-  getImage({ src: homeHero2, format: 'jpg', quality: 80 }),
-]);
+const coreSlugs = ['medals', 'challenge-coins', 'enamel-pins', 'keychains'];
+const core = coreSlugs.map(slug => productCatalog.find(item => item.slug === slug)!);
+const additional = productCatalog.filter(item => !coreSlugs.includes(item.slug));
+const categories = [...core, ...additional];
 
-type CardLayoutKind = 'split-stack' | 'inset-pair' | 'top-strip' | 'diptych';
+// Existing reference photos from the live SIARETE catalog. Replace with local assets before publishing.
+const liveAssets = 'https://siarete.com/_astro/';
+const techniques = [
+  'soft-enamel.Bp4usAip_Z24j1dr.webp', 'hard-enamel.BqYURyo0_19xk5I.webp',
+  'die-struck.Bojvgmxa_ZWo3xk.webp', 'offset-printing.B1dS3oGC_1uMkQT.webp',
+  'uv-printing.Dlm5SK0W_OsmTA.webp',
+];
+const addons = [
+  'glitter.L6l9EnQJ_suXxB.webp', 'glow-in-the-dark.DqIs_gGS_1GPH54.webp',
+  'rhinestone.BTLBrkhv_Z2jjEjo.webp', 'exposy.gaz0tp_6_Z157V7F.webp',
+  'interactive-pin.BIO1Bnxu_2glKqC.webp',
+];
+const packaging = [
+  'opp-bag.Bsc6yyqe_94TiT.webp', 'coin-capsule.Btk_FLKN_Z2rmdxE.webp',
+  'back-card.BGhmUWI-_Z1uqiao.webp', 'wooden-frame.D3uNTfYt_1fzVqc.webp',
+  'velvet-box.C7psyCBG_xRInU.webp', 'paper-box.Dit2oRUx_1uQLAG.webp',
+  'wooden-box.DOl49bS__Z1SaQtF.webp',
+];
+const packs = packageGroups.flatMap<{ name: string; note: string }>(group => group.items)
+  .map((piece,i) => ({ ...piece, image:liveAssets + packaging[i] }));
+// Place the three gift boxes first, keeping each photo paired with its description.
+const packagingSamples = [...packs.slice(4), ...packs.slice(0,4)];
+const chart = liveAssets + 'plating-color.BmiLzmi1_2oS8BH.webp';
+const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT?.trim();
+const whatsapp = 'https://wa.me/' + siteMeta.whatsapp + '?text=' + encodeURIComponent(siteMeta.whatsappText);
+const faq=[
+  ['Is there a minimum order?','There’s no minimum. Send your estimated quantity so we can separate the tooling fee from the unit price.'],
+  ['How is the mold fee calculated?','We review the shape, dimensions, relief and number of faces. Your quote lists tooling separately.'],
+  ['Can I approve a physical sample first?','Yes. We prepare a digital proof for approval before cutting the die. A physical sample typically takes about seven working days.'],
+  ['How long does a production run take?','Timing varies by quantity, finish and packing. Send your delivery location and event date so we can confirm production and shipping separately.'],
+  ['Can I mix designs in one order?','Share the quantities for each design. We’ll check which variants can share tooling and quote separate molds where needed.'],
+  ['What artwork should I send?','Vector files such as AI, EPS or SVG are helpful. You can start with a sketch, a photograph or a short description.'],
+];
 
-// 首页产品模块独立副本：4 大核心品类多图装裱布局 + 4 项延伸品类标本卡
-const primarySlugs = ['medals', 'challenge-coins', 'enamel-pins', 'keychains'] as const;
-const secondarySlugs = ['cufflinks', 'bottle-openers', 'fridge-magnets', 'button-badges'] as const;
-
-const layoutBySlug: Record<string, { layout: CardLayoutKind; images: Array<{ src: string; alt: string }> }> = {
-  medals: {
-    layout: 'split-stack',
-    images: [
-      { src: MEDIA.products.medals, alt: 'Custom race and award medals showcase' },
-      { src: MEDIA.products.medalsDetail, alt: 'High-relief commemorative medal finish' },
-      { src: heroImg2.src, alt: 'Sublimated ribbon and metallic plating detail' },
-    ],
-  },
-  'challenge-coins': {
-    layout: 'inset-pair',
-    images: [
-      { src: MEDIA.products.challengeCoins, alt: 'Custom 3D relief challenge coins showcase' },
-      { src: MEDIA.projects.coinMain, alt: 'Dual-tone antique bronze and silver coin' },
-      { src: heroImg1.src, alt: 'Diamond-cut reeded coin edge detail' },
-    ],
-  },
-  'enamel-pins': {
-    layout: 'top-strip',
-    images: [
-      { src: MEDIA.products.enamelPins, alt: 'Custom soft and hard enamel pins showcase' },
-      { src: MEDIA.crafts.hardEnamel, alt: 'Stone-polished hard enamel surface' },
-      { src: MEDIA.crafts.softEnamel, alt: 'Raised metal lines on soft enamel pin' },
-    ],
-  },
-  keychains: {
-    layout: 'diptych',
-    images: [
-      { src: MEDIA.products.keychains, alt: 'Custom metal keychains and split-ring hardware' },
-      { src: MEDIA.products.keychainsDetail, alt: 'Plating-matched swivel clasp detail' },
-    ],
-  },
-};
-
-const primaryPlates = primarySlugs
-  .map((slug) => productCatalog.find((p) => p.slug === slug)!)
-  .filter(Boolean)
-  .map((p) => ({
-    ...p,
-    layout: layoutBySlug[p.slug]?.layout ?? 'diptych',
-    images: layoutBySlug[p.slug]?.images ?? [{ src: p.image, alt: p.title }],
-  }));
-
-const secondaryCards = secondarySlugs
-  .map((slug) => productCatalog.find((p) => p.slug === slug)!)
-  .filter(Boolean);
-
-const orderSteps = [
-  ['01', 'Share Your Idea', 'Send us your artwork, reference sketch, quantity, approximate size or target deadline.'],
-  ['02', 'Get a Quote', 'We review the requirements and return itemized unit pricing, tooling cost and lead time.'],
-  ['03', 'Approve the Proof', 'Receive a free digital artwork proof, revised until the layout is right. Nothing is cut before you sign off.'],
-  ['04', '7-Day Sample', 'Hold a physical sample in about 7 working days so you can verify the relief, plating and weight in hand.'],
-  ['05', 'Production & Shipping', 'Bulk run, 100% inspection, packing and worldwide delivery — typically ~7 days after sample approval.'],
-] as const;
 ---
-
 <BaseLayout
   surface="pewter"
   title="Custom Metal Products Catalog — SIARETE | CM Crafts & Gifts"
-  description="Browse every category we make — medals, challenge coins, enamel pins, keychains, fridge magnets, bottle openers, button badges and cufflinks. No MOQ, free design & proof, 7-day samples."
+  description="Explore custom medals, challenge coins, enamel pins, keychains and more. Compare metal finishes, techniques, add-ons and packaging."
 >
-  <SiteChrome chromeMode="light">
-    <main class="catalog-page">
-      <!-- 01 / 首页产品模块独立副本：2×2 多图装裱画廊 + 4 列紧凑标本卡 + 通栏索引带 -->
-      <section class="products section" id="products" aria-labelledby="products-title">
-        <div class="wrap">
-          <div class="section-heading">
-            <h1 id="products-title">FIND THE PIECE<br/>THAT FITS.</h1>
-            <p class="heading-note">
-              One production floor, one QC standard. Every category below is tooled, finished and inspected in-house — select any product to view its specifications.
-            </p>
-          </div>
+  <InnerPage quoteHref="#brief">
+    <div class="catalog">
+      <header class="wrap intro">
+        <div>
+          <h1>Custom metal products</h1>
+          <p>Choose a piece for your design, then explore the finishes, fittings and packaging that make it yours.</p>
+        </div>
+        <div class="composition" aria-hidden="true">
+          <Image src={heroMedal} alt="" width={1200} format="webp" loading="eager" fetchpriority="high" />
+          <Image src={heroBadge} alt="" width={500} format="webp" loading="eager" />
+        </div>
+      </header>
 
-          <div class="pa-grid">
-            {primaryPlates.map((item, i) => (
-              <a href={withBase(`/products/${item.slug}/`)} class="pa-plate">
-                <div class="pa-mat">
-                  {item.layout === 'inset-pair' && (
-                    <div class="pa-stage stage-inset">
-                      <img class="stage-bg" src={item.images[0]?.src} alt={item.images[0]?.alt} width="960" height="600" loading={i < 2 ? 'eager' : 'lazy'} />
-                      <div class="inset-tray" aria-hidden="true">
-                        <figure class="inset-tile">
-                          <img src={item.images[1]?.src} alt="" width="320" height="240" loading="lazy" />
-                        </figure>
-                        <figure class="inset-tile">
-                          <img src={item.images[2]?.src} alt="" width="320" height="240" loading="lazy" />
-                        </figure>
-                      </div>
-                    </div>
-                  )}
-
-                  {item.layout === 'split-stack' && (
-                    <div class="pa-stage stage-split-stack">
-                      <figure class="stage-pane pane-main">
-                        <img src={item.images[0]?.src} alt={item.images[0]?.alt} width="720" height="600" loading={i < 2 ? 'eager' : 'lazy'} />
-                      </figure>
-                      <div class="pane-stack">
-                        <figure class="stage-pane">
-                          <img src={item.images[1]?.src} alt={item.images[1]?.alt} width="420" height="300" loading="lazy" />
-                        </figure>
-                        <figure class="stage-pane">
-                          <img src={item.images[2]?.src} alt={item.images[2]?.alt} width="420" height="300" loading="lazy" />
-                        </figure>
-                      </div>
-                    </div>
-                  )}
-
-                  {item.layout === 'diptych' && (
-                    <div class="pa-stage stage-diptych">
-                      <figure class="stage-pane pane-primary">
-                        <img src={item.images[0]?.src} alt={item.images[0]?.alt} width="680" height="600" loading="lazy" />
-                      </figure>
-                      <figure class="stage-pane pane-secondary">
-                        <img src={item.images[1]?.src} alt={item.images[1]?.alt} width="380" height="600" loading="lazy" />
-                        <span class="pane-sheen" aria-hidden="true"></span>
-                      </figure>
-                    </div>
-                  )}
-
-                  {item.layout === 'top-strip' && (
-                    <div class="pa-stage stage-top-strip">
-                      <figure class="stage-pane pane-top">
-                        <img src={item.images[0]?.src} alt={item.images[0]?.alt} width="960" height="420" loading="lazy" />
-                      </figure>
-                      <div class="pane-bottom-row">
-                        <figure class="stage-pane">
-                          <img src={item.images[1]?.src} alt={item.images[1]?.alt} width="480" height="260" loading="lazy" />
-                        </figure>
-                        <figure class="stage-pane">
-                          <img src={item.images[2]?.src} alt={item.images[2]?.alt} width="480" height="260" loading="lazy" />
-                        </figure>
-                      </div>
-                    </div>
-                  )}
-
-                  <span class="pa-rule" aria-hidden="true"></span>
-                </div>
-
-                <div class="pa-info">
-                  <div class="pa-copy">
-                    <h2>{item.title}</h2>
-                    <p class="desc-desktop">{item.desc}</p>
-                    <p class="desc-mobile">{item.mobileDesc}</p>
-                  </div>
-                  <div class="pa-meta-slot" aria-hidden="true">
-                    <div class="pa-meta-track">
-                      <span class="pa-spec">{item.craftLine}</span>
-                      <span class="pa-action">
-                        <span>VIEW DETAILS</span>
-                        <svg viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <!-- 下半区：其余 4 个独立品类标本卡 -->
-          <div class="pa-subgrid" aria-label="More custom metal categories">
-            {secondaryCards.map((item) => (
-              <a href={withBase(`/products/${item.slug}/`)} class="pa-subcard">
-                <div class="pa-submedia">
-                  <img src={item.image} alt={item.title} width="640" height="400" loading="lazy" />
-                </div>
-                <div class="pa-subbody">
-                  <span class="pa-subno">{item.no}</span>
-                  <h3>{item.title}</h3>
-                  <p class="desc-desktop">{item.mobileDesc}</p>
-                  <p class="desc-mobile">{item.mobileDesc}</p>
-                  <div class="pa-subfoot">
-                    <span>{item.tags[0]} · {item.tags[1]}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                  </div>
-                </div>
-              </a>
-            ))}
-          </div>
-
-          <div class="pa-index" aria-label="Manufacturing standards and full catalog">
-            <span class="pa-index-label">WORKSHOP STANDARD</span>
-            <ul class="pa-index-tags">
-              <li>ISO 9001:2015 Certified</li>
-              <li>Free Design &amp; Proof</li>
-              <li>No MOQ</li>
-              <li>7-Day Physical Sample</li>
-            </ul>
-            <a href={withBase('/contact/')} class="pa-index-btn">
-              <span>REQUEST A QUOTE</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <section class="wrap collections" id="products" aria-labelledby="products-title">
+        <h2 id="products-title">Our products</h2>
+        <div class="shelves">
+          {categories.map((item,i) => (
+            <a id={item.slug} class="piece" href={withBase('/products/'+item.slug+'/')}>
+              <div class="media object">
+                <svg aria-hidden="true" viewBox="0 0 48 48"><path d={marks[item.slug]} /></svg>
+                <img src={item.image} alt="" width="600" height="600" loading={i<4?'eager':'lazy'} />
+                {item.secondaryImages[0] && (
+                  <img class="detail" src={item.secondaryImages[0].src} alt="" width="600" height="600" loading="lazy"/>
+                )}
+              </div>
+              <h3>{item.title} <span aria-hidden="true">↗</span></h3>
+              <p>{item.tags.slice(0,2).join(' · ')}</p>
             </a>
-          </div>
+          ))}
         </div>
       </section>
 
-      <!-- 02 / HOW TO ORDER：无围框细线轨（沿用首页 process 语言） -->
-      <section class="section flow-band" id="how-to-order">
-        <div class="wrap">
-          <div class="section-heading">
-            <h2>From your idea to the finished product.</h2>
-            <p class="heading-note">Five controlled steps, with your written sign-off at every key checkpoint.</p>
+      <section class="wrap band" id="customization" aria-labelledby="custom-title">
+        <div class="bench" id="crafts-craft">
+          <div class="methods">
+            <h2 id="custom-title">How it’s made</h2>
+            <div class="selectors" role="group" aria-label="Choose a technique" hidden>
+              {craftTechniques.map((item,i) => (
+                <button type="button" aria-controls={'tech-'+item.no} aria-pressed={i===0}>
+                  <span>{item.no}</span>{item.name}<span aria-hidden="true">→</span>
+                </button>
+              ))}
+            </div>
           </div>
-          <div class="flow-rail">
-            {orderSteps.map(([no, title, body]) => (
-              <article class="flow-step">
-                <span class="flow-no">{no}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
+          <div class="samples" aria-live="polite">
+            {craftTechniques.map((item,i) => (
+              <article id={'tech-'+item.no}>
+                <div class="media" data-caption={item.name}>
+                  <img src={liveAssets+techniques[i]} alt={item.name} width="820" height="520" loading="lazy"/>
+                </div>
+                <h3>{item.name}</h3>
+                <p>{item.desc}</p>
+                {item.guideHref && <a class="thread" href={withBase(item.guideHref)}>{item.guideLabel}</a>}
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      <!-- 03 / SURFACE FINISH：抬升标本板上的真实滤镜预览 -->
-      <section class="section finish-section">
-        <div class="wrap finish-grid">
-          <div class="finish-copy">
-            <h2>One relief.<br/>Different metal moods.</h2>
-            <p>
-              Plating tone changes how light reads across raised lines and recessed valleys. Switch finishes on the specimen viewport to preview common metallurgy directions.
-            </p>
-            <a class="editorial-link" href={withBase('/resources/metal-craft-guide/plating-durability/')}>
-              Read the plating durability guide
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-            </a>
-          </div>
-          <div class="finish-visual" data-finish="antique">
-            <img
-              id="finishImage"
-              src={MEDIA.crafts.platingMacro}
-              alt="Electroplated relief specimen preview"
-              width="1200"
-              height="750"
-              loading="lazy"
-            />
-            <div class="finish-ui">
-              <div class="finish-options" role="group" aria-label="Explore finish directions">
-                <button type="button" class="finish-option" data-finish="antique" aria-pressed="true">Antique bronze</button>
-                <button type="button" class="finish-option" data-finish="silver" aria-pressed="false">Bright silver</button>
-                <button type="button" class="finish-option" data-finish="black" aria-pressed="false">Black nickel</button>
-                <button type="button" class="finish-option" data-finish="gold" aria-pressed="false">Satin 24K gold</button>
-              </div>
-              <p class="finish-description" id="finishDescription">
-                Hand-relieved dark oxidized recesses paired with brushed bronze highlights to accentuate 3D relief.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04 / CUSTOMIZATION MATRIX：同一套克制卡片语言，去装饰性编号与 eyebrow -->
-      <section class="section lab-band" id="customization">
-        <div class="wrap">
-          <div class="section-heading">
-            <h2>Make the product your own.</h2>
-            <p class="heading-note">
-              Choose from different crafts, special effects, packaging tiers and platings to build an object around your artwork.
-            </p>
-          </div>
-          <a class="editorial-link lab-guide" href={withBase('/resources/metal-craft-guide/')}>
-            Explore manufacturing guides
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </a>
-
-          <div class="lab-nav" role="tablist" aria-label="Customization options">
-            <button class="lab-tab active" type="button" role="tab" id="tab-techniques" aria-controls="pane-techniques" aria-selected="true" data-pane="pane-techniques">Techniques</button>
-            <button class="lab-tab" type="button" role="tab" id="tab-addon" aria-controls="pane-addon" aria-selected="false" data-pane="pane-addon">Add-on</button>
-            <button class="lab-tab" type="button" role="tab" id="tab-package" aria-controls="pane-package" aria-selected="false" data-pane="pane-package">Package</button>
-            <button class="lab-tab" type="button" role="tab" id="tab-plating" aria-controls="pane-plating" aria-selected="false" data-pane="pane-plating">Plating &amp; Color</button>
-          </div>
-
-          <!-- Techniques -->
-          <div id="pane-techniques" class="lab-pane active" role="tabpanel" aria-labelledby="tab-techniques">
-            <div class="lab-cards-grid">
-              {craftTechniques.map((tech) => (
-                <article class="lab-card">
-                  <div class="lab-card-media">
-                    <img src={tech.image} alt={tech.name} width="640" height="380" loading="lazy" />
+          <details class="compare">
+            <summary>Compare soft &amp; hard enamel</summary>
+            <div>
+              {craftTechniques.slice(0,2).map((item,i) => (
+                <figure>
+                  <div class="media" data-caption={item.name}>
+                    <img src={liveAssets+techniques[i]} alt={item.name} width="410" height="320" loading="lazy"/>
                   </div>
-                  <div class="lab-card-body">
-                    <h3>{tech.name}</h3>
-                    <p class="desc-desktop">{tech.desc}</p>
-                    <p class="desc-mobile">{tech.mobileDesc}</p>
-                    {tech.guideHref && (
-                      <a class="lab-card-link" href={withBase(tech.guideHref)}>
-                        {tech.guideLabel ?? 'Read the guide'}
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <!-- Add-on -->
-          <div id="pane-addon" class="lab-pane" role="tabpanel" aria-labelledby="tab-addon">
-            <div class="lab-cards-grid">
-              {craftAddons.map((addon) => (
-                <article class="lab-card">
-                  <div class="lab-card-media">
-                    <img src={addon.image} alt={addon.name} width="640" height="380" loading="lazy" />
-                  </div>
-                  <div class="lab-card-body">
-                    <h3>{addon.name}</h3>
-                    <p class="desc-desktop">{addon.desc}</p>
-                    <p class="desc-mobile">{addon.mobileDesc}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <!-- Package -->
-          <div id="pane-package" class="lab-pane" role="tabpanel" aria-labelledby="tab-package">
-            <div class="pkg-grid">
-              {packageGroups.map((grp) => (
-                <article class="pkg-card">
-                  <div class="pkg-media">
-                    <img src={grp.image} alt={grp.group} width="720" height="420" loading="lazy" />
-                  </div>
-                  <div class="pkg-body">
-                    <h3>{grp.group}</h3>
-                    <p>{grp.summary}</p>
-                    <ul class="pkg-items">
-                      {grp.items.map((it) => (
-                        <li><strong>{it.name}</strong><span>{it.note}</span></li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p class="pkg-note">
-              Need backing-card dimensions or clutch pairing rules?
-              <a href={withBase('/resources/metal-craft-guide/attachments-packaging/')}>Read the Attachments &amp; Packaging guide</a>
-            </p>
-          </div>
-
-          <!-- Plating & Color -->
-          <div id="pane-plating" class="lab-pane" role="tabpanel" aria-labelledby="tab-plating">
-            <div class="plating-grid">
-              <div class="plating-controls">
-                <h3>Shiny, antique, satin matte &amp; dual-tone.</h3>
-                <p>
-                  Standard platings include shiny gold, silver, nickel and bronze, hand-relieved antique finishes, micro-blasted satin matte and masked dual-tone combinations.
-                </p>
-                <div class="swatch-list" id="platingSwatches">
-                  {platingSwatches.map((sw, idx) => (
-                    <button
-                      type="button"
-                      class:list={['swatch-btn', idx === 0 && 'active']}
-                      data-code={sw.code}
-                      data-desc={sw.desc}
-                      data-filter={sw.filter}
-                    >
-                      <span class:list={['swatch-dot', `tone-${sw.tone}`]}></span>
-                      <span>{sw.name}</span>
-                    </button>
-                  ))}
-                </div>
-                <a class="editorial-link" href={withBase('/resources/metal-craft-guide/plating-durability/')}>
-                  Read the plating guide
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-                </a>
-              </div>
-              <div class="plating-stage">
-                <figure class="plating-frame" id="platingFrame">
-                  <img src={MEDIA.crafts.platingMacro} alt="Electroplating surface macro" width="960" height="640" loading="lazy" />
-                  <figcaption class="plating-readout">
-                    <strong id="platingCode">{platingSwatches[0].code}</strong>
-                    <span id="platingDesc">{platingSwatches[0].desc}</span>
-                  </figcaption>
+                  <figcaption><strong>{item.name}</strong><p>{item.mobileDesc}</p></figcaption>
                 </figure>
-              </div>
+              ))}
             </div>
-          </div>
+          </details>
         </div>
       </section>
 
-      <!-- Closing CTA -->
-      <section class="catalog-cta">
-        <div class="wrap catalog-cta-inner">
-          <div>
-            <h2>Let's make something worth keeping.</h2>
-            <p>
-              Send artwork, quantity, size and deadline — you will receive suitable craft options, tooling cost and lead time in one clear reply.
-            </p>
+      <section class="wrap band finishes" id="finishes" aria-labelledby="finishes-title">
+        <div>
+          <h2 id="finishes-title">Metal finishes</h2>
+          <p>Compare the color and sheen of each finish. Confirm your choice on a physical sample before production.</p>
+          <ul>{platingSwatches.map(swatch => <li>{swatch.name.split(' / ')[1]}</li>)}</ul>
+          <a class="thread" href={withBase('/resources/metal-craft-guide/plating-durability/')}>Plating &amp; durability guide</a>
+        </div>
+        <figure>
+          <div class="chart">
+            <img src={chart} alt="Metal finish samples and their names" width="2048" height="2522" loading="lazy" decoding="async"/>
           </div>
-          <a class="cta-primary-btn" href={withBase('/contact/')}>Start Your Project →</a>
+          <p class="chart-unavailable" hidden>The plating chart is temporarily unavailable. <a href="#brief">Ask for a finish sample</a></p>
+        </figure>
+      </section>
+
+      <section class="wrap band" id="effects" aria-labelledby="effects-title">
+        <h2 id="effects-title">Special effects</h2>
+        <div class="effects">
+          {craftAddons.map((item,i) => (
+            <article>
+              <div class="media" data-caption={item.name}>
+                <img src={liveAssets+addons[i]} alt={item.name} width="410" height="320" loading="lazy"/>
+              </div>
+              <div><h3>{item.name}</h3><p>{item.mobileDesc}</p></div>
+            </article>
+          ))}
         </div>
       </section>
-    </main>
-  </SiteChrome>
+
+      <section class="wrap band packing" id="packaging" aria-labelledby="pack-title">
+        <h2 id="pack-title">Packaging options</h2>
+        <div class="packing-list">
+          {packagingSamples.map(item => (
+            <div class="pack">
+              <div class="media" data-caption="Photo unavailable">
+                <img src={item.image} alt="" width="410" height="320" loading="lazy" decoding="async"/>
+              </div>
+              <h3>{item.name}</h3>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Workshop compact />
+
+      <section class="wrap order band" id="how-to-order">
+        <div>
+          <h2>Before you order</h2>
+          <p>Have a sketch or an event date in mind?</p>
+          <a class="thread" href="#brief">Ask about your project</a>
+        </div>
+        <div>{faq.map(([question,answer])=><details><summary>{question}</summary><p>{answer}</p></details>)}</div>
+      </section>
+
+      <section class="wrap band" id="brief" tabindex="-1" aria-labelledby="project-title">
+        <div class="quote-panel">
+          <div class="quote-intro">
+            <h2 id="project-title">Have a design in mind?</h2>
+            <p>To request a quote, tell us what you want to make. Include your quantity or deadline if you know it.</p>
+          </div>
+          <div class="contact-options">
+            <a href={'mailto:'+siteMeta.email+'?subject=Custom%20metalwork%20quote'}>{siteMeta.email}</a>
+            <a href={whatsapp}>WhatsApp</a>
+          </div>
+          {endpoint && (
+            <form class="inquiry" method="post" data-endpoint={endpoint} hidden>
+              <label for="inquiry-email">Email</label>
+              <input id="inquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254" required />
+              <label for="inquiry-message">Project details</label>
+              <textarea id="inquiry-message" name="message" rows="4" maxlength="4000" required></textarea>
+              <div class="inquiry-trap" hidden><label>Leave this blank <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+              <div class="inquiry-actions">
+                <button type="submit" class="primary" disabled>Request a quote</button>
+                <a href={withBase('/privacy/')}>Privacy policy</a>
+              </div>
+              <p class="inquiry-status" role="status" aria-live="polite"></p>
+            </form>
+          )}
+        </div>
+      </section>
+    </div>
+  </InnerPage>
 </BaseLayout>
 
 <style>
-  /* ===== 01 · 首页产品模块独立副本（2x2 装裱画廊 + 4 列标本卡 + 索引带） ===== */
-  .pa-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(28px, 3.2vw, 40px) clamp(24px, 2.8vw, 36px);
-  }
-
-  .pa-plate {
-    display: flex;
-    flex-direction: column;
-    background: var(--color-plate);
-    border: 1px solid var(--color-hairline);
-    color: var(--color-ink);
-    transition:
-      background-color .28s ease,
-      border-color .28s ease,
-      box-shadow .34s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .pa-plate:hover,
-  .pa-plate:focus-visible {
-    background: var(--color-plate-hover);
-    border-color: var(--color-hairline-strong);
-    box-shadow: 0 14px 32px var(--palette-a-141619-13);
-  }
-
-  .pa-mat {
-    position: relative;
-    padding: 12px 12px 0;
-  }
-
-  .pa-stage {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--color-plate);
-  }
-
-  .pa-stage figure {
-    margin: 0;
-  }
-
-  .stage-pane {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--color-foundry);
-  }
-
-  .pa-stage img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .stage-inset {
-    background: var(--color-foundry);
-  }
-
-  .stage-inset .stage-bg {
-    position: absolute;
-    inset: 0;
-  }
-
-  .inset-tray {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(2, clamp(66px, 6.4vw, 90px));
-    gap: 4px;
-    padding: 4px;
-    background: var(--color-plate);
-    border: 1px solid var(--color-hairline-strong);
-    box-shadow: 0 10px 24px var(--palette-a-141619-24);
-    transition: transform .34s cubic-bezier(.22, 1, .36, 1), border-color .28s ease;
-  }
-
-  .pa-plate:hover .inset-tray,
-  .pa-plate:focus-visible .inset-tray {
-    transform: translateY(-4px);
-    border-color: var(--color-accent);
-  }
-
-  .inset-tile {
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: var(--color-foundry);
-  }
-
-  .stage-split-stack {
-    display: grid;
-    grid-template-columns: 1.56fr 1fr;
-    gap: 6px;
-  }
-
-  .pane-stack {
-    display: grid;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    min-height: 0;
-  }
-
-  .stage-diptych {
-    display: grid;
-    grid-template-columns: 1.32fr .68fr;
-    gap: 6px;
-  }
-
-  .pane-sheen {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      110deg,
-      transparent 28%,
-      var(--palette-a-ffffff-18) 48%,
-      var(--palette-a-ffffff-06) 56%,
-      transparent 72%
-    );
-    transform: translateX(-120%);
-    transition: transform .68s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .pa-plate:hover .pane-sheen,
-  .pa-plate:focus-visible .pane-sheen {
-    transform: translateX(120%);
-  }
-
-  .stage-top-strip {
-    display: grid;
-    grid-template-rows: 1.52fr 1fr;
-    gap: 6px;
-  }
-
-  .pane-bottom-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    min-height: 0;
-  }
-
-  .pa-rule {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 0;
-    height: 2px;
-    background: var(--color-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .42s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .pa-plate:hover .pa-rule,
-  .pa-plate:focus-visible .pa-rule {
-    transform: scaleX(1);
-  }
-
-  .pa-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 18px;
-    padding: 18px 20px 20px;
-  }
-
-  .pa-copy {
-    min-width: 0;
-  }
-
-  .pa-copy h3 {
-    margin: 0 0 5px;
-    font: 600 var(--type-subtitle)/1.22 var(--font-display);
-    letter-spacing: -.018em;
-    color: var(--color-ink);
-    transition: color .24s ease;
-  }
-
-  .pa-plate:hover .pa-copy h3,
-  .pa-plate:focus-visible .pa-copy h3 {
-    color: var(--color-accent);
-  }
-
-  .pa-copy p {
-    margin: 0;
-    font: 400 var(--type-body)/1.55 var(--font-body);
-    color: var(--color-ink-muted);
-    max-width: 46ch;
-  }
-
-  .desc-mobile {
-    display: none;
-  }
-
-  .pa-meta-slot {
-    flex: none;
-    height: 22px;
-    overflow: hidden;
-    text-align: right;
-  }
-
-  .pa-meta-track {
-    display: flex;
-    flex-direction: column;
-    transition: transform .32s cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .pa-plate:hover .pa-meta-track,
-  .pa-plate:focus-visible .pa-meta-track {
-    transform: translateY(-22px);
-  }
-
-  .pa-spec,
-  .pa-action {
-    height: 22px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 6px;
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .07em;
-    white-space: nowrap;
-  }
-
-  .pa-spec {
-    color: var(--color-ink-meta);
-  }
-
-  .pa-action {
-    color: var(--color-accent);
-  }
-
-  /* 下半区 4 列紧凑图文标本卡 */
-  .pa-subgrid {
-    margin-top: clamp(24px, 2.8vw, 34px);
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
-  }
-
-  .pa-subcard {
-    display: flex;
-    flex-direction: column;
-    background: var(--color-plate);
-    border: 1px solid var(--color-hairline);
-    color: var(--color-ink);
-    transition: background-color .24s ease, border-color .24s ease, box-shadow .28s ease;
-  }
-
-  .pa-subcard:hover,
-  .pa-subcard:focus-visible {
-    background: var(--color-plate-hover);
-    border-color: var(--color-accent);
-    box-shadow: 0 10px 24px var(--palette-a-141619-13);
-  }
-
-  .pa-submedia {
-    aspect-ratio: 16 / 10;
-    margin: 10px 10px 0;
-    overflow: hidden;
-    background: var(--color-foundry);
-  }
-
-  .pa-submedia img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .pa-subbody {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 14px 16px 16px;
-  }
-
-  .pa-subno {
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .08em;
-    color: var(--color-ink-meta);
-    margin-bottom: 6px;
-  }
-
-  .pa-subbody h3 {
-    margin: 0 0 6px;
-    font: 600 var(--type-lead)/1.28 var(--font-display);
-    letter-spacing: -.012em;
-    color: var(--color-ink);
-    transition: color .2s ease;
-  }
-
-  .pa-subcard:hover .pa-subbody h3,
-  .pa-subcard:focus-visible .pa-subbody h3 {
-    color: var(--color-accent);
-  }
-
-  .pa-subbody p {
-    margin: 0 0 14px;
-    font: 400 var(--type-caption)/1.55 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .pa-subfoot {
-    margin-top: auto;
-    padding-top: 11px;
-    border-top: 1px solid var(--color-hairline);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    font: 500 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .05em;
-    color: var(--color-ink-meta);
-  }
-
-  .pa-subfoot svg {
-    width: 14px;
-    height: 14px;
-    color: var(--color-ink-meta);
-    transition: transform .22s ease, color .22s ease;
-  }
-
-  .pa-subcard:hover .pa-subfoot svg,
-  .pa-subcard:focus-visible .pa-subfoot svg {
-    transform: translate(2px, -2px);
-    color: var(--color-accent);
-  }
-
-  /* 底部全宽信任与目录入口带 */
-  .pa-index {
-    margin-top: clamp(28px, 3.2vw, 40px);
-    padding: 18px 0;
-    border-top: 1px solid var(--color-hairline-strong);
-    border-bottom: 1px solid var(--color-hairline-strong);
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px 32px;
-  }
-
-  .pa-index-label {
-    font: 500 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .08em;
-    color: var(--color-ink-meta);
-    white-space: nowrap;
-  }
-
-  .pa-index-tags {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 22px;
-    font: 500 var(--type-body)/1.5 var(--font-body);
-    color: var(--color-ink);
-  }
-
-  .pa-index-tags li {
-    position: relative;
-  }
-
-  .pa-index-tags li:not(:last-child)::after {
-    content: "·";
-    position: absolute;
-    right: -13px;
-    color: var(--color-hairline-strong);
-  }
-
-  .pa-index-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 44px;
-    padding: 0 18px;
-    background: transparent;
-    border: 1px solid var(--color-hairline-strong);
-    color: var(--color-ink);
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .08em;
-    white-space: nowrap;
-    transition: background-color .22s ease, border-color .22s ease, color .22s ease;
-  }
-
-  .pa-index-btn svg {
-    transition: transform .22s ease;
-  }
-
-  .pa-index-btn:hover,
-  .pa-index-btn:focus-visible {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-dark-ink);
-  }
-
-  .pa-index-btn:hover svg,
-  .pa-index-btn:focus-visible svg {
-    transform: translateX(3px);
-  }
-
-  @media (max-width: 1080px) {
-    .pa-info {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 16px 16px 18px;
-    }
-    .pa-meta-slot {
-      text-align: left;
-    }
-    .pa-spec,
-    .pa-action {
-      justify-content: flex-start;
-    }
-    .pa-subgrid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .pa-index {
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    .pa-index-btn {
-      justify-self: start;
-    }
-  }
-
-  @media (max-width: 820px) {
-    .pa-grid {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .desc-desktop {
-      display: none;
-    }
-    .desc-mobile {
-      display: block;
-    }
-    .pa-mat {
-      padding: 10px 10px 0;
-    }
-    .pa-rule {
-      left: 10px;
-      right: 10px;
-    }
-    .inset-tray {
-      right: 10px;
-      bottom: 10px;
-      grid-template-columns: repeat(2, 58px);
-    }
-    .pa-subgrid {
-      grid-template-columns: 1fr;
-    }
-    .pa-index-tags {
-      gap: 6px 18px;
-    }
-    .pa-index-btn {
-      width: 100%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pa-plate,
-    .pa-subcard,
-    .pa-rule,
-    .pa-meta-track,
-    .inset-tray,
-    .pane-sheen {
-      transition: none;
-    }
-    .pane-sheen {
-      display: none;
-    }
-  }
-
-  /* ===== 02 · 无框 5 步细线轨 ===== */
-  .flow-band {
-    border-top: 1px solid var(--color-hairline);
-    border-bottom: 1px solid var(--color-hairline);
-  }
-
-  .flow-rail {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
-  }
-
-  .flow-step {
-    position: relative;
-    padding: 0 clamp(14px, 1.8vw, 26px);
-    border-left: 1px solid var(--color-hairline);
-  }
-
-  .flow-step:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .flow-no {
-    display: block;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid var(--color-ink);
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .08em;
-    color: var(--color-accent);
-  }
-
-  .flow-step h3 {
-    margin: 0 0 8px;
-    font: 600 var(--type-lead)/1.28 var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .flow-step p {
-    margin: 0;
-    font: 400 var(--type-caption)/1.6 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  /* ===== 03 · 表面处理预览 ===== */
-  .finish-grid {
-    display: grid;
-    grid-template-columns: .88fr 1.12fr;
-    gap: clamp(28px, 4.5vw, 56px);
-    align-items: center;
-  }
-
-  .finish-copy h2,
-  .catalog-cta h2 {
-    margin: 0;
-    font: 600 var(--type-section-title)/1.08 var(--font-display);
-    letter-spacing: -.028em;
-    color: var(--color-ink);
-  }
-
-  .finish-copy p {
-    margin: 16px 0 0;
-    max-width: 46ch;
-    font: 400 var(--type-body)/1.7 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .finish-visual {
-    position: relative;
-    min-height: 440px;
-    background: var(--color-foundry);
-    overflow: hidden;
-  }
-
-  .finish-visual img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: filter .35s ease;
-  }
-
-  .finish-visual[data-finish="antique"] img { filter: sepia(0.82) brightness(0.84) contrast(1.2); }
-  .finish-visual[data-finish="silver"] img { filter: grayscale(1) brightness(1.12) contrast(1.08); }
-  .finish-visual[data-finish="black"] img { filter: grayscale(0.6) brightness(0.72) contrast(1.24); }
-  .finish-visual[data-finish="gold"] img { filter: sepia(0.76) saturate(1.25) brightness(1.06) contrast(1.05); }
-
-  .finish-ui {
-    position: absolute;
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
-    z-index: 2;
-    padding: 16px 18px;
-    background: var(--color-foundry-glass-strong);
-    border: 1px solid var(--color-dark-hairline);
-  }
-
-  .finish-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .finish-option {
-    min-height: 36px;
-    padding: 0 13px;
-    border: 1px solid var(--color-dark-hairline-strong);
-    background: transparent;
-    color: var(--color-dark-ink);
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .06em;
-    cursor: pointer;
-    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
-  }
-
-  .finish-option[aria-pressed="true"] {
-    background: var(--color-accent-light);
-    border-color: var(--color-accent-light);
-    color: var(--color-foundry);
-  }
-
-  .finish-description {
-    margin: 12px 0 0;
-    font: 400 var(--type-caption)/1.55 var(--font-body);
-    color: var(--color-dark-muted);
-  }
-
-  /* ===== 04 · 工艺矩阵 ===== */
-  .lab-band {
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  .lab-guide {
-    margin-top: -22px;
-    margin-bottom: 32px;
-  }
-
-  .lab-nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-bottom: 1px solid var(--color-hairline-strong);
-    margin-bottom: 28px;
-  }
-
-  .lab-tab {
-    padding: 14px 6px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-    color: var(--color-ink-meta);
-    font: 600 var(--type-lead)/1.2 var(--font-display);
-    transition: color .2s ease, border-color .2s ease;
-  }
-
-  .lab-tab:hover {
-    color: var(--color-ink);
-  }
-
-  .lab-tab.active {
-    color: var(--color-ink);
-    border-bottom-color: var(--color-accent);
-  }
-
-  .lab-pane {
-    display: none;
-  }
-
-  .lab-pane.active {
-    display: block;
-  }
-
-  .lab-cards-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
-  }
-
-  .lab-card {
-    background: var(--color-plate);
-    border: 1px solid var(--color-hairline);
-    display: flex;
-    flex-direction: column;
-    transition: border-color .24s ease, background-color .24s ease;
-  }
-
-  .lab-card:hover {
-    background: var(--color-plate-hover);
-    border-color: var(--color-hairline-strong);
-  }
-
-  .lab-card-media {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: var(--color-foundry);
-  }
-
-  .lab-card-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .lab-card-body {
-    flex: 1;
-    padding: 18px 20px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .lab-card-body h3,
-  .pkg-card h3 {
-    margin: 0;
-    font: 600 var(--type-subtitle)/1.22 var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .lab-card-body p,
-  .pkg-card > .pkg-body > p {
-    margin: 0;
-    font: 400 var(--type-body)/1.6 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .lab-card-link {
-    margin-top: auto;
-    padding-top: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font: 500 var(--type-meta)/1.2 var(--font-body);
-    color: var(--color-accent);
-  }
-
-  .lab-card-link svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .pkg-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
-  }
-
-  .pkg-card {
-    background: var(--color-plate);
-    border: 1px solid var(--color-hairline);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .pkg-media {
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--color-foundry);
-  }
-
-  .pkg-media img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .pkg-body {
-    padding: 20px 22px;
-  }
-
-  .pkg-items {
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  .pkg-items li {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--color-hairline);
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .pkg-items strong {
-    font: 600 var(--type-body)/1.4 var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .pkg-items span {
-    font: 400 var(--type-caption)/1.5 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .pkg-note {
-    margin: 18px 0 0;
-    font: 400 var(--type-body)/1.6 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .pkg-note a {
-    color: var(--color-accent);
-    border-bottom: 1px solid var(--color-accent);
-    margin-left: 6px;
-  }
-
-  .plating-grid {
-    display: grid;
-    grid-template-columns: .95fr 1.05fr;
-    gap: clamp(20px, 3vw, 32px);
-    align-items: center;
-  }
-
-  .plating-controls h3 {
-    margin: 0 0 10px;
-    font: 600 var(--type-subtitle)/1.2 var(--font-display);
-    color: var(--color-ink);
-  }
-
-  .plating-controls > p {
-    margin: 0 0 16px;
-    font: 400 var(--type-body)/1.65 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .swatch-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .swatch-btn {
-    padding: 12px 14px;
-    border: 1px solid var(--color-hairline-strong);
-    background: var(--color-plate);
-    color: var(--color-ink);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font: 500 var(--type-caption)/1.3 var(--font-body);
-    cursor: pointer;
-    text-align: left;
-    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
-  }
-
-  .swatch-btn.active {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-dark-ink);
-  }
-
-  .swatch-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 999px;
-    border: 1px solid var(--color-hairline-strong);
-    flex: none;
-  }
-
-  .tone-gold { background: var(--color-accent-light); }
-  .tone-silver { background: var(--color-band); }
-  .tone-bronze { background: var(--color-accent); }
-  .tone-black { background: var(--color-foundry); }
-
-  .plating-frame {
-    position: relative;
-    margin: 0;
-    aspect-ratio: 16 / 11;
-    overflow: hidden;
-    background: var(--color-foundry);
-    transition: filter .35s ease;
-  }
-
-  .plating-frame img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .plating-readout {
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    bottom: 14px;
-    padding: 12px 14px;
-    background: var(--color-foundry-glass-strong);
-    border: 1px solid var(--color-dark-hairline);
-    color: var(--color-dark-ink);
-  }
-
-  .plating-readout strong {
-    display: block;
-    font: 500 var(--type-meta)/1.3 var(--font-mono);
-    letter-spacing: .08em;
-    color: var(--color-accent-light);
-    margin-bottom: 4px;
-  }
-
-  .plating-readout span {
-    display: block;
-    font: 400 var(--type-caption)/1.5 var(--font-body);
-    color: var(--color-dark-muted);
-  }
-
-  /* ===== CTA ===== */
-  .catalog-cta {
-    padding: clamp(64px, 8vw, 108px) 0;
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  .catalog-cta-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 32px;
-  }
-
-  .catalog-cta p {
-    margin: 14px 0 0;
-    max-width: 56ch;
-    font: 400 var(--type-body)/1.65 var(--font-body);
-    color: var(--color-ink-muted);
-  }
-
-  .cta-primary-btn {
-    min-height: 48px;
-    padding: 0 24px;
-    display: inline-flex;
-    align-items: center;
-    background: var(--color-ink);
-    border: 1px solid var(--color-ink);
-    color: var(--color-dark-ink);
-    font: 500 var(--type-meta)/1 var(--font-mono);
-    letter-spacing: .08em;
-    white-space: nowrap;
-    transition: background-color .2s ease, border-color .2s ease;
-  }
-
-  .cta-primary-btn:hover {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-  }
-
-  /* ===== 响应式（仅下游区块；产品模块的响应式已随首页 ProductGrid 样式引入） ===== */
-  @media (max-width: 900px) {
-    .flow-rail {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: 28px;
-    }
-    .flow-step:nth-child(odd) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .finish-grid,
-    .plating-grid {
-      grid-template-columns: 1fr;
-    }
-    .lab-cards-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 640px) {
-    .desc-desktop {
-      display: none;
-    }
-    .desc-mobile {
-      display: block;
-    }
-    .flow-rail,
-    .pkg-grid,
-    .lab-nav,
-    .lab-cards-grid {
-      grid-template-columns: 1fr;
-    }
-    .flow-step,
-    .flow-step:nth-child(odd) {
-      padding-left: 0;
-      border-left: 0;
-    }
-    .catalog-cta-inner {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .lab-tab {
-      padding: 12px 6px;
-    }
+  .catalog { --gap:clamp(10px,1.2vw,18px); --space-above:clamp(24px,3vw,44px); color-scheme:light; }
+  .catalog :is([id],button,input,textarea,summary) { scroll-margin-top:12px; }
+  .catalog :is(button,a,input,textarea,summary):focus-visible { outline:2px solid var(--color-ink); outline-offset:3px; }
+  .catalog :is(.thread,.chart-unavailable a):hover { text-decoration:underline; text-underline-offset:5px; }
+  .catalog .media img { object-fit:cover; }
+  .catalog .media:has(img:not([hidden]))::before { content:none; }
+  .band { margin-top:var(--flow); }
+  .intro { display:grid; grid-template-columns:40fr 55fr; align-items:center; gap:5%; }
+  .intro h1 { max-width:12ch; }
+  .intro p,.finishes p,.order > div:first-child p,.quote-intro p {
+    font-size:var(--type-lead); margin-top:18px; max-width:42ch;
+  }
+  .composition { position:relative; height:clamp(280px,26vw,395px); }
+  .composition img { position:absolute; object-fit:cover; }
+  .composition img:first-child { width:88%; height:92%; top:0; right:0; }
+  .composition img:last-child {
+    width:35%; height:60%; left:0; bottom:0; border:clamp(5px,.6vw,10px) solid var(--color-plate);
+    box-shadow:0 12px 24px -14px var(--color-hairline-strong);
+  }
+
+  .collections { margin-top:clamp(40px,4.6vw,72px); }
+  .shelves,.effects,.packing-list { display:grid; gap:var(--gap); margin-top:var(--space-above); }
+  .shelves { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .piece { display:block; padding:clamp(7px,.7vw,12px); border:1px solid var(--color-hairline-strong); }
+  .piece:is(:hover,:focus-visible,:target) { border-color:var(--color-ink); }
+  .object { aspect-ratio:1.08; display:grid; place-items:center; }
+  .object svg { width:32%; height:auto; color:var(--color-ink-meta); stroke-width:1; }
+  .object:has(img:not([hidden])) svg { visibility:hidden; }
+  .object .detail { opacity:0; }
+  .piece:focus-visible .detail,.object img[hidden] + .detail { opacity:1; }
+  .catalog .piece h3 { display:flex; justify-content:space-between; gap:4px; margin:15px 4px 0; letter-spacing:-.035em; }
+  .piece h3 span { font-size:var(--type-lead); }
+  .catalog .piece p { margin:6px 4px 8px; font-size:var(--type-caption); line-height:1.45; }
+  @media (hover:hover) {
+    .piece:hover .detail { opacity:1; }
+    .piece:hover h3 span { transform:translate(2px,-2px); }
+  }
+
+  .bench,.finishes,.order,.quote-panel {
+    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); column-gap:clamp(32px,6vw,92px);
+  }
+  .bench { grid-template-rows:auto 1fr; align-items:start; }
+  .selectors { margin-top:var(--space-above); border-top:1px solid var(--color-hairline-strong); }
+  .selectors button {
+    display:flex; text-align:left; width:100%; align-items:center; gap:clamp(10px,1.6vw,24px);
+    font:500 var(--type-subtitle)/1.25 var(--font-display); color:var(--color-ink-muted);
+    border-bottom:1px solid var(--color-hairline-strong); padding:16px 0; min-height:52px;
+  }
+  .selectors button span:first-child { font:400 var(--type-caption)/1.4 var(--font-mono); }
+  .selectors button span:last-child { margin-left:auto; opacity:0; }
+  .selectors button:is([aria-pressed=true],:hover,:focus-visible) { color:var(--color-ink); border-color:currentColor; }
+  .selectors button:is([aria-pressed=true],:hover,:focus-visible) span:last-child { opacity:1; }
+  .samples { grid-area:1/2/3/3; }
+  .bench:has(.selectors[hidden]) article + article { margin-top:32px; }
+  .samples .media { aspect-ratio:1.75; }
+  .catalog .samples h3 { margin-top:20px; font-size:var(--type-reading); }
+  .catalog .samples p { margin-top:10px; max-width:65ch; }
+  .samples .thread,.order .thread { margin-top:8px; }
+  .order details,.compare { border-bottom:1px solid var(--color-hairline-strong); }
+  summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; min-height:52px; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:'+'; font-size:var(--type-subtitle); line-height:1; }
+  details[open] summary::after { content:'−'; }
+  summary:hover { color:var(--color-umber); }
+  .compare > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); padding-block:6px 20px; }
+  .compare .media { aspect-ratio:1.25; }
+  .compare figcaption { padding-top:10px; }
+  .compare p,.effects p { font-size:var(--type-caption); }
+  .finishes { align-items:center; background:var(--color-band); padding:clamp(24px,4vw,60px); }
+  .finishes ul { list-style:none; margin:28px 0 14px; padding:0; }
+  .finishes li { padding-block:12px; border-bottom:1px solid var(--color-hairline-strong); }
+  .chart { display:block; max-width:590px; margin:auto; background:var(--color-plate); }
+  .chart img { display:block; width:100%; height:auto; }
+  .chart-unavailable a { text-decoration:underline; }
+  .effects { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .effects .media { aspect-ratio:1; }
+  .catalog :is(.effects,.packing-list) h3 { margin:14px 0 6px; font-size:var(--type-lead); }
+  .packing-list { grid-template-columns:repeat(12,minmax(0,1fr)); row-gap:clamp(32px,2.6vw,40px); }
+  .packing-list .pack { grid-column:span 3; }
+  .packing-list .pack:nth-child(-n+3) { grid-column:span 4; }
+  .packing-list .media { aspect-ratio:4/3; border:1px solid var(--color-hairline); }
+
+  .order { border-top:1px solid var(--color-hairline-strong); padding-top:24px; align-items:start; }
+  .order details p { padding:0 16px 16px 0; max-width:68ch; }
+  .quote-panel {
+    background:var(--color-band); padding:clamp(24px,4vw,56px); grid-template-columns:1fr 1fr;
+    grid-template-rows:auto 1fr; row-gap:18px; align-items:start;
+  }
+  .contact-options { display:flex; flex-wrap:wrap; gap:10px; grid-column:1; }
+  .contact-options a {
+    display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px;
+    border:1px solid var(--color-ink-meta); border-radius:2px; overflow-wrap:anywhere;
+  }
+  .quote-panel:not(:has(.inquiry:not([hidden]))) { grid-template-rows:auto; align-items:center; }
+  .quote-panel:not(:has(.inquiry:not([hidden]))) .contact-options { grid-column:2; justify-content:center; }
+  .quote-panel:not(:has(.inquiry:not([hidden]))) .contact-options a:first-child,
+  .contact-options a:hover { background:var(--color-ink); color:var(--color-plate); border-color:var(--color-ink); }
+  .contact-options a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .inquiry { grid-area:1/2/3/3; }
+  .inquiry-actions a { padding-block:10px; text-decoration:underline; }
+  .inquiry { display:grid; min-width:0; gap:8px; }
+  .inquiry label { margin-top:4px; font-weight:500; }
+  .inquiry :is(input,textarea) {
+    width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--color-ink-meta); border-radius:2px;
+    color:var(--color-ink); background:var(--color-plate); font:inherit; font-size:var(--type-lead);
+  }
+  .inquiry textarea { resize:vertical; }
+  .inquiry-actions { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+  .inquiry-status:empty { display:none; }
+  .inquiry .primary:disabled { opacity:.65; cursor:default; }
+  .inquiry .primary[hidden] { display:none; }
+  .inquiry-status[data-state=error] { color:var(--color-umber); }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .object .detail { transition:opacity .38s; }
+    .piece h3 span { transition:transform .28s; }
+    .samples article:not([hidden]) { animation:reveal .28s ease-out; }
+  }
+  @keyframes reveal { from { opacity:.55; } }
+  @media (max-width:1100px) {
+    .catalog .piece h3,.selectors button { font-size:var(--type-lead); }
+    .effects { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:24px; }
+    .effects .media { aspect-ratio:1.3; }
+    .finishes { grid-template-columns:1fr 1.2fr; }
+    .finishes li { padding-block:8px; }
+    .quote-panel { column-gap:24px; }
+  }
+  @media (max-width:900px) {
+    .shelves { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .object { aspect-ratio:1.4; }
+    .bench { column-gap:24px; }
+    .selectors button { gap:9px; }
+    .catalog :is(.intro,.finishes,.quote-intro,.order) p { font-size:var(--type-body); }
+  }
+  @media (max-width:760px) {
+    .intro,.finishes,.order,.quote-panel,.bench { grid-template-columns:minmax(0,1fr); gap:22px; }
+    .intro h1 { max-width:none; }
+    .intro p { margin-top:12px; }
+    .composition { height:clamp(160px,48vw,280px); }
+    .composition img:first-child { width:90%; }
+    .methods { display:contents; }
+    .selectors { grid-row:3; margin:0; }
+    .selectors button { padding-block:11px; min-height:46px; }
+    .bench { grid-template-rows:auto auto; }
+    .samples { grid-area:2/1; }
+    .samples .media { aspect-ratio:1.5; }
+    .compare { grid-row:4; }
+    .finishes { padding:22px; }
+    .finishes ul { margin:14px 0 6px; }
+    .effects { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .effects article:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:var(--gap); }
+    .catalog .effects article:last-child h3 { margin-top:0; }
+    .packing-list { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px; }
+    .packing-list .pack,.packing-list .pack:nth-child(-n+3) { grid-column:auto; }
+    .packing-list .pack:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:var(--gap); }
+    .catalog .packing-list .pack:last-child h3 { margin:0; }
+    .quote-panel { grid-template-rows:auto auto; }
+    .inquiry { grid-area:2/1; }
+    .quote-panel:not(:has(.inquiry:not([hidden]))) .contact-options { grid-column:1; justify-content:start; }
+  }
+  @media (max-width:540px) {
+    .object { aspect-ratio:1; }
+    .catalog .piece h3 { font-size:var(--type-body); margin:10px 1px 4px; }
+    .piece h3 span,.piece p { display:none; }
+    .catalog .packing-list h3 { font-size:var(--type-body); margin:10px 0 0; }
+    .contact-options a { width:100%; }
   }
 </style>
 
 <script>
-  // 3) 表面处理滤镜选择器
-  const finishCopy: Record<string, string> = {
-    antique: 'Hand-relieved dark oxidized recesses paired with brushed bronze highlights to accentuate 3D relief.',
-    silver: 'A clean, bright metallic surface that gives fine lines and crisp lettering a contemporary architectural feel.',
-    black: 'A deep gunmetal mirror tone creating dramatic contrast against bright hard enamel and polished edges.',
-    gold: 'Micro-blasted 24K satin gold plating that diffuses glare while preserving warm precious-metal presence.',
-  };
-  const finishDescription = document.getElementById('finishDescription');
-  const visual = document.querySelector<HTMLElement>('.finish-visual');
-  document.querySelectorAll<HTMLButtonElement>('.finish-option').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.finish-option').forEach((item) => item.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      const key = btn.dataset.finish || 'antique';
-      if (finishDescription) finishDescription.textContent = finishCopy[key] || '';
-      if (visual) visual.setAttribute('data-finish', key);
-    })
-  );
+  const page = document.querySelector<HTMLElement>('.catalog')!;
+  const selector = page.querySelector<HTMLElement>('.selectors')!;
+  const methods = [...selector.querySelectorAll('button')];
+  const samples = [...page.querySelectorAll<HTMLElement>('.samples article')];
+  function chooseMethod(index:number) {
+    methods.forEach((button,i) => {
+      button.setAttribute('aria-pressed',String(i===index));
+      samples[i].hidden = i!==index;
+    });
+  }
+  methods.forEach((button,i) => button.addEventListener('click',() => {
+    chooseMethod(i);
+    if (matchMedia('(max-width:760px)').matches && samples[i].getBoundingClientRect().top < 80) {
+      samples[i].scrollIntoView({ block:'start' });
+    }
+  }));
+  chooseMethod(0);
+  selector.hidden = false;
 
-  // 4) 4-Tab 工艺矩阵
-  const labTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.lab-tab'));
-  const labPanes = Array.from(document.querySelectorAll<HTMLElement>('.lab-pane'));
-  labTabs.forEach((tab) =>
-    tab.addEventListener('click', () => {
-      labTabs.forEach((item) => {
-        item.classList.remove('active');
-        item.setAttribute('aria-selected', 'false');
-      });
-      labPanes.forEach((pane) => pane.classList.remove('active'));
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      document.getElementById(tab.dataset.pane || '')?.classList.add('active');
-    })
-  );
+  page.querySelectorAll<HTMLImageElement>('.chart img,.media img').forEach(img => {
+    const unavailable = () => {
+      img.hidden = true;
+      if (img.parentElement?.classList.contains('chart')) {
+        img.parentElement.hidden = true;
+        page.querySelector<HTMLElement>('.chart-unavailable')!.hidden = false;
+      }
+    };
+    img.addEventListener('error',unavailable);
+    if (img.complete && !img.naturalWidth) unavailable();
+  });
 
-  // 5) 电镀色板切换
-  const swatchBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.swatch-btn'));
-  const platingFrame = document.getElementById('platingFrame');
-  const platingCode = document.getElementById('platingCode');
-  const platingDesc = document.getElementById('platingDesc');
-  swatchBtns.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      swatchBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      if (platingCode && btn.dataset.code) platingCode.textContent = btn.dataset.code;
-      if (platingDesc && btn.dataset.desc) platingDesc.textContent = btn.dataset.desc;
-      if (platingFrame && btn.dataset.filter) platingFrame.style.filter = btn.dataset.filter;
-    })
-  );
+  const form = page.querySelector<HTMLFormElement>('.inquiry');
+  if (form && form.dataset.endpoint) {
+    const url = form.dataset.endpoint;
+    form.hidden = false;
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const message = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    const status = form.querySelector<HTMLElement>('.inquiry-status')!;
+    submit.disabled = false;
+    message.addEventListener('input',()=>message.setCustomValidity(''));
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (submit.disabled) return;
+      if (!message.value.trim()) {
+        message.setCustomValidity('Tell us a little about what you want to make.');
+        message.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      submit.disabled = true;
+      form.setAttribute('aria-busy','true');
+      submit.textContent = 'Sending…';
+      status.dataset.state = 'pending';
+      status.textContent = '';
+      try {
+        const response = await fetch(url,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify({
+            email:String(data.get('email')).trim(),
+            message:message.value.trim(),
+            website:String(data.get('website')),
+          }),
+          credentials:'omit',
+          redirect:'error',
+          signal:AbortSignal.timeout(15000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error('Inquiry not confirmed');
+        form.reset();
+        status.dataset.state = 'success';
+        status.textContent = 'Inquiry received. We’ll reply to your email.';
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'We couldn’t confirm delivery. Try again or contact us by email.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Request a quote';
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
 </script>
