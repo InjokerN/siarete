@@ -1,0 +1,2461 @@
+<!DOCTYPE html><meta charset="utf-8"><style>/* ==========================================================================
+   FONTS — 自托管，零外部请求。文件位于 src/assets/fonts/，用相对路径引用，
+   由 Vite/Astro 自动处理 base 与 hash，不硬编码部署路径。
+   ========================================================================== */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   DESIGN TOKENS — 全站唯一来源（两层：调色板/尺度层 → 语义层）
+   ========================================================================== */
+:root {
+  /* ===== 1. 高对比冷瓷白 + 精密铸造黑调色板（商业定制感，去灰闷与杂志暖感） ===== */
+  --palette-d9dce0: #f7f8fa;
+  --palette-cfd3d8: #eceff4;
+  --palette-e6e8eb: #ffffff;
+  --palette-eff1f3: #f1f4f8;
+  --palette-141619: #111317;
+  --palette-434952: #424854;
+  --palette-525a65: #59616e;
+  --palette-1c2026: #14171c;
+  --palette-6e522e: #7a5a30;
+  --palette-1f6b47: #1f6b47;
+
+  --palette-a-141619-06: rgba(17, 19, 23, .05);
+  --palette-a-141619-13: rgba(17, 19, 23, .11);
+  --palette-a-141619-14: rgba(17, 19, 23, .12);
+  --palette-a-141619-18: rgba(17, 19, 23, .16);
+  --palette-a-141619-24: rgba(17, 19, 23, .22);
+  --palette-a-d9dce0-92: rgba(247, 248, 250, .94);
+  --palette-a-6e522e-18: rgba(122, 90, 48, .18);
+  --palette-a-6e522e-45: rgba(122, 90, 48, .45);
+  --palette-a-1c2026-84: rgba(20, 23, 28, .84);
+  --palette-a-1c2026-44: rgba(20, 23, 28, .44);
+  --palette-a-1c2026-08: rgba(20, 23, 28, .08);
+  --palette-a-1c2026-56: rgba(20, 23, 28, .56);
+  --palette-a-111419-92: rgba(17, 20, 25, .92);
+  --palette-a-f4f6f8-82: rgba(244, 246, 248, .82);
+  --palette-a-ffffff-18: rgba(255, 255, 255, .18);
+  --palette-a-ffffff-32: rgba(255, 255, 255, .32);
+
+  /* ===== 2. 既有调色板与 Phase 2 二级页兼容保留层 ===== */
+  --palette-17191c: #17191c;
+  --palette-c3c0b9: #c3c0b9;
+  --palette-101113: #101113;
+  --palette-aaa69e: #aaa69e;
+  --palette-433b2d: #433b2d;
+  --palette-7777nan: #777;
+  --palette-242629: #242629;
+  --palette-a-000000-53: #0008;
+  --palette-eeeenan: #eee;
+  --palette-2222nan: #222;
+  --palette-0b0d11: #0b0d11;
+  --palette-1111nan: #111;
+  --palette-f4f6f8: #f4f6f8;
+  --palette-848e98: #848e98;
+  --palette-2a3036: #2a3036;
+  --palette-b99a68: #b99a68;
+  --palette-d1b789: #d1b789;
+  --palette-8b95a5: #8b95a5;
+  --palette-b0d3e6: #b0d3e6;
+  --palette-1b222b: #1b222b;
+  --palette-ffffnan: #fff;
+  --palette-b86f4c: #b86f4c;
+  --palette-0000nan: #000;
+  --palette-7fcfa3: #7fcfa3;
+  --palette-d7dce1: #d7dce1;
+  --palette-25d366: #25d366;
+  --palette-5a636d: #5a636d;
+  --palette-a-ffffff-09: rgba(255,255,255,.09);
+  --palette-a-07080a-86: rgba(7,8,10,.86);
+  --palette-a-ffffff-22: rgba(255,255,255,.22);
+  --palette-a-0c0d0e-92: rgba(12,13,14,.92);
+  --palette-a-0c0d0e-72: rgba(12,13,14,.72);
+  --palette-a-0c0d0e-20: rgba(12,13,14,.2);
+  --palette-a-0c0d0e-82: rgba(12,13,14,.82);
+  --palette-a-eeeae2-72: rgba(238,234,226,.72);
+  --palette-a-eeeae2-65: rgba(238,234,226,.65);
+  --palette-a-ffffff-03: rgba(255,255,255,.025);
+  --palette-a-0c0d0e-55: rgba(12,13,14,.55);
+  --palette-a-141414-55: rgba(20,20,20,.55);
+  --palette-a-0b0c0d-94: rgba(11,12,13,.94);
+  --palette-a-0b0c0d-74: rgba(11,12,13,.74);
+  --palette-a-0b0c0d-40: rgba(11,12,13,.4);
+  --palette-a-0b0c0d-90: rgba(11,12,13,.9);
+  --palette-a-eeeae2-70: rgba(238,234,226,.7);
+  --palette-a-eeeae2-17: rgba(238,234,226,.17);
+  --palette-a-b99a68-10: rgba(185,154,104,.1);
+  --palette-a-b99a68-60: rgba(185,154,104,.6);
+  --palette-a-eeeae2-25: rgba(238,234,226,.25);
+  --palette-a-b99a68-08: rgba(185,154,104,.08);
+  --palette-a-141414-50: rgba(20,20,20,.5);
+  --palette-a-b99a68-65: rgba(185,154,104,.65);
+  --palette-a-080a0e-84: rgba(8,10,14,.84);
+  --palette-a-080a0e-48: rgba(8,10,14,.48);
+  --palette-a-080a0e-08: rgba(8,10,14,.08);
+  --palette-a-080a0e-52: rgba(8,10,14,.52);
+  --palette-a-0a0b0c-92: rgba(10,11,12,.92);
+  --palette-a-0a0b0c-62: rgba(10,11,12,.62);
+  --palette-a-0a0b0c-22: rgba(10,11,12,.22);
+  --palette-a-0a0b0c-86: rgba(10,11,12,.86);
+  --palette-a-000000-45: rgba(0,0,0,.45);
+  --palette-a-eeeae2-45: rgba(238,234,226,.45);
+  --palette-a-0a0b0c-90: rgba(10,11,12,.9);
+  --palette-a-0a0b0c-56: rgba(10,11,12,.56);
+  --palette-a-0a0b0c-15: rgba(10,11,12,.15);
+  --palette-a-000000-35: rgba(0,0,0,.35);
+  --palette-a-000000-24: rgba(0,0,0,.24);
+  --palette-a-b99a68-55: rgba(185,154,104,.55);
+  --palette-a-08090a-94: rgba(8,9,10,.94);
+  --palette-a-08090a-08: rgba(8,9,10,.08);
+  --palette-a-0f1011-88: rgba(15,16,17,.88);
+  --palette-a-ffffff-14: rgba(255,255,255,.14);
+  --palette-a-ffffff-25: rgba(255,255,255,.25);
+  --palette-a-000000-85: rgba(0,0,0,.85);
+  --palette-a-0c0d0e-90: rgba(12,13,14,.9);
+  --palette-a-0c0d0e-84: rgba(12,13,14,.84);
+  --palette-a-111111-68: rgba(17,17,17,.68);
+  --palette-a-08090a-60: rgba(8,9,10,.6);
+  --palette-a-ffffff-28: rgba(255,255,255,.28);
+  --palette-a-0f1011-92: rgba(15,16,17,.92);
+  --palette-a-b99a68-50: rgba(185,154,104,.5);
+  --palette-a-0a0b0c-68: rgba(10,11,12,.68);
+  --palette-a-0a0b0c-28: rgba(10,11,12,.28);
+  --palette-a-0a0b0c-88: rgba(10,11,12,.88);
+  --palette-a-ffffff-06: rgba(255,255,255,.06);
+  --palette-a-b99a68-18: rgba(185,154,104,.18);
+  --palette-a-d1b789-65: rgba(209,183,137,.65);
+  --palette-a-000000-16: rgba(0,0,0,.16);
+  --palette-a-eeeae2-14: rgba(238,234,226,.14);
+  --palette-a-8ab4cc-50: rgba(138,180,204,.5);
+  --palette-a-0b0f13-72: rgba(11,15,19,.72);
+  --palette-a-080a0e-86: rgba(8,10,14,.86);
+  --palette-a-080a0e-50: rgba(8,10,14,.5);
+  --palette-a-080a0e-10: rgba(8,10,14,.1);
+  --palette-a-080a0e-56: rgba(8,10,14,.56);
+  --palette-a-000000-28: rgba(0,0,0,.28);
+  --palette-a-ffffff-35: rgba(255,255,255,.35);
+  --palette-a-8fa9ba-08: rgba(143,169,186,.08);
+  --palette-a-0e1013-45: rgba(14,16,19,.45);
+  --palette-a-101215-78: rgba(16,18,21,.78);
+  --palette-a-8ab4cc-35: rgba(138,180,204,.35);
+  --palette-a-8fa9ba-06: rgba(143,169,186,.055);
+  --palette-a-0e1013-32: rgba(14,16,19,.32);
+  --palette-a-101215-84: rgba(16,18,21,.84);
+  --palette-a-0a0c0f-48: rgba(10,12,15,.48);
+  --palette-a-0e1013-86: rgba(14,16,19,.86);
+  --palette-a-b8d2e2-05: rgba(184,210,226,.045);
+  --palette-a-8fa9ba-22: rgba(143,169,186,.22);
+  --palette-a-8fa9ba-32: rgba(143,169,186,.32);
+  --palette-a-000000-55: rgba(0,0,0,.55);
+  --palette-a-000000-08: rgba(0,0,0,.08);
+  --palette-a-c3cdd8-16: rgba(195,205,216,.16);
+  --palette-a-d7dce1-42: rgba(215,220,225,.42);
+  --palette-a-090a0c-86: rgba(9,10,12,.86);
+  --palette-a-090a0c-50: rgba(9,10,12,.5);
+  --palette-a-090a0c-10: rgba(9,10,12,.1);
+  --palette-a-090a0c-56: rgba(9,10,12,.56);
+  --palette-a-d7dce1-32: rgba(215,220,225,.32);
+  --palette-a-0a0c0f-85: rgba(10,12,15,.85);
+  --palette-a-ffffff-12: rgba(255,255,255,.12);
+  --palette-a-0b0f13-95: rgba(11,15,19,.95);
+  --palette-a-0b0f13-86: rgba(11,15,19,.86);
+  --palette-a-0b0f13-62: rgba(11,15,19,.62);
+  --palette-a-0d1115-86: rgba(13,17,21,.86);
+  --palette-a-0d1115-99: rgba(13,17,21,.99);
+  --palette-a-92a6ba-08: rgba(146,166,186,.075);
+  --palette-a-92a6ba-00: rgba(146,166,186,0);
+  --palette-a-ffffff-00: rgba(255,255,255,0);
+  --palette-a-0b0e12-00: rgba(11,14,18,0);
+  --palette-a-0b0e12-62: rgba(11,14,18,.62);
+  --palette-a-12161c-86: rgba(18,22,28,.86);
+  --palette-a-000000-32: rgba(0,0,0,.32);
+  --palette-a-1c222a-96: rgba(28,34,42,.96);
+  --palette-a-25d366-45: rgba(37,211,102,.45);
+  --palette-a-0b0e12-30: rgba(11,14,18,.30);
+  --palette-a-06080b-72: rgba(6,8,11,.72);
+  --palette-a-canvas-00: rgba(247, 248, 250, 0);
+  --palette-a-canvas-16: rgba(247, 248, 250, .16);
+  --palette-a-canvas-42: rgba(247, 248, 250, .42);
+  --palette-a-canvas-72: rgba(247, 248, 250, .72);
+  --palette-a-canvas-92: rgba(247, 248, 250, .92);
+  --palette-a-foundry-76: rgba(16, 19, 24, .76);
+  --palette-a-foundry-86: rgba(16, 19, 24, .86);
+  --palette-a-foundry-92: rgba(16, 19, 24, .92);
+  --palette-a-bronze-14: rgba(209, 183, 137, .14);
+  --palette-a-bronze-28: rgba(209, 183, 137, .28);
+  --palette-a-ink-04: rgba(17, 19, 23, .04);
+  --palette-a-ink-08: rgba(17, 19, 23, .08);
+
+  /* ===== 3. 语义颜色层（工业浅锡灰系统，可供全站继承） ===== */
+  --color-nav-surface: var(--palette-a-d9dce0-92);
+  --color-canvas: var(--palette-d9dce0);
+  --color-band: var(--palette-cfd3d8);
+  --color-plate: var(--palette-e6e8eb);
+  --color-plate-hover: var(--palette-eff1f3);
+  --color-ink: var(--palette-141619);
+  --color-ink-muted: var(--palette-434952);
+  --color-ink-meta: var(--palette-525a65);
+  --color-accent: var(--palette-6e522e);
+  --color-accent-light: var(--palette-d1b789);
+  --color-hairline: var(--palette-a-141619-13);
+  --color-hairline-strong: var(--palette-a-141619-24);
+  --color-foundry: var(--palette-1c2026);
+  --color-foundry-glass: var(--palette-a-foundry-86);
+  --color-foundry-glass-soft: var(--palette-a-foundry-76);
+  --color-foundry-glass-strong: var(--palette-a-foundry-92);
+  --color-dark-ink: var(--palette-f4f6f8);
+  --color-dark-muted: var(--palette-a-f4f6f8-82);
+  --color-dark-hairline: var(--palette-a-ffffff-14);
+  --color-dark-hairline-strong: var(--palette-a-ffffff-25);
+  --color-accent-glow: var(--palette-a-bronze-14);
+  --color-accent-ring: var(--palette-a-bronze-28);
+  --color-blueprint-line: var(--palette-a-ink-08);
+  --color-blueprint-faint: var(--palette-a-ink-04);
+  /* 雾白展厅聚光遮罩：斑外灰白半透明雾面（非黑），供 about / products 沉浸页共享 */
+  --color-haze-veil: color-mix(in srgb, var(--color-band) 92%, transparent);
+  --color-haze-veil-soft: color-mix(in srgb, var(--color-band) 58%, transparent);
+  --color-success: var(--palette-1f6b47);
+
+  /* 外壳深色基础（Phase 2 二级页未改版前维持可用，首页由 .surface-pewter 切换为浅锡灰一体化） */
+  --color-bg: var(--palette-0b0d11);
+  --color-text: var(--palette-f4f6f8);
+  --color-muted: var(--palette-aaa69e);
+  --color-gold: var(--palette-f4f6f8);
+  --color-decor: var(--palette-848e98);
+  --color-eyebrow: var(--palette-8b95a5);
+
+  /* 二级页暖金主题（Phase 2 前保留） */
+  --color-bg-warm: var(--palette-101113);
+  --color-panel-warm: var(--palette-17191c);
+  --color-panel-2-warm: var(--palette-242629);
+  --color-text-warm: var(--palette-f4f6f8);
+  --color-muted-warm: var(--palette-aaa69e);
+  --color-dim-warm: var(--palette-5a636d);
+  --color-gold-warm: var(--palette-b99a68);
+  --color-gold-warm-light: var(--palette-d1b789);
+  --color-line-warm: var(--palette-a-eeeae2-14);
+
+  /* ===== 4. 字体族 ===== */
+  --font-mono: 'DM Mono', 'DM Mono Fallback', ui-monospace, monospace;
+  --font-body: 'Inter', 'Inter Fallback', Arial, sans-serif;
+  --font-display: 'Space Grotesk', 'Space Grotesk Fallback', Arial, sans-serif;
+
+  /* ===== 5. 字号尺度层（严格 12px 起底，正文 15px） ===== */
+  --fs-micro: 12px;
+  --fs-note: 13px;
+  --fs-body: 15px;
+  --fs-lead: 17px;
+  --fs-card: 22px;
+  --fs-sub: 26px;
+  --fs-feature: clamp(24px, 2.35vw, 34px);
+  --fs-section: clamp(28px, 3.8vw, 48px);
+  --fs-hero-title: clamp(42px, 6.2vw, 84px);
+  --fs-hero: clamp(56px, 8.5vw, 132px);
+
+  /* ===== 6. 字号语义层（组件与页面唯一引用层） ===== */
+  --type-hero: var(--fs-hero-title);
+  --type-display: var(--fs-hero);
+  --type-section-title: var(--fs-section);
+  --type-feature: var(--fs-feature);
+  --type-stat: var(--fs-section);
+  --type-brand: var(--fs-section);
+  --type-brand-sub: var(--fs-card);
+  --type-subtitle-lg: var(--fs-section);
+  --type-subtitle: var(--fs-card);
+  --type-subtitle-sm: var(--fs-sub);
+  --type-body: var(--fs-body);
+  --type-lead: var(--fs-lead);
+  --type-caption: var(--fs-note);
+  --type-meta: var(--fs-micro);
+  --type-quote: var(--fs-card);
+  --type-quote-lg: var(--fs-section);
+  --type-table: var(--fs-note);
+  --type-nav: var(--fs-lead);
+
+  /* ===== 7. 布局尺度 ===== */
+  --layout-edge: max(20px, calc((100% - var(--layout-max)) / 2));
+  --layout-max: 1400px;
+  --layout-gutter: clamp(22px, 5vw, 72px);
+  --section-space: clamp(88px, 9vw, 136px);
+
+  color-scheme: dark;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --fs-card: 18px;
+    --fs-sub: 22px;
+    --fs-section: clamp(26px, 7vw, 34px);
+    --fs-hero-title: clamp(34px, 9.5vw, 52px);
+    --fs-hero: clamp(40px, 11vw, 64px);
+    --section-space: 72px;
+  }
+}
+
+/* ==========================================================================
+   BASE & BROWSER SURFACES
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 var(--type-body)/1.7 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-dark-ink);
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  caret-color: var(--color-accent);
+}
+
+button {
+  font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.wrap {
+  width: min(var(--layout-max), calc(100% - 100px));
+  margin: auto;
+}
+
+@media (max-width: 1050px) {
+  .wrap {
+    width: calc(100% - 60px);
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    width: calc(100% - 40px);
+  }
+  :root {
+    --layout-edge: 20px;
+  }
+}
+
+/* ==========================================================================
+   SHARED SITE CHROME (默认兼容深色二级页，.surface-pewter 下切入浅锡灰一体化外壳)
+   ========================================================================== */
+.header {
+  height: 82px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease, color .28s ease;
+}
+
+.header-inner {
+  height: 100%;
+  padding-inline: var(--layout-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  font: 700 var(--type-brand)/.8 var(--font-display);
+  letter-spacing: -.04em;
+  color: var(--color-text);
+}
+
+.brand-word {
+  font: 700 var(--type-lead) var(--font-display);
+  letter-spacing: .16em;
+  color: var(--color-text);
+}
+
+.brand-word small {
+  display: block;
+  font: 400 var(--type-meta) var(--font-mono);
+  letter-spacing: .18em;
+  color: var(--palette-8b95a5);
+  margin-top: 4px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav a {
+  font: 400 var(--type-nav) var(--font-mono);
+  letter-spacing: .04em;
+  color: var(--palette-c3c0b9);
+  transition: color .2s ease;
+}
+
+.nav a.is-active {
+  color: var(--color-text);
+  box-shadow: inset 0 -1px 0 var(--color-decor);
+}
+
+.nav a:hover,
+.footer a:hover {
+  color: var(--color-decor);
+}
+
+.header-cta {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--palette-a-8ab4cc-50);
+  border-radius: 0;
+  color: var(--palette-d7dce1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 var(--type-caption) var(--font-body);
+  letter-spacing: .04em;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.header-cta:hover {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--palette-101113);
+}
+
+.menu-toggle,
+.mobile-quote {
+  display: none;
+}
+
+.menu-toggle .close-icon {
+  display: none;
+}
+
+.menu-toggle[aria-expanded="true"] .menu-icon {
+  display: none;
+}
+
+.menu-toggle[aria-expanded="true"] .close-icon {
+  display: block;
+}
+
+/* Footer */
+.footer {
+  background: var(--palette-0b0d11);
+  border-top: 1px solid var(--palette-1b222b);
+  padding-top: 44px;
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr 1.3fr .9fr;
+  gap: 28px;
+  padding-bottom: 34px;
+}
+
+.footer-brand p {
+  max-width: 310px;
+  font-size: var(--type-body);
+  line-height: 1.75;
+  color: var(--palette-8b95a5);
+  margin: 14px 0 0;
+}
+
+.footer .brand {
+  opacity: .85;
+  transition: opacity .2s ease;
+}
+
+.footer .brand:hover {
+  opacity: 1;
+}
+
+.footer .brand-mark {
+  font-size: var(--type-brand);
+  color: var(--color-text);
+}
+
+.footer .brand-word {
+  font-size: var(--type-brand-sub);
+  letter-spacing: .14em;
+  color: var(--color-text);
+}
+
+.footer .brand-word small {
+  font-size: var(--type-meta);
+  color: var(--color-muted);
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.footer-col > b {
+  font: 500 var(--type-caption) var(--font-mono);
+  letter-spacing: .12em;
+  color: var(--color-decor);
+  margin-bottom: 1px;
+}
+
+.footer-col a,
+.footer-col span {
+  font-size: var(--type-body);
+  color: var(--color-muted);
+  transition: color .2s ease;
+}
+
+/* COMPANY：6 项排成两列（2 列 × 3 行），标题与内容间距收紧 */
+.footer-company-links {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 9px 18px;
+}
+
+/* PRODUCTS：两列，每格强制单行不折行（长名称如 Cufflinks & Tie Clips 亦不换行） */
+.footer-col-products .footer-products {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 9px 20px;
+}
+
+.footer-products a {
+  white-space: nowrap;
+}
+
+.footer-main > .footer-col:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--palette-1b222b);
+  display: block;
+  max-width: 100%;
+  padding: 18px 36px 26px;
+  color: var(--palette-848e98);
+  font: 400 var(--type-meta)/1.75 var(--font-body);
+  text-align: center;
+}
+
+.footer-bottom p {
+  margin: 0;
+}
+
+/* Quote Dialog */
+.quote-dialog {
+  width: min(560px, calc(100% - 40px));
+  border: 1px solid var(--palette-a-ffffff-14);
+  background: var(--palette-17191c);
+  color: var(--color-text);
+  padding: 0;
+}
+
+.quote-dialog::backdrop {
+  background: var(--palette-a-06080b-72);
+}
+
+.quote-dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--palette-a-ffffff-09);
+}
+
+.quote-dialog-head h2 {
+  margin: 0;
+  font: 600 var(--type-subtitle) var(--font-display);
+}
+
+.quote-dialog-close {
+  background: none;
+  border: 0;
+  color: var(--color-muted);
+  font-size: var(--type-subtitle-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.quote-dialog-body {
+  padding: 28px 24px;
+  font-size: var(--type-body);
+  color: var(--color-muted);
+}
+
+/* Floating Action Buttons */
+.fab-stack {
+  position: fixed;
+  right: clamp(14px, 2.2vw, 26px);
+  bottom: clamp(14px, 2.2vw, 26px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.fab {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--palette-a-ffffff-14);
+  border-radius: 0;
+  background: var(--palette-a-12161c-86);
+  color: var(--palette-d7dce1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 18px var(--palette-a-000000-32);
+  transition: background .25s ease, border-color .25s ease, color .25s ease, opacity .3s ease, transform .3s ease, visibility .3s;
+}
+
+.fab:hover {
+  background: var(--palette-a-1c222a-96);
+  border-color: var(--palette-a-ffffff-28);
+  color: var(--palette-ffffnan);
+}
+
+.fab svg {
+  width: 18px;
+  height: 18px;
+}
+
+.fab-wa svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.fab-wa:hover {
+  color: var(--palette-25d366);
+  border-color: var(--palette-a-25d366-45);
+}
+
+.fab-top {
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+}
+
+.fab-top.is-shown {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+.fab-wa {
+  opacity: 0;
+  transform: translateY(-8px);
+  visibility: hidden;
+}
+
+.fab-wa.is-shown {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+
+/* Custom Overlay Scrollbar */
+.overlay-scrollbar-thumb {
+  position: fixed;
+  top: 0;
+  right: 4px;
+  z-index: 9999;
+  width: 4px;
+  height: 48px;
+  border-radius: 999px;
+  background-color: var(--palette-5a636d);
+  opacity: 0;
+  pointer-events: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translate3d(0, 0, 0);
+  transition: background-color .15s ease, opacity .2s ease;
+  will-change: transform;
+}
+
+.overlay-scrollbar-thumb.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlay-scrollbar-thumb::before {
+  content: "";
+  position: absolute;
+  inset: -4px -4px;
+}
+
+.overlay-scrollbar-thumb:hover {
+  background-color: var(--palette-8b95a5);
+}
+
+.overlay-scrollbar-thumb.is-dragging,
+.overlay-scrollbar-thumb:active {
+  background-color: var(--palette-d7dce1);
+  cursor: grabbing;
+}
+
+@media (pointer: coarse) {
+  .overlay-scrollbar-thumb.is-visible {
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1050px) {
+  .nav {
+    gap: 20px;
+  }
+  .footer-main {
+    gap: 28px;
+  }
+  .footer-company-links {
+    grid-template-columns: repeat(2, max-content);
+  }
+  .footer-col-products .footer-products {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    height: 68px;
+  }
+  .brand-mark {
+    font-size: var(--type-subtitle-sm);
+  }
+  .header-cta {
+    display: none;
+  }
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    color: var(--color-text);
+    cursor: pointer;
+    padding: 6px;
+  }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    padding: 16px 20px 22px;
+    background: var(--palette-17191c);
+    border-bottom: 1px solid var(--palette-2a3036);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .nav-open {
+    display: flex;
+  }
+  .nav a {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--palette-2a3036);
+  }
+  .nav a.is-active {
+    background: var(--palette-a-ffffff-03);
+    box-shadow: inset 3px 0 0 var(--color-decor);
+    padding-left: 12px;
+  }
+  .nav .mobile-quote {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--color-decor);
+    border-bottom: 0;
+  }
+  .fab {
+    width: 42px;
+    height: 42px;
+  }
+  .footer {
+    padding-top: 48px;
+  }
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 20px;
+    padding-bottom: 40px;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-main > .footer-col:last-child {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .footer-bottom {
+    text-align: left;
+    padding: 20px 0 124px;
+  }
+  .footer-bottom p {
+    margin: 0;
+    max-width: none;
+  }
+}
+
+/* ==========================================================================
+   HOME / 浅锡灰全站外壳 (body.surface-pewter) — 工业浅锡灰连续系统（单层架构，无历史重叠覆盖）
+   ========================================================================== */
+.surface-pewter {
+  color-scheme: light;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+
+  /* Phase 2：二级页暖金 token 统一重映射到首页浅锡灰语义层。
+     5 个二级页中所有 var(--color-*-warm) 引用无需逐条改写即继承首页视觉。 */
+  --color-bg-warm: var(--color-canvas);
+  --color-panel-warm: var(--color-plate);
+  --color-panel-2-warm: var(--color-band);
+  --color-text-warm: var(--color-ink);
+  --color-muted-warm: var(--color-ink-muted);
+  --color-dim-warm: var(--color-ink-meta);
+  --color-gold-warm: var(--color-accent);
+  --color-gold-warm-light: var(--color-accent);
+  --color-line-warm: var(--color-hairline);
+
+  /* 二级页内联样式中散落的旧深色 palette 别名 → 首页浅色语义层。
+     这些别名首页自身不引用（首页仅用 a-1c2026 / a-141619 / a-6e522e / a-d9dce0 / a-ffffff-32），
+     在此重映射可一次性统一二级页正文色，无需逐条改写 5 个页面。 */
+  --palette-17191c: var(--color-plate);
+  --palette-101113: var(--color-canvas);
+  --palette-242629: var(--color-band);
+  --palette-0b0d11: var(--color-band);
+  --palette-1b222b: var(--color-hairline);
+  --palette-2a3036: var(--color-hairline-strong);
+  --palette-433b2d: var(--color-accent);
+  --palette-848e98: var(--color-ink-meta);
+  --palette-5a636d: var(--color-ink-meta);
+  --palette-8b95a5: var(--color-ink-meta);
+  --palette-aaa69e: var(--color-ink-muted);
+  --palette-c3c0b9: var(--color-ink-muted);
+  --palette-d7dce1: var(--color-ink-muted);
+  --palette-b99a68: var(--color-accent);
+  --palette-b86f4c: var(--color-accent);
+  --palette-a-b99a68-08: var(--palette-a-141619-06);
+  --palette-a-b99a68-10: var(--palette-a-141619-06);
+  --palette-a-b99a68-18: var(--palette-a-141619-06);
+  --palette-a-b99a68-50: var(--palette-a-141619-18);
+  --palette-a-b99a68-55: var(--palette-a-141619-18);
+  --palette-a-b99a68-60: var(--palette-a-141619-18);
+  --palette-a-b99a68-65: var(--palette-a-141619-18);
+  --palette-a-eeeae2-14: var(--color-hairline);
+  --palette-a-eeeae2-17: var(--color-hairline);
+  --palette-a-eeeae2-25: var(--color-hairline-strong);
+  --palette-a-eeeae2-45: var(--color-ink-muted);
+  --palette-a-eeeae2-65: var(--color-ink-muted);
+  --palette-a-eeeae2-70: var(--color-ink-muted);
+  --palette-a-eeeae2-72: var(--color-ink-muted);
+  --palette-a-ffffff-03: var(--palette-a-141619-06);
+  --palette-a-ffffff-06: var(--palette-a-141619-06);
+  --palette-a-ffffff-09: var(--palette-a-141619-06);
+  --palette-a-141414-50: var(--palette-a-141619-24);
+  --palette-a-141414-55: var(--palette-a-141619-24);
+  --palette-a-000000-24: var(--color-hairline);
+  --palette-a-000000-35: var(--color-hairline-strong);
+  --palette-a-000000-45: var(--color-hairline-strong);
+  --palette-a-000000-53: var(--palette-a-141619-24);
+  --palette-a-000000-85: var(--palette-a-141619-18);
+}
+
+/* 1) 顶栏与浅色外壳一体化：Hero 上方透明白字，滚出 Hero 或展开菜单切为浅锡灰磨砂底 */
+.surface-pewter .header {
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom: 1px solid transparent;
+}
+
+.surface-pewter .header .brand-mark,
+.surface-pewter .header .brand-word,
+.surface-pewter .header .menu-toggle {
+  color: var(--color-dark-ink);
+}
+
+.surface-pewter .header .brand-word small {
+  color: var(--color-dark-muted);
+}
+
+.surface-pewter .header .nav a {
+  color: var(--color-dark-muted);
+}
+
+.surface-pewter .header .nav a.is-active,
+.surface-pewter .header .nav a:hover {
+  color: var(--color-dark-ink);
+}
+
+.surface-pewter .header .nav a.is-active {
+  box-shadow: inset 0 -1px 0 var(--color-accent-light);
+}
+
+.surface-pewter .header .header-cta {
+  color: var(--color-dark-ink);
+  border-color: var(--palette-a-ffffff-32);
+}
+
+.surface-pewter .header .header-cta:hover {
+  background: var(--color-dark-ink);
+  border-color: var(--color-dark-ink);
+  color: var(--color-ink);
+}
+
+/* 滚动态：抬升标本板（浅铝面 + 顶边高光 + 古铜游标 + 古铜底边 + 克制投影），
+   以明度差与实体感替代原先与画布同色的半透明叠加 */
+.surface-pewter .header.is-scrolled,
+.surface-pewter .header.is-menu-open {
+  background: var(--color-plate);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 2px solid var(--color-accent);
+  box-shadow: inset 0 1px 0 var(--palette-a-ffffff-18), 0 6px 18px var(--palette-a-141619-14);
+}
+
+/* 品牌左侧古铜游标：卡尺零位般的签名细节，仅在滚动态出现 */
+.surface-pewter .header.is-scrolled .brand,
+.surface-pewter .header.is-menu-open .brand {
+  position: relative;
+}
+.surface-pewter .header.is-scrolled .brand::before,
+.surface-pewter .header.is-menu-open .brand::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 22px;
+  background: var(--color-accent);
+}
+
+.surface-pewter .header.is-scrolled .brand-mark,
+.surface-pewter .header.is-scrolled .brand-word,
+.surface-pewter .header.is-scrolled .menu-toggle,
+.surface-pewter .header.is-menu-open .brand-mark,
+.surface-pewter .header.is-menu-open .brand-word,
+.surface-pewter .header.is-menu-open .menu-toggle {
+  color: var(--color-ink);
+}
+
+.surface-pewter .header.is-scrolled .brand-word small,
+.surface-pewter .header.is-menu-open .brand-word small {
+  color: var(--color-ink-meta);
+}
+
+.surface-pewter .header.is-scrolled .nav a {
+  color: var(--color-ink-muted);
+}
+
+.surface-pewter .header.is-scrolled .nav a.is-active,
+.surface-pewter .header.is-scrolled .nav a:hover {
+  color: var(--color-ink);
+}
+
+.surface-pewter .header.is-scrolled .nav a.is-active {
+  box-shadow: inset 0 -1px 0 var(--color-accent);
+}
+
+.surface-pewter .header.is-scrolled .header-cta {
+  color: var(--color-ink);
+  border-color: var(--color-hairline-strong);
+}
+
+.surface-pewter .header.is-scrolled .header-cta:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-dark-ink);
+}
+
+/* 全程暗房画布模式（如 /about/ 一镜到底工坊视窗）：滚动时切入暗钢磨砂仪器顶栏，抵达浅色页脚时才切浅锡灰 */
+.surface-pewter .header.is-dark-scrolled:not(.is-scrolled):not(.is-menu-open) {
+  background: var(--color-foundry-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-dark-hairline);
+  box-shadow: 0 8px 24px var(--palette-a-000000-28);
+}
+
+.surface-pewter .header-cta svg,
+.surface-pewter .mobile-quote svg {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .surface-pewter .header .nav {
+    background: var(--color-plate);
+    border-bottom: 1px solid var(--color-hairline-strong);
+  }
+  .surface-pewter .header .nav a,
+  .surface-pewter .header .nav a.is-active,
+  .surface-pewter .header .nav a:hover {
+    color: var(--color-ink);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .surface-pewter .header .nav a.is-active {
+    background: var(--palette-a-141619-06);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  .surface-pewter .header .nav .mobile-quote {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+}
+
+/* 首页与四个浅色一级内页共用紧凑顶栏。About Us 继续使用 dark-canvas。 */
+:is(#home, .inner-pages) .header {
+  transition: height .2s ease;
+}
+
+:is(#home, .inner-pages) .header:is(.is-scrolled, .is-menu-open) {
+  height: 68px;
+  background: var(--color-nav-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--color-hairline);
+  box-shadow: none;
+}
+
+:is(#home, .inner-pages) .header:is(.is-scrolled, .is-menu-open) .brand::before {
+  content: none;
+}
+
+:is(#home, .inner-pages) .header.is-scrolled .header-cta {
+  background: var(--color-ink);
+  color: var(--color-dark-ink);
+  border: 0;
+  height: 44px;
+}
+
+:is(#home, .inner-pages) .header.is-scrolled .header-cta:hover {
+  background: var(--color-accent);
+}
+
+@media (min-width: 761px) {
+  :is(#home, .inner-pages) .header.is-scrolled .header-inner {
+    padding-inline: max(30px, (100% - var(--layout-max)) / 2);
+  }
+  :is(#home, .inner-pages) .header.is-scrolled .brand-mark {
+    font-size: var(--type-feature);
+  }
+  :is(#home, .inner-pages) .header.is-scrolled .nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 var(--type-body)/1.3 var(--font-body);
+    letter-spacing: normal;
+    box-shadow: none;
+    position: relative;
+    white-space: nowrap;
+  }
+  :is(#home, .inner-pages) .header.is-scrolled .nav .mobile-quote { display: none; }
+  :is(#home, .inner-pages) .header.is-scrolled .nav a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 4px;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .22s ease-out;
+  }
+  :is(#home, .inner-pages) .header.is-scrolled .nav a:is(.is-active, :hover, :focus-visible)::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (min-width: 1051px) {
+  :is(#home, .inner-pages) .header.is-scrolled .header-inner {
+    padding-inline: max(50px, (100% - var(--layout-max)) / 2);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 960px) {
+  :is(#home, .inner-pages) .header .nav { gap: clamp(12px, 1.8vw, 17px); }
+  :is(#home, .inner-pages) .header .nav a { font-size: var(--type-caption); white-space: nowrap; }
+  :is(#home, .inner-pages) .header .header-cta { padding-inline: 10px; }
+  :is(#home, .inner-pages) .header .brand { gap: 6px; }
+  :is(#home, .inner-pages) .header.is-scrolled .header-inner { padding-inline: 20px; }
+  :is(#home, .inner-pages) .header.is-scrolled .nav a { font-size: var(--type-caption); }
+}
+
+@media (max-width: 760px) {
+  :is(#home, .inner-pages) .header .menu-toggle { width: 44px; height: 44px; margin-right: -12px; }
+  :is(#home, .inner-pages) .header .nav-open { max-height: calc(100dvh - 68px); overflow-y: auto; }
+}
+
+/* 浮动按钮：浅铝抬升面，与顶栏标本板同一材质；深墨描边保证近白画布上可见 */
+.surface-pewter .fab {
+  background: var(--color-plate);
+  border-color: var(--color-hairline-strong);
+  color: var(--color-ink);
+  box-shadow: 0 6px 18px var(--palette-a-141619-14);
+}
+
+.surface-pewter .fab:hover {
+  background: var(--color-plate-hover);
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.surface-pewter .fab-wa:hover {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.surface-pewter .quote-dialog {
+  background: var(--color-plate);
+  border: 1px solid var(--color-hairline-strong);
+  color: var(--color-ink);
+}
+
+.surface-pewter .quote-dialog-head {
+  border-bottom-color: var(--color-hairline);
+}
+
+.surface-pewter .quote-dialog-close,
+.surface-pewter .quote-dialog-body {
+  color: var(--color-ink-muted);
+}
+
+/* 悬浮滚动条浅锡灰适配 */
+body.surface-pewter .overlay-scrollbar-thumb {
+  background-color: var(--color-ink-meta);
+}
+
+body.surface-pewter .overlay-scrollbar-thumb:hover {
+  background-color: var(--color-ink-muted);
+}
+
+body.surface-pewter .overlay-scrollbar-thumb.is-dragging,
+body.surface-pewter .overlay-scrollbar-thumb:active {
+  background-color: var(--color-ink);
+}
+
+/* 2) HERO — 100dvh 纯视觉暗调序幕（零按钮、零滚动提示） */
+.surface-pewter .hero {
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-foundry);
+  color: var(--color-dark-ink);
+}
+
+.surface-pewter .hero :focus-visible {
+  outline-color: var(--color-dark-ink);
+}
+
+.surface-pewter .hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 160px;
+  background: linear-gradient(0deg, var(--palette-a-1c2026-56), transparent);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* 满屏暗调 Hero 与浅锡灰正文的雾化溶解过渡层（消除黑白硬切分界线） */
+.surface-pewter .hero.hero-dissolve::after {
+  height: clamp(190px, 30vh, 310px);
+  background: linear-gradient(
+    180deg,
+    var(--palette-a-canvas-00) 0%,
+    var(--palette-a-canvas-16) 30%,
+    var(--palette-a-canvas-42) 56%,
+    var(--palette-a-canvas-72) 76%,
+    var(--palette-a-canvas-92) 90%,
+    var(--color-canvas) 100%
+  );
+  z-index: 3;
+}
+
+.surface-pewter .hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center 48%;
+  will-change: transform, opacity, scale;
+  scale: 1;
+  transition: scale 7s ease-out, opacity .6s ease;
+}
+
+.surface-pewter .hero-media.is-underlay-pending {
+  opacity: 0;
+}
+
+.surface-pewter .hero-media.is-video-slide:not(.is-underlay-pending) {
+  opacity: .5;
+}
+
+.surface-pewter .hero-media.is-zoom-start {
+  scale: 1.06;
+  transition: none;
+}
+
+.surface-pewter .hero-media.is-entering {
+  z-index: 2;
+  animation: heroSlideIn 1.2s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.surface-pewter .hero-media.is-leaving {
+  z-index: 1;
+  animation: heroSlideOut 1.2s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.surface-pewter .hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  opacity: .86;
+  transition: opacity .45s ease;
+}
+
+.surface-pewter .hero-video.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.surface-pewter .hero-video-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--palette-a-1c2026-84) 0%, var(--palette-a-1c2026-44) 44%, var(--palette-a-1c2026-08) 100%),
+    linear-gradient(0deg, var(--palette-a-1c2026-56), transparent 34%);
+  z-index: 3;
+}
+
+.surface-pewter .hero-content {
+  position: absolute;
+  z-index: 4;
+  left: var(--layout-edge);
+  right: var(--layout-edge);
+  bottom: clamp(64px, 11vh, 112px);
+}
+
+.surface-pewter .hero-headline {
+  border-left: 2px solid var(--color-accent-light);
+  padding-left: 24px;
+}
+
+.surface-pewter .hero-content.is-text-in .hero-headline {
+  animation: heroTextIn .85s cubic-bezier(.22, 1, .36, 1) .12s both;
+}
+
+.surface-pewter .hero h1 {
+  margin: 0;
+  max-width: 860px;
+  font: 700 var(--type-hero)/.98 var(--font-display);
+  letter-spacing: -.035em;
+}
+
+.surface-pewter .hero-title-top,
+.surface-pewter .hero-title-bottom {
+  display: block;
+}
+
+.surface-pewter .hero-title-top {
+  font-size: .58em;
+  font-weight: 500;
+  letter-spacing: .04em;
+  line-height: 1.15;
+  color: var(--color-dark-muted);
+  margin-bottom: .12em;
+  text-transform: uppercase;
+}
+
+.surface-pewter .hero-title-bottom {
+  color: var(--color-dark-ink);
+}
+
+.surface-pewter .hero-controls {
+  position: absolute;
+  z-index: 4;
+  right: var(--layout-edge);
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.surface-pewter .hero-dots {
+  display: flex;
+  gap: 12px;
+}
+
+.surface-pewter .dot {
+  position: relative;
+  width: 18px;
+  height: 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--palette-a-ffffff-32);
+  padding: 0;
+  cursor: pointer;
+  transition: width .3s cubic-bezier(.22, 1, .36, 1), background-color .3s ease;
+}
+
+/* 透明伪元素扩大垂直点击热区至 44px，视觉仍是克制矩形 */
+.surface-pewter .dot::after {
+  content: "";
+  position: absolute;
+  inset: -17px 0;
+}
+
+.surface-pewter .dot.active {
+  width: 34px;
+  background: var(--color-accent-light);
+}
+
+@keyframes heroTextIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroSlideIn {
+  from { opacity: 0; transform: translateX(4%) scale(1.02); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes heroSlideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-4%); }
+}
+
+/* 3) 首页通用区块排版节奏（摒弃重复 Eyebrow，保持舒展间距） */
+.surface-pewter .section {
+  padding-block: var(--section-space);
+}
+
+.surface-pewter .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 44px;
+}
+
+.surface-pewter .section-heading.is-stacked {
+  display: block;
+  max-width: 680px;
+}
+
+.surface-pewter .section-heading h2,
+.surface-pewter .about-text h2,
+.surface-pewter .contact h2 {
+  margin: 0;
+  font: 600 var(--type-section-title)/1.08 var(--font-display);
+  letter-spacing: -.028em;
+  color: var(--color-ink);
+}
+
+.surface-pewter .section-heading h2 em,
+.surface-pewter .about-text h2 em,
+.surface-pewter .contact h2 em {
+  font-style: normal;
+  color: var(--color-ink);
+}
+
+.surface-pewter .heading-note {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--type-lead);
+  line-height: 1.65;
+}
+
+.surface-pewter .section-heading.is-stacked .heading-note {
+  margin-top: 16px;
+}
+
+/* 4) CRAFT & PROCESS — 开放不对称图文 */
+.surface-pewter .about {
+  background: transparent;
+}
+
+.surface-pewter .about-layout {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: clamp(40px, 6vw, 88px);
+  align-items: center;
+}
+
+.surface-pewter .image-frame {
+  position: relative;
+  min-height: 520px;
+  background-color: var(--color-foundry);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.surface-pewter .image-parallax {
+  position: absolute;
+  inset: -22% 0;
+  background-image: var(--about-bg);
+  background-position: center;
+  background-size: cover;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.surface-pewter .image-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 62%, var(--palette-a-1c2026-56));
+}
+
+.surface-pewter .image-caption {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+  bottom: 18px;
+  padding: 8px 14px;
+  background: var(--palette-a-111419-92);
+  font: 500 var(--type-meta)/1.2 var(--font-mono);
+  letter-spacing: .08em;
+  color: var(--color-dark-ink);
+}
+
+.surface-pewter .about-text {
+  max-width: 56ch;
+}
+
+.surface-pewter .about-text .lead {
+  font-size: var(--type-lead);
+  font-weight: 500;
+  color: var(--color-ink);
+  margin: 22px 0 14px;
+}
+
+.surface-pewter .about-text > p:not(.lead) {
+  font-size: var(--type-body);
+  line-height: 1.75;
+  color: var(--color-ink-muted);
+  margin: 0 0 16px;
+}
+
+.surface-pewter .editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--palette-a-6e522e-45);
+  font: 600 var(--type-caption)/1.2 var(--font-body);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  transition: color .2s ease, border-color .2s ease, gap .2s ease;
+}
+
+.surface-pewter .editorial-link:hover {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  gap: 14px;
+}
+
+/* 首页流程、项目与评价的布局随各自页面和组件维护 */
+.surface-pewter .contact {
+  background: transparent;
+}
+
+.surface-pewter .contact-layout {
+  display: grid;
+  grid-template-columns: .84fr 1.16fr;
+  gap: clamp(44px, 7vw, 96px);
+  align-items: start;
+}
+
+.surface-pewter .contact-copy {
+  max-width: 44ch;
+  color: var(--color-ink-muted);
+  font-size: var(--type-lead);
+  line-height: 1.68;
+  margin: 18px 0 0;
+}
+
+.surface-pewter .contact-foot {
+  margin-top: 24px;
+  color: var(--color-ink);
+  font: 500 var(--type-caption)/1.4 var(--font-body);
+  letter-spacing: .03em;
+}
+
+.surface-pewter .contact-points {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--color-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.surface-pewter .contact-points li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font: 500 var(--type-meta)/1.4 var(--font-mono);
+  letter-spacing: .06em;
+  color: var(--color-ink-muted);
+}
+
+.surface-pewter .contact-points b {
+  font-weight: 500;
+  color: var(--color-ink);
+  text-align: right;
+}
+
+.surface-pewter .quote-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.surface-pewter .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.surface-pewter .quote-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--color-ink);
+  font: 600 var(--type-meta)/1.3 var(--font-mono);
+  letter-spacing: .06em;
+}
+
+.surface-pewter .quote-form input,
+.surface-pewter .quote-form select,
+.surface-pewter .quote-form textarea {
+  width: 100%;
+  background: var(--color-plate);
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: 0;
+  color: var(--color-ink);
+  padding: 13px 15px;
+  outline: 0;
+  font: 400 var(--type-body)/1.5 var(--font-body);
+  letter-spacing: 0;
+  resize: vertical;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+}
+
+.surface-pewter .quote-form input:focus,
+.surface-pewter .quote-form select:focus,
+.surface-pewter .quote-form textarea:focus {
+  background: var(--color-plate-hover);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--palette-a-6e522e-18);
+}
+
+.surface-pewter .quote-form input::placeholder,
+.surface-pewter .quote-form textarea::placeholder {
+  color: var(--color-ink-meta);
+}
+
+.surface-pewter .gold-button {
+  min-height: 52px;
+  padding: 0 26px;
+  background: var(--color-ink);
+  color: var(--color-dark-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  font: 600 var(--type-caption)/1 var(--font-body);
+  letter-spacing: .06em;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+.surface-pewter .gold-button:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-dark-ink);
+  box-shadow: 0 6px 18px var(--palette-a-141619-18);
+}
+
+.surface-pewter .success {
+  color: var(--color-success);
+  font-size: var(--type-body);
+  font-weight: 500;
+  margin: 0;
+}
+
+.surface-pewter .privacy {
+  font-size: var(--type-caption);
+  color: var(--color-ink-muted);
+  margin-top: -6px;
+}
+
+/* 7) 首页页脚（浅拉丝铝收底） */
+.surface-pewter .footer {
+  background: var(--color-band);
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-ink);
+  position: relative;
+  z-index: 2;
+}
+
+.surface-pewter .footer .brand-mark,
+.surface-pewter .footer .brand-word,
+.surface-pewter .footer .footer-col > b {
+  color: var(--color-ink);
+}
+
+.surface-pewter .footer .brand-word small,
+.surface-pewter .footer .footer-bottom {
+  color: var(--color-ink-meta);
+}
+
+.surface-pewter .footer .footer-brand p,
+.surface-pewter .footer .footer-col a,
+.surface-pewter .footer .footer-col span {
+  color: var(--color-ink-muted);
+}
+
+.surface-pewter .footer .footer-col a:hover {
+  color: var(--color-accent);
+}
+
+.surface-pewter .footer .footer-bottom {
+  border-top-color: var(--color-hairline);
+}
+
+/* 8) 响应式断点 */
+
+
+@media (max-width: 900px) {
+  .surface-pewter .about-layout,
+  .surface-pewter .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .surface-pewter .image-frame {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 760px) {
+  .surface-pewter .hero-content {
+    bottom: 56px;
+  }
+  .surface-pewter .hero-media {
+    background-position: 60% center;
+  }
+  .surface-pewter .hero-headline {
+    padding-left: 16px;
+  }
+  .surface-pewter .hero-controls {
+    right: 20px;
+    bottom: 24px;
+  }
+  .surface-pewter .section-heading {
+    display: block;
+    margin-bottom: 30px;
+  }
+  .surface-pewter .heading-note {
+    margin-top: 12px;
+  }
+  .surface-pewter .image-frame {
+    min-height: 300px;
+  }
+  .surface-pewter .image-parallax {
+    inset: 0;
+    transform: none !important;
+  }
+  .surface-pewter .form-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .image-parallax {
+    inset: 0;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Quiet Precision — only the five light landing pages. */
+:root {
+  /* Sample enamel and fabric on the custom collection demonstration. */
+  --palette-track: #c73c23;
+  --palette-track-deep: #471c24;
+  --palette-marine: #21519c;
+  --palette-marine-deep: #102443;
+  --palette-leaf: #087259;
+  --palette-leaf-deep: #082f30;
+  --color-track: var(--palette-track);
+  --color-track-deep: var(--palette-track-deep);
+  --color-marine: var(--palette-marine);
+  --color-marine-deep: var(--palette-marine-deep);
+  --color-leaf: var(--palette-leaf);
+  --color-leaf-deep: var(--palette-leaf-deep);
+  --palette-porcelain: #f8f8f6;
+  --palette-limestone: #eaeae6;
+  --palette-pine: #202624;
+  --palette-oxidized: #705331;
+  --palette-shale: #464b48;
+  --palette-pebble: #62635f;
+  --palette-brass: #bd955c;
+  --palette-satin: #f5dfaf;
+  --palette-umber: #79572f;
+  --fs-object: clamp(36px, 4.75vw, 72px);
+  --fs-name: clamp(28px, 3.55vw, 56px);
+  --fs-reading: clamp(21px, 2.05vw, 32px);
+  --type-object: var(--fs-object);
+  --type-name: var(--fs-name);
+  --type-reading: var(--fs-reading);
+  --color-paper: var(--palette-porcelain);
+  --color-stone: var(--palette-limestone);
+  --color-pine: var(--palette-pine);
+  --color-patina: var(--palette-oxidized);
+  --color-shale: var(--palette-shale);
+  --color-pebble: var(--palette-pebble);
+  --color-brass: var(--palette-brass);
+  --color-satin: var(--palette-satin);
+  --color-umber: var(--palette-umber);
+}
+:is(#home,.inner-pages) :is(.quiet,main,.header.is-scrolled) {
+  --color-ink: var(--color-pine);
+  --color-ink-muted: var(--color-shale);
+  --color-ink-meta: var(--color-pebble);
+  --color-accent: var(--color-patina);
+  --color-band: var(--color-stone);
+  --color-canvas: var(--color-paper);
+  --breath: clamp(72px,9.2vw,154px);
+  --ease: cubic-bezier(.22,1,.36,1);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+:is(#home,.inner-pages) .header.is-scrolled {
+  box-shadow: none;
+  border-bottom: 1px solid var(--color-hairline);
+}
+:is(#home,.inner-pages) .header.is-scrolled .brand { box-shadow: none; background: none; }
+:is(#home,.inner-pages) .header.is-scrolled .brand::before { display: none; }
+:is(#home,.inner-pages) .header.is-scrolled .header-cta { border-radius: 2px; }
+#home .header :is(.nav a,.header-cta) { transition: none; }
+:is(#home,.inner-pages) :is(.quiet,main) :is([id],input,select,textarea,button) { scroll-margin-top: 90px; }
+:is(#home,.inner-pages) :is(.quiet,main) [hidden] { display: none !important; }
+:where(#home,.inner-pages) :where(.quiet,main) :is(button,summary) { cursor: pointer; touch-action: manipulation; }
+:where(#home,.inner-pages) :where(.quiet,main) :where(button) { background: none; color: inherit; border: 0; padding: 0; }
+:where(#home,.inner-pages) :where(.quiet,main) :where(h2,h3,p,dl,dd,figure,blockquote,ol) { margin: 0; }
+:where(#home,.inner-pages) :where(.quiet,main) :where(h2,h3) { font: 500 var(--type-name)/1.08 var(--font-display); letter-spacing: -.048em; }
+:where(#home,.inner-pages) :where(.quiet,main) :where(p) { color: var(--color-ink-muted); text-wrap: pretty; }
+:is(#home,.inner-pages) :is(.quiet,main) .thread {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 12px;
+  font: 500 var(--type-body)/1.35 var(--font-body);
+}
+.thread::after { content: '→'; font-size: var(--type-subtitle); transition: transform .32s ease; }
+.thread:is(:hover,:focus-visible)::after { transform: translateX(5px); }
+.thread:hover { text-decoration: underline; text-underline-offset: 5px; }
+@media (max-width:640px) {
+  #home .footer-main { grid-template-columns: minmax(0,1fr); }
+  #home .footer-col-products .footer-products { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
+  #home .footer-products a { white-space: normal; }
+  #home .footer-company-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+/* Keep floating actions clear of the text column on narrow screens. */
+@media (max-width: 760px) {
+  :is(#home,.inner-pages) .fab-stack {
+    top: 12px; right: 60px; bottom: auto; z-index: 51;
+    flex-direction: row; gap: 0;
+  }
+  :is(#home,.inner-pages) .fab {
+    border: none; width: 44px; height: 44px; box-shadow: none;
+    background: transparent; backdrop-filter: none; color: var(--color-pine);
+  }
+  :is(#home,.inner-pages):not(:has(.header.is-scrolled)) .fab-stack,
+  :is(#home,.inner-pages):has(.header.is-menu-open) .fab-stack { display: none; }
+}
+@media (max-width: 350px) {
+  :is(#home,.inner-pages) .fab-stack { right: 52px; }
+  :is(#home,.inner-pages) .fab { width: 38px; }
+}
+
+  .pd-immersion {
+    isolation:isolate;
+    --space:clamp(72px,8vw,124px);
+    --gap:clamp(42px,7vw,116px);
+    color:var(--color-ink);
+    background:var(--color-plate);
+    overflow-wrap:anywhere;
+  }
+  .pd-immersion [hidden] { display:none; }
+  .pd-immersion [id] { scroll-margin-top:94px; }
+  .pd-immersion :is(button,a,input,textarea,summary,[tabindex]):focus-visible { outline:2px solid var(--color-accent); outline-offset:4px; }
+  .pd-immersion :is(h1,h2,h3,p,figure,ul) { margin:0; }
+  .pd-immersion ul { list-style:none; padding:0; }
+  .pd-immersion h1 { font:500 var(--type-object)/1.04 var(--font-display); letter-spacing:-.04em; }
+  .pd-immersion h2 { font:600 var(--type-section-title)/1.08 var(--font-display); letter-spacing:-.028em; }
+  .pd-immersion h3 { font:500 var(--type-reading)/1.2 var(--font-display); letter-spacing:-.02em; }
+  .pd-immersion p { max-width:58ch; color:var(--color-ink-muted); text-wrap:pretty; }
+  .pd-immersion :is(h1,h2) + p { margin-top:18px; }
+  .pd-immersion img { display:block; width:100%; height:100%; object-fit:contain; }
+  .pd-section { padding-block:var(--space); }
+  .pd-pair {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:var(--gap);
+    align-items:center;
+  }
+  .pd-thread {
+    display:inline-flex; align-items:center; gap:16px; min-height:44px;
+    margin-top:20px; color:var(--color-accent); font-weight:500;
+    border-bottom:1px solid currentColor;
+  }
+  .pd-thread::after {
+    content:''; width:8px; height:8px; flex:none;
+    border-top:1.5px solid; border-right:1.5px solid; transform:rotate(45deg);
+  }
+  .pd-thread:is(:hover,:focus-visible) { color:var(--color-ink); }
+
+  /* Static layout for first paint, smaller screens and reduced motion. */
+  .pd-gallery { background:linear-gradient(var(--color-band),var(--color-plate) 100svh); }
+  .pd-opening {
+    min-height:min(100svh,980px);
+    grid-template-columns:1.1fr 1fr;
+    padding-block:clamp(140px,17vh,188px) 78px;
+  }
+  .pd-opening h1 span { display:block; margin-top:.08em; color:var(--color-accent); }
+  @supports (-webkit-text-stroke:1px currentColor) {
+    .pd-opening h1 span { color:transparent; -webkit-text-stroke:1.25px var(--color-accent); }
+  }
+  .pd-opening .pd-lead { font-size:var(--type-lead); max-width:50ch; }
+  .pd-opening .pd-benefits {
+    display:flex; flex-wrap:wrap; gap:8px 24px; margin-top:28px;
+    font:500 var(--type-caption)/1.5 var(--font-body);
+  }
+  .pd-photo { position:relative; isolation:isolate; }
+  .pd-photo::before {
+    content:''; position:absolute; inset:-10% max(-6%,-18px); z-index:-1;
+    background:radial-gradient(ellipse closest-side,var(--color-paper),transparent);
+  }
+  .pd-photo img { height:clamp(300px,min(40vw,60svh),620px); }
+  .pd-family { padding-block:calc(var(--space)*.72); min-height:min(84svh,860px); }
+  .pd-reverse .pd-photo { order:1; }
+  .pd-index {
+    display:flex; align-items:baseline; gap:18px;
+    margin-block:26px 12px; padding-top:18px; border-top:1px solid var(--color-hairline-strong);
+    color:var(--color-ink-muted); font:400 var(--type-meta)/1.4 var(--font-mono); letter-spacing:.06em;
+  }
+  .pd-index span { color:var(--color-accent); white-space:nowrap; }
+  .pd-details { max-width:52ch; }
+  .pd-details h2 { font-size:var(--type-name); }
+  .pd-details .pd-spec {
+    font:500 var(--type-meta)/1.6 var(--font-mono); letter-spacing:.05em;
+  }
+  .pd-details .pd-tags {
+    display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:8px;
+    color:var(--color-ink-muted); font-size:var(--type-caption);
+  }
+
+  .pd-study { background:var(--color-plate-hover); }
+  .pd-study .pd-pair { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); align-items:start; }
+  .pd-choices, .pd-finishes .pd-finishes-list, .pd-faq, .pd-compare {
+    margin-top:32px; border-top:1px solid var(--color-hairline-strong);
+  }
+  .pd-choices button, .pd-immersion summary {
+    display:flex; width:100%; align-items:center; gap:18px; min-height:54px;
+    padding:16px 0; background:transparent; text-align:left;
+    border:0; border-bottom:1px solid var(--color-hairline);
+    cursor:pointer; color:var(--color-ink);
+    font:500 var(--type-lead)/1.35 var(--font-display);
+  }
+  .pd-choices button span { font:400 var(--type-meta)/1.4 var(--font-mono); }
+  .pd-choices svg { width:20px; height:20px; margin-left:auto; visibility:hidden; }
+  .pd-choices button[aria-selected=true] { color:var(--color-accent); border-color:currentColor; }
+  .pd-choices button[aria-selected=true] svg { visibility:visible; }
+  .pd-choices button:hover, .pd-immersion summary:hover { color:var(--color-accent); }
+  .pd-samples { display:grid; gap:32px; }
+  .pd-sample { aspect-ratio:8/5; }
+  .pd-samples .pd-sample { max-height:46svh; width:100%; }
+  .pd-samples h3 { margin-block:22px 8px; }
+  .pd-samples p { min-height:5.1em; }
+  .pd-samples .pd-thread { margin-top:10px; }
+  .pd-immersion summary { list-style:none; justify-content:space-between; }
+  .pd-immersion summary::-webkit-details-marker { display:none; }
+  .pd-immersion summary::after { content:'+'; color:var(--color-accent); font-size:var(--type-subtitle); }
+  .pd-immersion details[open] > summary::after { content:'−'; }
+  .pd-compare > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:28px; }
+  .pd-immersion figcaption { margin-top:12px; }
+  .pd-compare strong { font-weight:500; }
+  .pd-compare p { font-size:var(--type-caption); }
+  .pd-chart img { height:auto; max-height:72svh; }
+  .pd-chart a { display:flex; width:fit-content; }
+  .pd-finishes-list li { padding-block:12px; border-bottom:1px solid var(--color-hairline); }
+  .pd-packing {
+    display:grid; grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:32px 20px; margin-top:42px;
+  }
+  .pd-packing figure { grid-column:span 3; }
+  .pd-packing figure:nth-child(-n+3) { grid-column:span 4; }
+  .pd-packing .pd-sample { aspect-ratio:4/3; }
+  .pd-packing figcaption { font-size:var(--type-body); }
+  .pd-workshop {
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    border-top:1px solid var(--color-hairline-strong);
+  }
+  .pd-floor { aspect-ratio:3/2; }
+  .pd-floor img { object-fit:cover; }
+  .pd-workshop p { max-width:43ch; }
+  .pd-immersion .pd-unavailable {
+    display:grid; place-items:center; background:var(--color-band);
+    color:var(--color-ink-muted); font-size:var(--type-caption);
+  }
+  .pd-unavailable::after { content:'Photo unavailable'; }
+  .pd-photo.pd-unavailable { min-height:220px; }
+  .pd-photo.pd-unavailable::before { display:none; }
+
+  .pd-closing .pd-pair { align-items:start; }
+  .pd-faq p { padding-block:14px 22px; }
+  .pd-contact-options { display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
+  .pd-contact-options a { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px; border:1px solid var(--color-muted); color:var(--color-ink); overflow-wrap:anywhere; }
+  .pd-contact-options a:hover { background:var(--color-ink); color:var(--color-plate); }
+  .pd-inquiry { display:grid; gap:8px; margin-top:22px; }
+  .pd-inquiry label { margin-top:4px; color:var(--color-ink); font-weight:500; }
+  .pd-inquiry :is(input,textarea) { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--color-hairline-strong); background:var(--color-plate); color:var(--color-ink); font:inherit; font-size:var(--type-body); }
+  .pd-inquiry textarea { resize:vertical; }
+  .pd-inquiry-actions { margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+  .pd-inquiry-actions a { color:var(--color-accent); text-decoration:underline; }
+  .pd-primary { flex:none; display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 24px; background:var(--color-accent); color:var(--color-plate); border:0; border-radius:2px; font:500 var(--type-body)/1.4 var(--font-body); }
+  .pd-primary:disabled { opacity:.6; cursor:default; }
+  .pd-inquiry-status:empty { display:none; }
+  .pd-inquiry-status[data-state=error] { color:var(--color-umber); }
+
+  /* Both exposures share one viewport. The canvas stops at the end of main. */
+  .pd-canvas { display:none; }
+  .pd-immersion[data-live] :is(.pd-gallery,.pd-study) { background:transparent; }
+  .pd-immersion[data-live] .pd-canvas {
+    display:block; position:sticky; top:0; z-index:-1; pointer-events:none;
+    height:100dvh; margin-bottom:-100dvh; overflow:hidden;
+    background:linear-gradient(155deg,var(--color-plate),var(--color-canvas) 70%,var(--color-band));
+  }
+  .pd-frame {
+    --light:73%;
+    --width:min(44vw,646px);
+    --edge:max(5vw,calc(50% - 678px));
+    position:absolute; inset:0; opacity:0;
+    background:radial-gradient(ellipse 48% 66% at var(--light) 51%,var(--color-paper),transparent);
+    transition:opacity .55s ease-in-out;
+  }
+  .pd-frame[data-lit] { opacity:1; }
+  .pd-frame:is([data-view=left],[data-view=chart]) { --light:27%; }
+  .pd-frame[data-view=table] { --light:64%; }
+  .pd-frame[data-view=close] { --light:50%; }
+  .pd-frame::before {
+    content:''; position:absolute; inset:12% 4%;
+    background:var(--film,none) center/contain no-repeat;
+    filter:blur(64px) saturate(.6); opacity:.18;
+  }
+  .pd-frame[data-view=floor]::before {
+    inset:0; filter:none; opacity:1;
+    background:
+      linear-gradient(90deg,transparent 20%,var(--color-haze-veil-soft) 48%,var(--color-haze-veil) 68%),
+      linear-gradient(0deg,var(--color-haze-veil),transparent 26%,transparent 76%,var(--color-haze-veil)),
+      var(--film,none) center/cover no-repeat;
+  }
+  .pd-immersion[data-live] .pd-workshop { border:0; }
+  .pd-immersion[data-live] .pd-floor:not(.pd-unavailable) {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  .pd-workshop { position:relative; }
+  .pd-immersion[data-live] .pd-workshop > :last-child { grid-column:2; }
+  .pd-closing { background:linear-gradient(transparent,var(--color-plate) 18%,var(--color-band)); }
+  :global(.pd-immersion + .footer) { border-top-color:transparent; background:var(--color-band); }
+
+  @media (min-width:761px) {
+    .pd-frame:is([data-view=left],[data-view=right],[data-view=chart])::after {
+      content:''; position:absolute; top:17%; bottom:11%; width:var(--width);
+      background:var(--film,none) center/contain no-repeat;
+      mix-blend-mode:multiply;
+    }
+    /* Edge softness follows the actual photo bounds. Keep the plating labels untouched. */
+    .pd-frame:is([data-view=left],[data-view=right])::after {
+      --photo-width:min(var(--width),calc(72dvh * var(--ratio,1)));
+      width:var(--photo-width);
+      height:calc(var(--photo-width) / var(--ratio,1));
+      margin-block:auto;
+      margin-inline:calc((var(--width) - var(--photo-width)) / 2);
+      mask-image:linear-gradient(90deg,transparent, var(--color-ink) 3% 97%,transparent),
+        linear-gradient(transparent,var(--color-ink) 3% 97%,transparent);
+      mask-composite:intersect;
+    }
+    .pd-frame[data-view=right]::after { right:var(--edge); }
+    .pd-frame:is([data-view=left],[data-view=chart])::after { left:var(--edge); }
+    .pd-frame[data-view=chart]::after { mix-blend-mode:normal; top:14%; bottom:8%; }
+    .pd-immersion[data-live] :is([data-scene],.pd-closing > .wrap) {
+      min-height:100svh;
+      align-content:center;
+    }
+    .pd-immersion[data-live] .pd-study { padding-block:clamp(94px,14svh,160px); }
+    .pd-immersion[data-live] :is(.pd-family,.pd-workshop,.pd-finishes) { padding-block:16svh; }
+    .pd-immersion[data-live] .pd-opening { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pd-immersion[data-live] .pd-photo::before { display:none; }
+    .pd-immersion[data-live] :is(.pd-photo,.pd-chart,.pd-samples .pd-sample):not(.pd-unavailable) img:not([hidden]) {
+      position:absolute; width:1px; height:1px; clip-path:inset(50%);
+    }
+    .pd-immersion[data-live] .pd-samples .pd-sample:not(.pd-unavailable) { aspect-ratio:auto; }
+    .pd-immersion[data-live] .pd-study .pd-pair {
+      grid-template-columns:minmax(0,1fr); width:calc((100% - var(--gap))/2); gap:0;
+    }
+    .pd-immersion[data-live] .pd-compare { width:calc((100% - var(--gap))/2); }
+    .pd-immersion[data-live] .pd-samples h3 { margin-top:26px; font-size:var(--type-subtitle); }
+    .pd-immersion[data-live] .pd-samples .pd-unavailable { max-height:80px; margin-top:12px; }
+    .pd-immersion[data-live] .pd-finishes { position:relative; }
+    .pd-immersion[data-live] .pd-packaging {
+      display:grid; grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);
+      align-items:center; gap:var(--gap);
+    }
+    .pd-immersion[data-live] .pd-packing { margin:0; gap:28px 14px; }
+    .pd-immersion[data-live] .pd-workshop { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .pd-immersion[data-live] .pd-workshop > :last-child { justify-self:end; max-width:480px; }
+
+    /* Keep departing copy readable as the light crosses to the opposite side. */
+    .pd-immersion[data-live] :is(.pd-details,.pd-opening > :first-child,.pd-study .wrap,.pd-finishes > :last-child,.pd-workshop > :last-child,.pd-packaging) {
+      position:relative; isolation:isolate;
+    }
+    .pd-immersion[data-live] :is(.pd-details,.pd-opening > :first-child,.pd-study .wrap,.pd-finishes > :last-child,.pd-workshop > :last-child,.pd-packaging)::before {
+      content:''; position:absolute; z-index:-1; pointer-events:none;
+      inset:-42px -24px; background:var(--color-plate); filter:blur(28px);
+      opacity:0; transition:opacity .35s ease;
+    }
+    .pd-immersion[data-live] .pd-packaging:not([data-current])::before,
+    .pd-immersion[data-live] [data-scene]:not([data-current]) :is(.pd-details,.pd-opening > :first-child,.pd-study .wrap,.pd-finishes > :last-child,.pd-workshop > :last-child)::before {
+      opacity:.95;
+    }
+  }
+  @media (max-width:760px) {
+    .pd-immersion[data-live] .pd-opening { min-height:100svh; align-content:center; }
+    .pd-immersion[data-live] .pd-family { min-height:90svh; align-content:center; }
+    .pd-immersion[data-live] .pd-workshop {
+      min-height:100svh; align-content:end; padding-bottom:14svh;
+    }
+    .pd-immersion[data-live] .pd-workshop > :last-child {
+      grid-column:1; position:relative; isolation:isolate;
+    }
+    .pd-immersion[data-live] .pd-workshop > :last-child::before {
+      content:''; position:absolute; inset:-72px -20px; z-index:-1;
+      background:linear-gradient(transparent,var(--color-haze-veil) 18% 82%,transparent);
+    }
+    .pd-frame[data-view=floor]::before {
+      background:
+        linear-gradient(0deg,var(--color-plate) 2%,var(--color-haze-veil) 40%,transparent 75%,var(--color-haze-veil)),
+        var(--film,none) center/cover no-repeat;
+    }
+    .pd-frame::before { opacity:.12; }
+  }
+
+  .pd-rail {
+    position:fixed; right:max(12px,calc(var(--layout-edge)*.42)); top:50%; transform:translateY(-50%);
+    z-index:20; display:flex; flex-direction:column; align-items:flex-end;
+  }
+  .pd-rail a {
+    position:relative; display:flex; align-items:center; justify-content:center;
+    width:44px; min-height:44px; font:500 var(--type-meta)/1 var(--font-mono); color:var(--color-ink-meta);
+  }
+  .pd-rail a small {
+    position:absolute; right:100%; white-space:nowrap; font:inherit; padding:8px;
+    background:var(--color-plate); opacity:0; pointer-events:none;
+  }
+  .pd-rail a:is(:hover,:focus-visible) small { opacity:1; }
+  .pd-rail a:is(:hover,:focus-visible,[aria-current]) { color:var(--color-accent); }
+  .pd-rail span { padding-block:4px; border-bottom:2px solid transparent; }
+  .pd-rail a[aria-current] span { border-bottom-color:currentColor; }
+
+  @media (prefers-reduced-motion:no-preference) {
+    @keyframes pd-dissolve { from { opacity:.25; } to { opacity:1; } }
+    .pd-samples [role=tabpanel]:not([hidden]) { animation:pd-dissolve .22s ease-out; }
+  }
+  @media (min-width:1121px) {
+    .pd-immersion .wrap { padding-inline:clamp(28px,4vw,48px); }
+  }
+  @media (max-width:1120px), (max-height:540px) {
+    .pd-rail { display:none; }
+  }
+  @media (max-width:760px) {
+    .pd-immersion { --space:58px; --gap:28px; }
+    .pd-immersion .pd-pair { grid-template-columns:minmax(0,1fr); }
+    .pd-opening { min-height:0; padding-block:116px 48px; }
+    .pd-opening .pd-lead { font-size:var(--type-body); }
+    .pd-opening .pd-benefits { gap:6px 16px; margin-top:20px; }
+    .pd-photo img { max-height:42svh; }
+    .pd-family { min-height:0; }
+    .pd-reverse .pd-photo { order:0; }
+    .pd-index { margin-block:18px 10px; }
+    .pd-choices button, .pd-immersion summary { min-height:48px; padding-block:12px; }
+    .pd-samples p { min-height:0; }
+    .pd-samples h3 { margin-top:16px; }
+    .pd-compare > div { gap:14px; }
+    .pd-packing { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 14px; }
+    .pd-packing figure:nth-child(n) { grid-column:auto; }
+    .pd-packing figure:last-child { grid-column:span 2; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:14px; }
+    .pd-finishes .pd-chart { order:1; }
+    .pd-closing .pd-pair { gap:var(--space); }
+  }
+</style><body class="surface-pewter"><main id="pd-immersion" class="pd-immersion"><div class="pd-canvas"><div class="pd-frame"></div><div class="pd-frame"></div></div><nav class="pd-rail"><a href="#products">00</a><a href="#customization">00</a><a href="#finishes">00</a><a href="#effects">00</a><a href="#packaging">00</a><a href="#about">00</a><a href="#brief">00</a></nav><section id="products" class="pd-gallery" data-chapter="products" aria-labelledby="catalogue-title">
+        <div class="wrap pd-pair pd-opening" data-scene="right">
+          <div>
+            <h1 id="catalogue-title">Custom metal products, <span>made to be kept.</span></h1>
+            <p class="pd-lead">Scroll through every family as it comes under the light — each piece, its finish, its fittings and the packaging it ships in. No catalogue shuffle, no trading middlemen.</p>
+            <ul class="pd-benefits"><li>No minimum</li><li>Free digital proof</li><li>Piece-by-piece QC</li></ul>
+          </div>
+          <div class="pd-photo">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E">
+          </div>
+        </div>
+
+        <article class="wrap pd-pair pd-family " data-scene="left"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Medals</h2><p>For race finishers, award ceremonies and long-service recognition — custom shapes, deep 3D relief and sublimated or woven ribbons.</p><div class="pd-index"><span>01 / 08</span>01 / RECOGNITION & EVENTS</div><p class="pd-spec">CUSTOM SHAPE · 3D RELIEF · WOVEN RIBBON</p><ul class="pd-tags"><li>Custom Shape</li><li>3D Relief</li><li>Sublimated Ribbon</li><li>No MOQ</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family pd-reverse" data-scene="right"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Challenge Coins</h2><p>For units, teams and organizations marking service and milestones — dual-sided 3D relief, diamond-cut edges and dual-tone plating.</p><div class="pd-index"><span>02 / 08</span>02 / IDENTITY & HERITAGE</div><p class="pd-spec">3D RELIEF · DIAMOND CUT · DUAL PLATING</p><ul class="pd-tags"><li>3D Relief</li><li>Diamond-Cut Edge</li><li>Dual Plating</li><li>Serial Numbering</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family " data-scene="left"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Enamel Pins</h2><p>For brand campaigns, employee recognition and collectible series — soft or hard enamel, special effects and retail-ready backing cards.</p><div class="pd-index"><span>03 / 08</span>03 / CAMPAIGNS & COLLECTIBLES</div><p class="pd-spec">SOFT & HARD ENAMEL · CUSTOM BACKING</p><ul class="pd-tags"><li>Soft / Hard Enamel</li><li>Special Finishes</li><li>Custom Backing</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family pd-reverse" data-scene="right"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Keychains</h2><p>For everyday carry, branded giveaways and retail merchandise — solid die-cast or stamped bodies paired with matched rings, clasps or leather loops.</p><div class="pd-index"><span>04 / 08</span>04 / EVERYDAY CARRY & RETAIL</div><p class="pd-spec">CUSTOM SHAPE · MATCHED HARDWARE</p><ul class="pd-tags"><li>Custom Shape</li><li>Split Ring & Clasp</li><li>Retail Carded</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family " data-scene="left"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Cufflinks & Tie Clips</h2><p>For corporate gifting, formal occasions and executive sets — 16 mm die-struck micro-relief, silk-tuned tie springs and rigid presentation boxes.</p><div class="pd-index"><span>05 / 08</span>05 / EXECUTIVE & FORMALWEAR</div><p class="pd-spec">16 MM DIE-STRUCK · PAIR MATCHED · BOXED</p><ul class="pd-tags"><li>Premium Finish</li><li>Pair Matched</li><li>Gift Boxed</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family pd-reverse" data-scene="right"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Bottle Openers</h2><p>For barware gifts, event favors and brewery programs — die-struck 2.0–3.0 mm hooks test-opened on real 26 mm crown caps before packing.</p><div class="pd-index"><span>06 / 08</span>06 / HOSPITALITY & BARWARE</div><p class="pd-spec">DIE-STRUCK HOOK · CAP TESTED · ENGRAVED</p><ul class="pd-tags"><li>Bar Blade & Keychain</li><li>26 mm Cap Tested</li><li>Logo Engraved</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family " data-scene="left"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Fridge Magnets</h2><p>For souvenir programs, museum shops and everyday brand visibility — pull-tested 0.5–1.0 mm magnetic backing across PVC, metal base, dome or cast relief.</p><div class="pd-index"><span>07 / 08</span>07 / SOUVENIR & RETAIL RACKS</div><p class="pd-spec">PULL TESTED · METAL / PVC / EPOXY DOME</p><ul class="pd-tags"><li>Full Color</li><li>0.5–1.0 mm Backing</li><li>Retail Backing Card</li></ul><a class="pd-thread">View product</a></div></article><article class="wrap pd-pair pd-family pd-reverse" data-scene="right"><div class="pd-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><div class="pd-details"><h2>Button Badges</h2><p>For campaigns, concerts and deadline-driven events — 25–58 mm full-color wrapped tinplate shells, up to 16 designs per sheet in 5–7 working days.</p><div class="pd-index"><span>08 / 08</span>08 / FAST-TURNAROUND CAMPAIGNS</div><p class="pd-spec">25–58 MM TINPLATE · NO TOOLING · 5–7 DAYS</p><ul class="pd-tags"><li>Full Color Print</li><li>Up to 16 Designs/Sheet</li><li>5–7 Day Turnaround</li></ul><a class="pd-thread">View product</a></div></article></section><section class="pd-section pd-study" data-scene="right" data-chapter="customization" id="customization"><div class="wrap"><div class="pd-pair"><div><h2>How it’s made</h2><p>Pick a technique to see how the surface changes. Each is offered on the same metal body.</p><div class="pd-choices" role="tablist" hidden><button id="customization01"><span>01</span>Soft Enamel<svg></svg></button><button id="customization02"><span>02</span>Hard Enamel<svg></svg></button><button id="customization03"><span>03</span>Die-Struck & 3D Relief<svg></svg></button><button id="customization04"><span>04</span>Offset Printing<svg></svg></button><button id="customization05"><span>05</span>UV Direct Printing<svg></svg></button></div></div><div class="pd-samples"><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Soft Enamel</h3><p>Bright colors settled between raised metal lines for a dimensional, tactile look. Best for bold line art with strong contrast and texture.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Hard Enamel</h3><p>Overfilled, kiln-baked and stone-polished flush with the metal borders for a smooth, glass-like plane. Best for premium pins, cufflinks and collector coins.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Die-Struck & 3D Relief</h3><p>Classic metal finish with multi-level embossed depth and sandblasted/polished contrast — no color fill required to make the emblem read.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Offset Printing</h3><p>Unlimited CMYK + Pantone colors and photographic detail without internal metal borders, sealed beneath lamination or a clear protective dome.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>UV Direct Printing</h3><p>High-precision cured UV ink printed directly onto etched or plated metal surfaces, ideal for complex illustrations and fine lettering.</p><a class="pd-thread">Read color &amp; artwork guide</a></article></div></div><details class="pd-compare"><summary>Compare soft &amp; hard enamel</summary><div><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Soft Enamel<p>Bright color between raised metal lines.</p></figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Hard Enamel<p>Smooth, polished surface with flush color.</p></figcaption></figure></div></details></div></section><section class="wrap pd-section pd-pair pd-finishes" id="finishes" data-scene="chart" data-chapter="finishes" aria-labelledby="finishes-title">
+              <div class="pd-chart">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E">
+                <p hidden>The plating chart is temporarily unavailable. <a class="pd-thread" href="#brief">Ask for a finish sample</a></p>
+              </div>
+              <div>
+                <h2 id="finishes-title">Metal finishes</h2>
+                <p>The full plating chart is on the light table beside you. Compare color and sheen, then confirm your choice on a physical sample before production.</p>
+                <ul class="pd-finishes-list"><li>Gold &amp; Satin Matte Gold</li></ul>
+                <a class="pd-thread" href={withBase('/resources/metal-craft-guide/plating-durability/')}>Plating &amp; durability guide</a>
+              </div>
+            </section><section class="pd-section pd-study" data-scene="right" data-chapter="effects" id="effects"><div class="wrap"><div class="pd-pair"><div><h2>How it’s made</h2><p>Pick a technique to see how the surface changes. Each is offered on the same metal body.</p><div class="pd-choices" role="tablist" hidden><button id="effects01"><span>01</span>Glitter Enamel<svg></svg></button><button id="effects02"><span>02</span>Glow-in-the-Dark<svg></svg></button><button id="effects03"><span>03</span>Rhinestone Inlay<svg></svg></button><button id="effects04"><span>04</span>Epoxy Doming<svg></svg></button><button id="effects05"><span>05</span>Interactive Mechanisms<svg></svg></button></div></div><div class="pd-samples"><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Glitter Enamel</h3><p>Sparkling metallic flakes mixed into the enamel fill for an eye-catching limited-edition shimmer across larger color fields.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Glow-in-the-Dark</h3><p>Phosphorescent pigments that charge in daylight and glow vibrantly in low-light rooms and night events.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Rhinestone Inlay</h3><p>Faceted glass or crystal stones set into recessed metal seats for anniversary emblems and championship pieces.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Epoxy Doming</h3><p>Clear protective resin coating that adds optical depth, gloss and wipe-clean scratch resistance over printed faces.</p><a class="pd-thread">Read color &amp; artwork guide</a></article><article><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><h3>Interactive Mechanisms</h3><p>Moving secondary components — rotating spinners, sliding tracks or hinged doors — engineered with balanced clearance.</p><a class="pd-thread">Read color &amp; artwork guide</a></article></div></div><details class="pd-compare"><summary>Compare soft &amp; hard enamel</summary><div><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Glitter Enamel<p>Metal flakes mixed into enamel for a shimmer.</p></figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Glow-in-the-Dark<p>Pigment that absorbs light and glows in the dark.</p></figcaption></figure></div></details></div></section><section class="wrap pd-section pd-packaging" id="packaging" data-scene="table" data-chapter="packaging" aria-labelledby="pack-title">
+        <header>
+          <h2 id="pack-title">Packaging options</h2>
+          <p>From a simple bag to a fitted gift box. Three gift boxes on the top row, four everyday options below — all at real proportions.</p>
+        </header>
+        <div class="pd-packing">
+          <figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Individual OPP Bag</figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Acrylic Coin Capsule</figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Printed Backing Card</figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Display Frame</figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Velvet Presentation Box</figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Rigid Paper Gift Box</figcaption></figure><figure><div class="pd-sample"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E"></div><figcaption>Solid Wooden Box</figcaption></figure></div></section><section class="wrap pd-pair pd-section pd-workshop" id="about" data-scene="floor" data-chapter="about" aria-labelledby="about-title">
+        <div class="pd-floor">
+          <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='870' height='540'%3E%3Crect width='870' height='540' fill='silver'/%3E%3C/svg%3E">
+        </div>
+        <div>
+          <h2 id="about-title">Inside our<br/>Zhongshan workshop</h2>
+          <p>Our team has been making custom metalwork here since 2015. We engrave the dies, form the metal and check every piece before it ships.</p>
+          <a class="pd-thread" href={withBase('/about/')}>Meet the factory</a>
+        </div>
+      </section>
+
+      <div class="pd-closing" data-scene="close" data-chapter="brief">
+        <div class="wrap pd-pair pd-section">
+          <section id="how-to-order" aria-labelledby="order-title">
+            <h2 id="order-title">Before you order</h2>
+            <p>Have a sketch or an event date in mind?</p>
+            <div class="pd-faq"><details><summary>What should I send for a quote?</summary><p>Details</p></details></div></section><section id="brief" tabindex="-1" aria-labelledby="project-title">
+            <h2 id="project-title">Have a design in mind?</h2>
+            <p>To request a quote, tell us what you want to make. Include your quantity or deadline if you know it.</p>
+            <div class="pd-contact-options"><a >test@example.com</a><a >WhatsApp</a></div>
+            </section></div></div></main><footer style="height:500px"></footer><script>
+  const root = document.getElementById('pd-immersion') ;
+
+  const rail = root.querySelector             ('.pd-rail') ;
+  const links = [...rail.querySelectorAll                   ('a')];
+  const scenes = [...root.querySelectorAll             ('[data-scene]')];
+  const frames = [...root.querySelectorAll             ('.pd-frame')];
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  let activeScene                         ;
+  let activePhoto                          = null;
+  let exposure = 0;
+
+  // Only show a photograph belonging to the current scene and selected tab.
+  // Load events simply request a fresh read, never promote a stale frame.
+  function expose(scene            ) {
+    const photo = scene.querySelector                  (
+      '.pd-photo img, .pd-samples article:not([hidden]) img, .pd-chart img, .pd-floor img'
+    );
+    if (photo && !photo.complete && photo.loading === 'lazy') photo.loading = 'eager';
+    const ready = photo && photo.complete && photo.naturalWidth ? photo : null;
+    if (scene === activeScene && ready === activePhoto) return;
+
+    activeScene?.removeAttribute('data-current');
+    scene.setAttribute('data-current','');
+    activeScene = scene;
+    activePhoto = ready;
+    const chapter = scene.closest             ('[data-chapter]')?.dataset.chapter;
+    links.forEach(link => {
+      if (link.hash === '#' + chapter) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+
+    if (!motion.matches) return;
+    frames[exposure].removeAttribute('data-lit');
+    exposure = 1 - exposure;
+    const incoming = frames[exposure];
+    incoming.dataset.view = scene.dataset.scene;
+    if (ready) {
+      incoming.style.setProperty('--ratio',String(ready.naturalWidth / ready.naturalHeight));
+      incoming.style.setProperty('--film', `url("${ready.currentSrc || ready.src}")`);
+    } else {
+      incoming.style.removeProperty('--film');
+      incoming.style.removeProperty('--ratio');
+    }
+    incoming.setAttribute('data-lit','');
+  }
+
+  let frame = 0;
+  function syncScene() {
+    frame = 0;
+    const middle = window.innerHeight * .53;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const current = atEnd ? scenes.at(-1) : scenes.findLast(scene => scene.getBoundingClientRect().top <= middle);
+    const bottom = root.getBoundingClientRect().bottom;
+    rail.hidden = bottom < middle + links.length * 22;
+    expose(current ?? scenes[0]);
+  }
+  function scheduleSync() {
+    if (!frame) frame = requestAnimationFrame(syncScene);
+  }
+  function configureScenes() {
+    root.toggleAttribute('data-live',motion.matches);
+    activeScene?.removeAttribute('data-current');
+    activeScene = undefined;
+    syncScene();
+  }
+  window.addEventListener('scroll', scheduleSync, { passive:true });
+  window.addEventListener('resize', scheduleSync);
+  window.addEventListener('pageshow', scheduleSync);
+  motion.addEventListener('change',configureScenes);
+  new ResizeObserver(scheduleSync).observe(root);
+
+  // Each tab set enhances a complete list, so every option remains readable without JS.
+  root.querySelectorAll             ('.pd-study').forEach(study => {
+    const list = study.querySelector             ('[role=tablist]') ;
+    const tabs = [...list.querySelectorAll                   ('button')];
+    const panels = [...study.querySelectorAll             ('.pd-samples article')];
+
+    function select(index       ) {
+      tabs.forEach((tab,i) => {
+        tab.setAttribute('aria-selected', String(i===index));
+        tab.tabIndex = i===index ? 0 : -1;
+        panels[i].hidden = i!==index;
+      });
+      if (activeScene === study) expose(study);
+    }
+
+    tabs.forEach((tab,i) => {
+      panels[i].setAttribute('role','tabpanel');
+      panels[i].setAttribute('aria-labelledby',tab.id);
+      panels[i].tabIndex = 0;
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', event => {
+        let next;
+        switch (event.key) {
+          case 'ArrowUp': case 'ArrowLeft': next = (i+tabs.length-1)%tabs.length; break;
+          case 'ArrowDown': case 'ArrowRight': next = (i+1)%tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length-1; break;
+          default: return;
+        }
+        event.preventDefault();
+        select(next);
+        tabs[next].focus();
+      });
+    });
+    select(0);
+    list.hidden = false;
+  });
+
+  root.querySelectorAll                  ('img').forEach(img => {
+    function unavailable() {
+      img.hidden = true;
+      const container = img.parentElement ;
+      if (container.matches('.pd-chart')) container.querySelector('p') .hidden = false;
+      else container.classList.add('pd-unavailable');
+    }
+    img.addEventListener('load', scheduleSync);
+    img.addEventListener('error', unavailable);
+    if (img.complete && !img.naturalWidth) unavailable();
+  });
+
+  configureScenes();
+
+  const form = root.querySelector                 ('.pd-inquiry');
+  if (form && form.dataset.endpoint) {
+    const url = form.dataset.endpoint;
+    form.hidden = false;
+    const submit = form.querySelector                   ('button[type=submit]') ;
+    const message = form.querySelector                     ('textarea') ;
+    const status = form.querySelector             ('.pd-inquiry-status') ;
+    submit.disabled = false;
+    message.addEventListener('input',()=>message.setCustomValidity(''));
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (submit.disabled) return;
+      if (!message.value.trim()) {
+        message.setCustomValidity('Tell us a little about what you want to make.');
+        message.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      submit.disabled = true;
+      form.setAttribute('aria-busy','true');
+      submit.textContent = 'Sending…';
+      status.dataset.state = 'pending';
+      status.textContent = '';
+      try {
+        const response = await fetch(url,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify({
+            email:String(data.get('email')).trim(),
+            message:message.value.trim(),
+            website:String(data.get('website')),
+          }),
+          credentials:'omit',
+          redirect:'error',
+          signal:AbortSignal.timeout(15000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error('Inquiry not confirmed');
+        form.reset();
+        status.dataset.state = 'success';
+        status.textContent = 'Inquiry received. We’ll reply to your email.';
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'We couldn’t confirm delivery. Try again or contact us by email.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Request a quote';
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
+</script><script>function test() {
+ const w=innerWidth,q=(s)=>document.querySelector(s),all=(s)=>[...document.querySelectorAll(s)], errors=[],assert=(v,msg)=>{if(!v&&!errors.includes(msg)) errors.push(msg)};
+ const live=matchMedia('(prefers-reduced-motion:no-preference)').matches;
+ const stages=all('[data-scene]');
+ assert(stages.length===15, 'count'+stages.length);
+ assert(q('.pd-canvas').offsetHeight===(live?innerHeight:0),'canvas');
+ function visit(el){
+   el.scrollIntoView({block:'center',behavior:'instant'});syncScene();
+   assert(el.hasAttribute('data-current'),'wrongstage'+el.dataset.scene);
+   assert(q('.pd-rail [aria-current]').hash==='#'+el.closest('[data-chapter]').dataset.chapter,'rail');
+   if(live){
+    const f=q('.pd-frame[data-lit]');
+    assert(all('.pd-frame[data-lit]').length===1 && f.dataset.view===el.dataset.scene,'view');
+    assert(Math.abs(f.getBoundingClientRect().top)<2,'sticky');
+    if(el.dataset.scene==='right'||el.dataset.scene==='left'||el.dataset.scene==='floor')assert(!!f.style.getPropertyValue('--film'),'film');
+    if(w>760 && ['left','right'].includes(el.dataset.scene)){
+     const subject=getComputedStyle(f,'::after');
+     assert(parseFloat(subject.width)>0 && parseFloat(subject.height)>0 && parseFloat(subject.width)<=w*.44+.5 && parseFloat(subject.height)<=innerHeight*.72+1,'bounds');
+     const copy=(el.querySelector('.pd-details,.pd-study .pd-pair')||el.firstElementChild).getBoundingClientRect();
+     assert(subject.backgroundSize==='contain' && subject.transform==='none','sizing');
+     assert(el.dataset.scene==='left'?copy.left>parseFloat(subject.left)+parseFloat(subject.width):copy.right<parseFloat(subject.right)+parseFloat(subject.width)+w && copy.right<=w-parseFloat(subject.width)-parseFloat(subject.right)+2,'overlap');
+    }
+   }
+   assert(document.documentElement.scrollWidth<=w,'overflow+'+(document.documentElement.scrollWidth-w));
+ }
+ stages.forEach(visit); [...stages].reverse().forEach(visit);
+ for(const study of all('.pd-study')){
+ visit(study);
+ const tabs=[...study.querySelectorAll('button')], panels=[...study.querySelectorAll('article')];
+ const check=i=>{assert(panels.filter(p=>getComputedStyle(p).display!=='none').length===1 && panels[i].offsetHeight>0,'select'+i);
+ if(live)assert(activePhoto===panels[i].querySelector('img'),'sample'+i)};
+ check(0); tabs.forEach((t,i)=>{t.click();check(i)});
+ tabs[4].focus();for(const [key,i] of [['Home',0],['ArrowUp',4],['ArrowRight',0],['End',4]]){document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key}));check(i)}
+ }
+ q('details').open=true;visit(q('#customization'));
+ visit(q('#finishes'));if(live)assert(activePhoto===q('.pd-chart img'),'chart');q('.pd-chart img').dispatchEvent(new Event('error'));assert(q('.pd-chart img').hidden && !q('.pd-chart p').hidden,'chart');
+ q('.pd-floor img').dispatchEvent(new Event('error'));assert(q('.pd-floor').classList.contains('pd-unavailable'),'fallback');
+ assert(q('.pd-packing figure:last-child').offsetWidth>(w<=760?1.8:0.6)*q('.pd-packing figure').offsetWidth,'pack');
+ return {w,live,errors}
+}</script>

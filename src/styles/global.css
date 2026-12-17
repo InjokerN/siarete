@@ -262,6 +262,9 @@
   --color-accent-ring: var(--palette-a-bronze-28);
   --color-blueprint-line: var(--palette-a-ink-08);
   --color-blueprint-faint: var(--palette-a-ink-04);
+  /* 雾白展厅聚光遮罩：斑外灰白半透明雾面（非黑），供 about / products 沉浸页共享 */
+  --color-haze-veil: color-mix(in srgb, var(--color-band) 92%, transparent);
+  --color-haze-veil-soft: color-mix(in srgb, var(--color-band) 58%, transparent);
   --color-success: var(--palette-1f6b47);
 
   /* 外壳深色基础（Phase 2 二级页未改版前维持可用，首页由 .surface-pewter 切换为浅锡灰一体化） */

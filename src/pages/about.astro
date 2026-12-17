@@ -175,7 +175,7 @@ const faqs = [
   title="About CM Crafts & Gifts | SIARETE — Custom Metal Manufacturer Since 2015"
   description="Custom metal crafts manufacturer since 2015 — ISO 9001:2015 certified and BSCI audited. Step inside our 2,000+ m² Zhongshan workshop: tooling, production, 100% QC and worldwide shipping."
 >
-  <SiteChrome chromeMode="dark-canvas">
+  <SiteChrome chromeMode="light">
     <main class="about-immersion" id="about-immersion">
       <!-- 贯穿顶底的全视口暗房工坊底片层（随滚动与悬停驱动平滑镜头推拉与聚光位移） -->
       <div
@@ -572,6 +572,16 @@ const faqs = [
     --spot-x: 68%;
     --spot-y: 42%;
     --alt-opacity: 0;
+    /* 雾白展厅：仅在本页重映射深色语义层，底片外为灰白半透明雾面，与全站浅锡灰一致 */
+    --color-foundry: var(--color-plate);
+    --color-foundry-glass: var(--palette-a-d9dce0-92);
+    --color-foundry-glass-soft: var(--palette-a-d9dce0-92);
+    --color-foundry-glass-strong: var(--palette-a-d9dce0-92);
+    --color-dark-ink: var(--color-ink);
+    --color-dark-muted: var(--color-ink-muted);
+    --color-dark-hairline: var(--color-hairline);
+    --color-dark-hairline-strong: var(--color-hairline-strong);
+    --color-accent-light: var(--color-accent);
   }
 
   /* 贯穿全页的吸顶全视口工坊底片层（自然停在页脚上方，不侵入浅色页脚） */
@@ -602,27 +612,27 @@ const faqs = [
 
   .ab-photo-main {
     background-image: var(--ab-bg-primary);
-    filter: contrast(1.06) saturate(.84);
+    filter: contrast(1.04) saturate(.9) brightness(1.04);
   }
 
   .ab-photo-alt {
     background-image: var(--ab-bg-secondary);
-    filter: contrast(1.08) saturate(.82);
+    filter: contrast(1.05) saturate(.88) brightness(1.04);
     opacity: var(--alt-opacity);
   }
 
-  /* 动态暗房聚光遮罩：随章节在左右留白视窗间平滑移位，既保阅读对比度又照亮工坊细节 */
+  /* 动态雾白聚光遮罩：斑内更透亮，斑外为灰白半透明雾面（非黑），随章节平滑移位 */
   .ab-canvas-spotlight {
     position: absolute;
     inset: 0;
     background:
       radial-gradient(
         circle 560px at var(--spot-x) var(--spot-y),
-        var(--palette-a-0b0e12-30) 0%,
-        var(--palette-a-0c0d0e-72) 54%,
-        var(--palette-a-0c0d0e-92) 100%
+        transparent 0%,
+        var(--color-haze-veil-soft) 46%,
+        var(--color-haze-veil) 100%
       ),
-      linear-gradient(180deg, var(--palette-a-0c0d0e-82) 0%, transparent 24%, transparent 78%, var(--palette-a-0c0d0e-90) 100%);
+      linear-gradient(180deg, var(--color-haze-veil) 0%, transparent 24%, transparent 78%, var(--color-haze-veil) 100%);
     transition: background .6s ease;
   }
 
@@ -1067,6 +1077,14 @@ const faqs = [
   .about-immersion.at-end :is(.ab-rail, .ab-hud) { visibility: hidden; opacity: 0; }
   .ab-faq-item summary:hover { color: var(--color-accent-light); }
 
+  /* 沉浸底片在页尾渐隐融入浅锡灰页脚，消除深浅硬边 */
+  .about-immersion::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(72px,10vw,150px);
+    background: linear-gradient(180deg, transparent, var(--color-band));
+    pointer-events: none; z-index: 1;
+  }
+  :global(.about-immersion + .footer) { border-top-color: transparent; background: var(--color-band); }
+
   .ab-bay-tab:focus-visible {
     outline: 1px solid var(--color-accent-light);
     outline-offset: 2px;
@@ -1211,19 +1229,19 @@ const faqs = [
 
   .ab-ghost-btn:hover {
     background: var(--color-accent-light);
-    color: var(--color-ink);
+    color: var(--color-plate);
   }
 
   .ab-solid-btn {
     border: 1px solid var(--color-accent-light);
     background: var(--color-accent-light);
-    color: var(--color-ink);
+    color: var(--color-plate);
   }
 
   .ab-solid-btn:hover {
-    background: var(--color-dark-ink);
-    border-color: var(--color-dark-ink);
-    color: var(--color-ink);
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-plate);
   }
 
   /* 05 · 收口双舱（8 大产线 + FAQ） */

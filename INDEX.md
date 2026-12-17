@@ -1,14 +1,24 @@
 # SIARETE 项目索引
 
-SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENTS.md](AGENTS.md)，视觉基准见 [DESIGN.md](DESIGN.md)。以当前工作区根目录为准，以下文件均用相对路径。
+SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENTS.md](AGENTS.md)。以当前工作区根目录为准，以下文件均用相对路径。
 
 ## 一、进度与待办
 
 | 阶段 | 状态 |
 | --- | --- |
 | ① 首页设计与风格定调 | 首页沿用白底和 Hero 收边，已调整五卡橱窗、三图演示、案例、车间、流程、评价和询价。待正式素材复核 |
-| ② 五个一级内页设计统一 | Products 与工厂页同用暗房一镜到底：一张贯穿全视口底片随滚动镜头推拉/聚光位移，8 张本地品类图叠化轮转、玻璃舱室承载文案，随后工艺、电镀、效果、包装、车间与询价 |
+| ② 五个一级内页设计统一 | 2026-12-17 Products 第二版恢复 About Us 式连续雾白背景，滚动叠化，不推拉或悬停放大。车间新增独立导航，工艺、效果与背景同步。待实际素材和真机验收 |
 | ③ 内容扩建与上线准备 | 进行中，29 页结构、商业文案、跨页链接、询盘前端、隐私与 404 已落地 |
+
+2026-12-17 Products 第二版。首屏、八品类、工艺、电镀、效果、包装、车间及 FAQ/询价共 15 个场景。右侧七章导航跟随当前场景。手机保留雾白环境光，品类与工艺图片随文排列。禁用脚本或开启减少动态时保留静态图文。
+
+`npm run check` 检查 53 个文件，0 错误、0 警告、0 提示。`npm run build` 生成 29 页。Edge 用源码样式、交互脚本及横竖占位图搭建布局样例，覆盖 320、375、390、600、760、768、1024、1121、1280、1440、1920px，正反切换、章节高亮、选项键盘操作、错误提示与减少动态检查通过。未直接验收完整实图页面或真机。
+
+### 历史记录
+
+2026-12-17 Products 改为随文展示完整产品图。工艺、特效通过键盘或点击切换样图，车间改为独立图文。Edge 使用源码样式、交互脚本及占位图搭建布局样例，覆盖 320、375、390、600、760、768、1024、1121、1280、1440、1920px，修正窄屏柔光溢出和页尾章节高亮后通过。测试包含减少动态偏好、方向键与 Home/End、图片失败提示。尚未验收整页实图及真实设备。
+
+2026-12-15 Products 与 About Us 由黑调暗房改为雾白展厅：两页根节点把深色语义层重映射为浅色（`--color-foundry→plate`、`--color-dark-*→ink/hairline`、`--color-accent-light→accent`），聚光遮罩从黑色径向渐变改为灰白半透明（`--color-haze-veil` / `-soft`，定义于 `global.css :root`，取 `--color-band` 92%/58% 与页脚同色），底片加轻微提亮；顶栏 `chromeMode` 由 `dark-canvas` 改 `light`；两页末尾加渐隐过渡带融入浅锡灰页脚，并修正反转色按钮与输入框底色。同日二次微调：Products 各舱室去掉底色与外框、按 about 的 wrap gutters 内缩（移动端 padding 归零），右侧章节轨整体套用 `.ab-rail` 几何（靠右、编号同一垂直线、真正垂直居中）。`npm run check` 0 错误 0 警告，`npm run build` 生成 29 页。雾白基调、底片构图与真机滚动观感待验收。
 
 恢复到首次调整 Hero 过渡之前的 7 份源码与文档可用 [首页还原脚本](backup/home-transition-20261215/restore.bat)。
 
@@ -36,7 +46,7 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 ### 后续检查与增强
 
-- [ ] Products 展厅版复核桌面与手机浏览器布局、键盘切换、包装双列与末项横排、放大图滚动和两页车间构图。补同款软硬珐琅样品、夜光双图及活动结构视频。
+- [ ] Products 实图与真机复核。重点检查非白底照片边缘、工艺样图加载、包装与车间衔接、手机车间文案对比度和询价区可读性。补同款软硬珐琅样品、夜光双图及活动结构视频。
 - [ ] 设计各品类详情页时，按品类补充灵感案例。总览已移除样品筛选和参考样品询价项，首页案例保留。
 - [ ] 正式域名确定后复核 `site`、`base`、Canonical、默认 `og:image`、`robots.txt` 及站点地图。
 - [ ] iOS Safari、Android Chrome 真机检查与线上 Lighthouse / Core Web Vitals 测量。
@@ -55,8 +65,8 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 | 页面 | 路由 | 源码及主要内容 |
 | --- | --- | --- |
 | 首页 | `/` | `index.astro`，见下节 |
-| 产品 | `/products/` | `products/index.astro`，双图引入、八品类橱窗、工艺、电镀、附加效果、包装、车间、采购 FAQ 和询价 |
-| 工厂 | `/about/` | `about.astro`，本轮未改源码，保留暗房滚动叙事和工位键盘操作 |
+| 产品 | `/products/` | `products/index.astro`，贯穿式雾白背景，八品类、工艺、电镀、特效、包装、车间全景、采购 FAQ 和询价 |
+| 工厂 | `/about/` | `about.astro`，雾白半透明聚光的滚动叙事底片 + 工位键盘操作，页脚渐隐过渡 |
 | 资源 | `/resources/` | `resources.astro`，分层铸币手册、1+6 制造指南与 6 份 PDF，支持跨分类勾选后合并索取 |
 | 新闻 | `/news/` | `news/index.astro`，按日期倒序显示工厂动态，保留分类筛选 |
 | 联系 | `/contact/` | `contact.astro`，优先写项目描述，选填规格可展开，支持需求预填、表单校验、邮件草稿预览与复制、附件提醒、工厂直联和 FAQ |
@@ -85,11 +95,11 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 区域 | 实现与维护位置 |
 | --- | --- |
-| 页头、`#products` | `products/index.astro` 与 about 同构：`<SiteChrome chromeMode="dark-canvas">` 内 `.pd-immersion`，一张 sticky 全视口 `.pd-canvas`（主/副两帧 + 聚光罩）贯穿 15 个 stage。开场 stage 为文案窗口；8 个品类 stage 携带镜头/聚光参数，进入时新帧写入副层淡入后提升主帧（真两帧叠化，`src/assets/Products/` 本地图经 `getImage` 转 WebP），玻璃舱室 `.pd-chamber` 交替左右且永远位于聚光斑反侧，含编号、标题、描述、工艺行、规格行与详情直链，悬停联动镜头推近。右侧 `.pd-rail` 六章轨、每 stage 一条固定 `.pd-hud` 读数随滚动高亮，HUD 编号与六章轨一致（左舱高内容 stage 的读数移至右侧避让）；1120px 以下隐藏侧轨、760px 以下隐藏 HUD 并改为常规舱室流。slug 仍作锚点 |
-| `#customization`、`#crafts-craft` | `crafts.ts` 五种工艺选择（舱室 ≤640px 右置，选择器悬停/聚焦联动镜头）、对应大图与指南，软硬珐琅对照可展开 |
-| `#finishes`、`#effects` | 电镀整张对照图升级为该 stage 的 contain 底片（舱内左侧为电镀名列表、索取提示与指南直链，图加载失败自动回退产品底片）；五种效果改为列表 + 单图检视（tablist 支持方向键），均无放大查看 |
-| `#packaging`、`#about` | `packagingSamples` 按 12 列栅格上排三种礼盒、下排四种其他包装（手机双列、末项横排），无放大查看。随后用 `<Workshop compact />` 展示车间横幅和工厂链接，省略首页数据栏 |
-| `#how-to-order`、`#brief` | 六项采购问答。顶部、手机菜单和页脚通过 `quoteHref` 直达询价区。邮件与 WhatsApp 始终可用，仅在已配置接收地址且脚本就绪时显示邮箱与项目描述表单 |
+| 页头、`#products` | `products/index.astro` 内 `.pd-canvas` 吸顶，两个 `.pd-frame` 通过透明度叠化。`syncScene()` 依据视口 53% 处的 `data-scene` 选取场景，`expose()` 同步选图和导航。珐琅徽章开场，八品类左右交替，保留 slug 锚点和详情链接。`.pd-rail` 七章导航在宽度 ≤1120px 或高度 ≤540px 时隐藏 |
+| `#customization`、`#effects` | `studies` 将 `crafts.ts` 的五种工艺和五种效果分别配对 `techniques`、`addons`。桌面左侧选项与说明，右侧背景展示当前样品。支持方向键、Home、End，禁用脚本时按顺序展示所有样品。保留软硬珐琅展开对照 |
+| `#finishes` | 左侧原比例展示整张电镀对照图，右侧四组电镀名称和指南，加载失败显示索样入口 |
+| `#packaging`、`#about` | 包装区背景转为柔光，`packagingSamples` 上三下四，手机双列、末项横排。车间 `data-scene="floor"` 铺满视口，文案位于右侧雾白区，手机位于底部，链接到 `/about/`。首页 `Workshop.astro` 未改 |
+| `#how-to-order`、`#brief` | 六项采购问答与询价并排，手机改为上下排列。保留全局询价弹窗。页内提供邮件与 WhatsApp，仅在配置接收地址且脚本就绪时显示询价表单 |
 
 Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接收地址。接收端接受包含 `email`、`message` 和蜜罐字段 `website` 的 JSON POST，持久化确认后返回 2xx 与 `{"ok":true}`。跨域时需要为站点开放 JSON POST 的 CORS。校验、限流、收信凭据和转发留在接收端。未配置地址时，页面提供邮件与 WhatsApp 联系方式。
 
@@ -111,10 +121,10 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 | `src/data/manufacturing-process.ts` | 产品详情页共用 6 步生产与质检流程 |
 | `src/data/news-list.ts`、`resources.ts` | 新闻与相关推荐、制造指南索引及上下篇 |
 | `src/assets/Home/`、`public/videos/` | 3 张 Hero 本地图、metal-craft-hero.mp4 / .webm |
-| `src/assets/Products/` | Products 一镜到底底片的 8 张品类本地图（medal / challenge-coin / enamel-pin / keychain / cufflink / bottle-opener / fridge-magnet / button-badge），由 `filmImages` 经 `getImage` 转 WebP 并注入底片，可在同品类复用 |
+| `src/assets/Products/` | 八张本地品类图，`products/index.astro → productImages` 按 `productCatalog` 顺序通过 `getImage` 转 WebP |
 | `src/assets/fonts/` | 自托管 Space Grotesk、Inter、DM Mono，共 4 个 woff2 文件 |
 
-[global.css](src/styles/global.css) 的 `:root` 是样式变量定义入口。页面和组件只引用语义层，字号走 `--fs-* → --type-*`，颜色走 `--palette-* → --color-*`。浅色一级页面采用 `--color-paper`、`--color-stone`、`--color-pine`、`--color-patina` 和 `--color-brass`，标题 `--type-object` / `--type-name` / `--type-reading`，段距 `--breath`。首页和产品总览在 `SiteChrome.astro` 的 `data-collections` 范围使用中性白、灰及 `--flow` 段距。
+[global.css](src/styles/global.css) 的 `:root` 是样式变量定义入口。页面和组件只引用语义层，字号走 `--fs-* → --type-*`，颜色走 `--palette-* → --color-*`。浅色一级页面采用 `--color-paper`、`--color-stone`、`--color-pine`、`--color-patina` 和 `--color-brass`，标题 `--type-object` / `--type-name` / `--type-reading`，段距 `--breath`。Products 使用 `.pd-immersion` 下的 `--space` 与 `--gap` 控制段距和栏距，颜色和字号沿用全局语义变量。
 
 ## 六、拍摄与换图建议
 
@@ -122,12 +132,12 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 | --- | --- | --- |
 | 首页 Hero | 保留首屏视频与现有两幅轮播图。后续分别补组合成品和真实使用场景 | `src/assets/Home`、`public/videos` |
 | 首页橱窗 | 首页约 9:10，手机方图。主图居中并预留左右裁切空间，附图约 1:1。第 5 张目录卡使用 `MEDIA.crafts.platingMacro` 暗纹 | `productCatalog.image / secondaryImages` |
-| 产品总览底片与舱室 | 八类各一段贯穿底片镜头，主体落在聚光斑（奇数屏偏左、偶数屏偏右），文字玻璃舱室在反侧；本地图经 `getImage` 转 WebP。替换时按同名覆盖 `src/assets/Products/`，无需改代码 | `src/assets/Products/*.jpg`、`products/index.astro → filmImages` |
+| 产品总览品类 | 首屏复用珐琅徽章，八品类按原始比例放在文字对侧，图幅最大 44vw、646px 及 72dvh，边缘轻柔渐隐。拍摄请留出边缘与配件空间。≤760px 上图下文 | `src/assets/Products/*.jpg`、`products/index.astro → productImages` |
 | 首页定制示范 | 每组准备同一产品的方形设计稿、5:4 工艺近景、约 4:3 成品照。首张暂用参考照片，换齐真实稿件后更新 `photoStages` 首项、参考图说明和 alt | `index.astro → themes[].photos` 的 `[src,alt]` |
 | 首页案例 | 奖牌近方图，主体居中偏上，左下留字。纪念币、书签用约 2:1 横图，主体偏右，窄屏保留中上部主体。主图和辅助图均为临时预览 | `projects[].image`，`cases[].detail` 对应 `MEDIA.projects` 的 `medalVariantA`、`coinBack`、`bookmarkSetB` |
-| 首页与产品总览车间 | 横幅文案在左，手机保留中央主体，产品页宽屏横幅略矮。仅首页在照片外展示产能数据 | `Workshop.astro`、`site.ts → workshopImage / factoryStats` |
+| 首页与产品总览车间 | 首页保留横幅与产能数据。产品页车间全景按中心裁切，桌面主体宜偏左，手机保留上半部分。静态布局使用 3:2 图幅 | `Workshop.astro`、`products/index.astro → .pd-floor`、`site.ts → workshopImage / factoryStats` |
 | 流程、评价与询价 | 流程补同一产品的四张 3:2 阶段照片。评价暂用 4:3 品类参考，替换为订单图需确认对应关系和授权。询价暂用 `MEDIA.products.enamelPins` 横图和 `MEDIA.projects.coinFront` 方图，横图左下角留给小图叠放 | `stages`、`TestimonialConsole.astro`、`ContactSection.astro` |
 | 电镀、工艺、附加效果与包装 | 电镀用一张带名称、读得清的对照图，其余每项对应一张实物图，包装按 4:3 构图。暂引本站公开目录的图片地址，发布前转为项目内素材 | `products/index.astro → liveAssets / techniques / addons / packaging / chart` |
 | 新闻 | 现场照片按原比例展示 | `data/news-list.ts` |
 
-实物图使用矩形图幅，禁用圆形蒙版。上线前核对所有临时图片和 alt。详见 [DESIGN.md](DESIGN.md)。
+实物图使用矩形图幅，禁用圆形蒙版。上线前核对所有临时图片和 alt。
