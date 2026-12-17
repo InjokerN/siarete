@@ -1,0 +1,74 @@
+---
+import { MEDIA } from '../data/media';
+
+interface Props {
+  still?: boolean;
+}
+const { still = false } = Astro.props;
+---
+
+<div
+  class:list={['workshop-photos', { still }]}
+  style={`--ab-bg-primary:url('${MEDIA.about.artisanBench}'); --ab-bg-secondary:url('${MEDIA.heroes.about}')`}
+>
+  <div class="ab-canvas-photo ab-photo-main"></div>
+  <div class="ab-canvas-photo ab-photo-alt"></div>
+</div>
+<slot />
+<div class="ab-canvas-spotlight"></div>
+
+<style>
+  .workshop-photos {
+    position: absolute;
+    inset: 0;
+    opacity: var(--backdrop-strength, 1);
+    transition: opacity .9s ease;
+  }
+  .ab-canvas-photo {
+    position: absolute;
+    inset: -7%;
+    background-size: cover;
+    background-position: center 48%;
+    transform: translate3d(var(--pan-x), var(--pan-y), 0) scale(var(--cam-scale));
+    transition:
+      transform 1.15s cubic-bezier(.22, 1, .36, 1),
+      opacity .9s ease;
+    will-change: transform, opacity;
+  }
+
+  .ab-photo-main {
+    background-image: var(--ab-bg-primary);
+    filter: contrast(1.04) saturate(.9) brightness(1.04);
+  }
+
+  .ab-photo-alt {
+    background-image: var(--ab-bg-secondary);
+    filter: contrast(1.05) saturate(.88) brightness(1.04);
+    opacity: var(--alt-opacity, 0);
+  }
+
+  .ab-canvas-spotlight {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        circle var(--spot-radius, 560px) at var(--spot-x) var(--spot-y),
+        transparent 0%,
+        var(--color-haze-veil-soft) 46%,
+        var(--color-haze-veil) 100%
+      ),
+      linear-gradient(180deg, var(--color-haze-veil) 0%, transparent 24%, transparent 78%, var(--color-haze-veil) 100%);
+    transition: background .6s ease;
+  }
+
+  .still .ab-canvas-photo {
+    inset: 0;
+    transform: none;
+    will-change: auto;
+    transition: opacity .9s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ab-canvas-photo, .ab-canvas-spotlight, .workshop-photos { transition: none; }
+  }
+</style>

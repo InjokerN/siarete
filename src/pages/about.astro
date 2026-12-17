@@ -8,7 +8,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteChrome from '../components/SiteChrome.astro';
 import { factoryStats, siteMeta, withBase } from '../data/site';
 import { productCatalog } from '../data/products';
-import { MEDIA } from '../data/media';
+import ImmersionBackdrop from '../components/ImmersionBackdrop.astro';
 
 const telemetryDetails = [
   {
@@ -178,14 +178,8 @@ const faqs = [
   <SiteChrome chromeMode="light">
     <main class="about-immersion" id="about-immersion">
       <!-- 贯穿顶底的全视口暗房工坊底片层（随滚动与悬停驱动平滑镜头推拉与聚光位移） -->
-      <div
-        class="ab-canvas"
-        aria-hidden="true"
-        style={`--ab-bg-primary:url('${MEDIA.about.artisanBench}'); --ab-bg-secondary:url('${MEDIA.heroes.about}')`}
-      >
-        <div class="ab-canvas-photo ab-photo-main"></div>
-        <div class="ab-canvas-photo ab-photo-alt"></div>
-        <div class="ab-canvas-spotlight"></div>
+      <div class="ab-canvas" aria-hidden="true">
+        <ImmersionBackdrop />
       </div>
 
       <!-- 侧边 5 段章节快速锚点轨 -->
@@ -596,44 +590,6 @@ const faqs = [
     overflow: hidden;
     pointer-events: none;
     background: var(--color-foundry);
-  }
-
-  .ab-canvas-photo {
-    position: absolute;
-    inset: -7%;
-    background-size: cover;
-    background-position: center 48%;
-    transform: translate3d(var(--pan-x), var(--pan-y), 0) scale(var(--cam-scale));
-    transition:
-      transform 1.15s cubic-bezier(.22, 1, .36, 1),
-      opacity .9s ease;
-    will-change: transform, opacity;
-  }
-
-  .ab-photo-main {
-    background-image: var(--ab-bg-primary);
-    filter: contrast(1.04) saturate(.9) brightness(1.04);
-  }
-
-  .ab-photo-alt {
-    background-image: var(--ab-bg-secondary);
-    filter: contrast(1.05) saturate(.88) brightness(1.04);
-    opacity: var(--alt-opacity);
-  }
-
-  /* 动态雾白聚光遮罩：斑内更透亮，斑外为灰白半透明雾面（非黑），随章节平滑移位 */
-  .ab-canvas-spotlight {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(
-        circle 560px at var(--spot-x) var(--spot-y),
-        transparent 0%,
-        var(--color-haze-veil-soft) 46%,
-        var(--color-haze-veil) 100%
-      ),
-      linear-gradient(180deg, var(--color-haze-veil) 0%, transparent 24%, transparent 78%, var(--color-haze-veil) 100%);
-    transition: background .6s ease;
   }
 
   /* 附属视窗读数：跟随页面固定在视口底部，每个板块各有一条，只在本板块内可见 */
@@ -1360,7 +1316,6 @@ const faqs = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ab-canvas-photo,
     .ab-reticle-svg {
       transition: none;
       animation: none;

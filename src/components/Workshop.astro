@@ -1,49 +1,125 @@
 ---
-import { factoryStats, workshopImage, withBase } from '../data/site';
+import { factoryStats, steps, workshopImage, withBase } from '../data/site';
+import { MEDIA } from '../data/media';
 
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
+const stages = [
+  ['Share your idea', steps[0][2], MEDIA.about.artisanBench],
+  ['Approve the artwork', steps[1][2], MEDIA.projects.medalVariantA],
+  ['Check the sample', steps[2][2], MEDIA.products.medalsDetail],
+  ['Production & delivery', steps[4][2], MEDIA.projects.medalVariantB],
+];
 ---
-
-<section class:list={['quiet', 'workshop', { compact }]} style={`--about-bg:url('${workshopImage}')`} id="about" aria-labelledby="about-title">
-  <div class="wrap">
+<div class="quiet factory">
+  <div class="factory-light" aria-hidden="true">
+    {[workshopImage,...stages.map(stage=>stage[2])].map((src,i)=>(
+      <img src={src} alt="" width="1440" height="960" loading="lazy" class:list={{lit:i===1}}/>
+    ))}
+  </div>
+  <section class="wrap workshop" id="about" data-scene="workshop" aria-labelledby="about-title">
     <div class="floor">
       <h2 id="about-title">Inside our<br/>Zhongshan workshop</h2>
       <p>Our team has been making custom metalwork here since 2015. We engrave the dies, form the metal and check every piece before it ships.</p>
       <a class="thread" href={withBase('/about/')}>Meet the factory</a>
+      <dl>
+        {factoryStats.map(st => <div><dt>{st.label.toLowerCase()}</dt><dd>{st.value}</dd></div>)}
+      </dl>
     </div>
-    {!compact && <dl>
-      {factoryStats.map(st => <div><dt>{st.label.toLowerCase()}</dt><dd>{st.value}</dd></div>)}
-    </dl>}
-  </div>
-</section>
+  </section>
+  <section class="wrap delivery" id="process" data-scene="process" aria-labelledby="process-title">
+    <div class="journey">
+      <h2 id="process-title">From your idea to delivery</h2>
+      <div role="group" aria-label="Order steps" class="steps">
+        {stages.map(([title],i)=>(
+          <button type="button" aria-controls="step-copy" aria-pressed={i===0}>
+            <span>0{i+1}</span>{title}
+          </button>
+        ))}
+      </div>
+      <div id="step-copy" aria-live="polite">
+        {stages.map(([,copy],i)=><p inert={i!==0}>{copy}</p>)}
+      </div>
+    </div>
+  </section>
+</div>
 
 <style>
-  .workshop:not(.compact) { padding-bottom:var(--flow); }
-  .workshop.compact { margin-top:var(--flow); }
-  .compact .floor { padding-block:clamp(38px,4vw,62px); }
-  .workshop .wrap { border:1px solid var(--color-hairline-strong); }
-  .floor {
-    background:linear-gradient(90deg,var(--color-foundry-glass-strong),var(--color-foundry-glass-soft) 32%,transparent 88%),
-      var(--about-bg) center/cover,var(--color-foundry);
-    color:var(--color-plate); padding:clamp(34px,6vw,96px) clamp(24px,5vw,80px);
+  .factory { position:relative; }
+  .factory-light { position:absolute; inset:0; pointer-events:none; }
+  .factory-light img { position:absolute; width:100%; height:50%; object-fit:cover; opacity:0; }
+  .factory-light img:first-child,.factory-light .lit { opacity:1; }
+  .factory-light img:not(:first-child) { top:50%; }
+  .factory-light::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg,transparent 10%,var(--color-haze-veil-soft) 44%,var(--color-haze-veil) 65%);
   }
-  .workshop .floor p { margin-block:22px 12px; max-width:43ch; color:inherit; }
-  .floor a:focus-visible { outline-color:currentColor; }
-  .workshop dl { display:grid; grid-template-columns:repeat(4,1fr); gap:0; padding-block:clamp(22px,2.6vw,40px); }
-  dl div { display:flex; flex-direction:column-reverse; padding-inline:clamp(18px,3vw,50px); }
-  dl div+div { border-left:1px solid var(--color-hairline); }
-  dt { color:var(--color-ink-muted); font-size:var(--type-body); }
-  dd { margin-bottom:5px; font:500 var(--type-reading)/1.35 var(--font-display); }
-  @media (max-width:680px) {
-    .workshop .floor {
-      background:linear-gradient(0deg,var(--color-foundry-glass-strong),var(--color-foundry-glass-soft) 70%,transparent),
-        var(--about-bg) center/cover,var(--color-foundry);
-      padding:clamp(98px,26vw,154px) 20px 22px;
+  :global(.home-tour[data-live]) .factory-light { display:none; }
+  .workshop,.delivery {
+    position:relative; display:flex; align-items:center; justify-content:flex-end;
+    min-height:100svh; padding-block:clamp(112px,16svh,210px); scroll-margin-top:68px;
+  }
+  .floor,.journey { position:relative; width:48%; isolation:isolate; }
+  .floor::before,.journey::before {
+    content:''; position:absolute; inset:-36px -20px; z-index:-1;
+    background:var(--color-haze-veil-soft); filter:blur(26px);
+  }
+  .floor p { margin:20px 0 10px; max-width:45ch; }
+  dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 20px; margin-top:38px; }
+  dl div { display:flex; flex-direction:column-reverse; border-top:1px solid var(--color-hairline-strong); padding-top:14px; }
+  dd { font:500 var(--type-reading)/1.25 var(--font-display); letter-spacing:-.025em; }
+  dt { color:var(--color-ink-muted); font-size:var(--type-caption); }
+  dt::first-letter { text-transform:uppercase; }
+  .steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:38px 22px; }
+  .steps button {
+    display:flex; flex-direction:column; gap:14px; padding:14px 12px 8px 0; text-align:left;
+    border-top:1px solid var(--color-hairline-strong); font:500 var(--type-body)/1.4 var(--font-body);
+  }
+  .steps span { font:400 var(--type-caption)/1.2 var(--font-mono); }
+  .steps button:is([aria-pressed=true],:hover) { color:var(--color-patina); border-color:currentColor; }
+  .steps [aria-pressed=true] { box-shadow:inset 0 1px currentColor; }
+  #step-copy { display:grid; }
+  #step-copy p { grid-area:1/1; max-width:48ch; }
+  #step-copy [inert] { opacity:0; }
+  @media (prefers-reduced-motion:no-preference) {
+    #step-copy p { transition:opacity .26s ease; }
+  }
+  @media(max-width:1100px) {
+    .journey { width:58%; }
+  }
+  @media(max-width:760px) {
+    .factory-light::after { background:linear-gradient(transparent 12%,var(--color-haze-veil) 57%); }
+    .workshop,.delivery { padding-block:34svh 80px; align-items:flex-end; }
+    .floor,.journey { width:100%; }
+    .floor::before,.journey::before {
+      background:linear-gradient(transparent,var(--color-haze-veil) 14% 86%,transparent);
+      inset:-80px -20px; filter:none;
     }
-    .workshop dl { grid-template-columns:1fr 1fr; row-gap:24px; }
-    dl div { padding-inline:14px; }
-    dl div:nth-child(3) { border-left:0; }
-    dt { font-size:var(--type-caption); }
+    dl { margin-top:22px; gap:16px; }
+    .steps { margin-block:24px 18px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .steps button { gap:6px; padding-top:10px; font-size:var(--type-caption); }
   }
 </style>
+<script>
+  const delivery = document.querySelector<HTMLElement>('#home #process')!;
+  const sources = document.querySelectorAll<HTMLImageElement>('#home .factory-light img');
+  const buttons = [...delivery.querySelectorAll<HTMLButtonElement>('.steps button')];
+  const descriptions = delivery.querySelectorAll<HTMLElement>('#step-copy p');
+  function select(index:number) {
+    buttons.forEach((button,i)=>{
+      button.setAttribute('aria-pressed',String(i===index));
+      descriptions[i].inert=i!==index;
+      sources[i+1].classList.toggle('lit',i===index);
+    });
+  }
+  buttons.forEach((button,i)=>{
+    button.addEventListener('click',()=>select(i));
+    button.addEventListener('keydown',event=>{
+      if (!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      const delta = ['ArrowDown','ArrowRight'].includes(event.key)?1:-1;
+      const next = (i+delta+buttons.length)%buttons.length;
+      select(next);
+      buttons[next].focus();
+    });
+  });
+  select(0);
+</script>

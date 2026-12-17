@@ -1,17 +1,22 @@
 ---
+import { Image } from 'astro:assets';
+import medal from '../assets/Products/medal.jpg';
+import coin from '../assets/Products/challenge-coin.jpg';
+import keychain from '../assets/Products/keychain.jpg';
 import { testimonials, withBase } from '../data/site';
 import { productCatalog } from '../data/products';
+const photos = [medal,coin,keychain];
 const related = [productCatalog[0],productCatalog[1],productCatalog[3]];
 ---
 
-<section class="quiet reviews" id="testimonials" aria-labelledby="reviews-title">
+<section class="quiet reviews" id="testimonials" data-scene="reviews" aria-labelledby="reviews-title">
   <div class="wrap voices">
     <h2 id="reviews-title">Customer reviews</h2>
     <div class="responses" aria-live="polite">
       {testimonials.map((entry,i)=>(
         <figure inert={i!==0}>
           <a href={withBase(`/products/${related[i].slug}/`)}>
-            <img src={related[i].secondaryImages[0].src} alt="" width="690" height="520" loading="lazy"/>
+            <Image src={photos[i]} format="webp" quality={82} alt="" loading="lazy"/>
             <span>Category reference · {related[i].title} ↗</span>
           </a>
           <figcaption class="reply">
@@ -31,44 +36,54 @@ const related = [productCatalog[0],productCatalog[1],productCatalog[3]];
 </section>
 
 <style>
-  .reviews { padding-bottom:var(--flow); }
+  :global(#home) .reviews { padding-block:var(--flow); background:var(--color-paper); }
   .voices { position:relative; }
-  h2 { margin-bottom:clamp(28px,3vw,48px); }
-  .responses { display:grid; border:1px solid var(--color-hairline-strong); }
-  figure { grid-area:1/1; display:grid; grid-template-columns:38fr 62fr; align-items:center; transition:opacity .32s ease .15s; }
-  figure[inert] { opacity:0; transition:opacity .15s; }
-  figure a {
-    position:relative; min-height:clamp(310px,27vw,400px); align-self:stretch; display:flex; align-items:end;
-    background:var(--color-foundry); isolation:isolate;
+  .responses { display:grid; margin-top:clamp(30px,6vw,78px); }
+  figure {
+    grid-area:1/1; display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr);
+    gap:clamp(44px,8vw,130px); align-items:center;
   }
-  figure img { position:absolute; inset:0; object-fit:cover; width:100%; height:100%; z-index:-1; }
+  figure[inert] { opacity:0; pointer-events:none; }
+  figure a { display:block; }
+  figure img { object-fit:contain; width:100%; height:clamp(240px,34svh,420px); mix-blend-mode:multiply; }
   figure a span {
-    display:block; width:100%; padding:68px 20px 18px; color:var(--color-plate);
-    font-size:var(--type-caption); line-height:1.5;
-    background:linear-gradient(0deg,var(--color-foundry-glass-strong),var(--color-foundry-glass-soft) 40%,transparent);
+    display:block; margin-top:16px; color:var(--color-ink-muted);
+    font-size:var(--type-caption); text-align:center;
   }
   figure a:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:4px; }
-  .reply { padding:clamp(26px,3vw,50px) clamp(28px,4.2vw,76px); }
-  .quote-mark {
-    display:flex; align-items:center; gap:18px; height:36px;
-    font:700 var(--type-object)/1 var(--font-display); color:var(--color-brass);
-  }
-  .quote-mark::after { content:''; flex:1; height:1px; background:var(--color-hairline); transform:translateY(-8px); }
-  blockquote { font:400 var(--type-reading)/1.38 var(--font-body); letter-spacing:-.028em; text-wrap:pretty; }
+  .quote-mark { display:block; height:46px; font:500 var(--type-object)/1 var(--font-display); color:var(--color-patina); }
+  .reply blockquote { font:400 var(--type-reading)/1.38 var(--font-body); letter-spacing:-.025em; text-wrap:pretty; }
   .author { margin-top:24px; color:var(--color-ink-muted); }
   .author b { display:block; color:var(--color-ink); }
-  .turn { display:flex; align-items:center; gap:12px; position:absolute; top:0; right:0; font-variant-numeric:tabular-nums; }
-  .turn button { width:44px; height:44px; border:1px solid var(--color-hairline-strong); font-size:var(--type-subtitle-sm); }
-  .turn button:hover { background:var(--color-band); }
+  .turn { display:flex; align-items:center; gap:12px; position:absolute; top:0; right:0; font:400 var(--type-caption)/1.4 var(--font-mono); }
+  .turn button { width:44px; height:44px; font-size:var(--type-subtitle); }
+  .turn button:hover { color:var(--color-patina); }
+  @media(prefers-reduced-motion:no-preference) {
+    figure { transition:opacity .34s ease; }
+  }
   @media(max-width:760px) {
-    figure { grid-template-columns:1fr; align-content:start; }
-    figure a { min-height:0; aspect-ratio:1.8; }
-    figure a span { padding:44px 14px 12px; }
-    blockquote { font-size:var(--type-lead); }
-    .turn { position:static; margin-top:16px; }
-    .reply { padding:24px 20px; }
-    .quote-mark { font-size:var(--type-hero); height:22px; }
+    figure { grid-template-columns:minmax(0,1fr); align-content:start; gap:24px; }
+    figure img { height:clamp(156px,26svh,270px); }
+    .reply blockquote { font-size:var(--type-lead); }
+    .turn { position:static; margin-top:18px; }
+    .quote-mark { height:30px; }
     .author { margin-top:16px; font-size:var(--type-caption); }
+  }
+
+  :global(.home-tour[data-live]) .reviews {
+    min-height:100svh; display:grid; align-items:center; padding-block:104px 64px;
+  }
+  :global(.home-tour[data-live]) .voices { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); }
+  :global(.home-tour[data-live]) .voices > * { grid-column:2; }
+  :global(.home-tour[data-live]) .responses { margin-top:clamp(32px,6svh,66px); }
+  :global(.home-tour[data-live]) figure { display:flex; flex-direction:column-reverse; gap:18px; align-items:flex-start; justify-content:flex-end; }
+  :global(.home-tour[data-live]) figure a span { text-align:left; margin:0; }
+  :global(.home-tour[data-live]) figure img { display:none; }
+  :global(.home-tour[data-live]) .turn { position:static; margin-top:20px; }
+  @media(max-width:760px) {
+    :global(.home-tour[data-live]) .reviews { padding-block:36svh 8svh; }
+    :global(.home-tour[data-live]) .voices { display:block; }
+    :global(.home-tour[data-live]) .responses { margin-top:20px; }
   }
 </style>
 

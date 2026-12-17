@@ -1,8 +1,9 @@
 ---
 import { siteMeta, withBase } from '../data/site';
-import { MEDIA } from '../data/media';
+import { Image } from 'astro:assets';
+import enamelPin from '../assets/Products/enamel-pin.jpg';
 ---
-<section class="quiet invitation" id="contact" aria-labelledby="contact-title">
+<section class="quiet invitation" id="contact" data-scene="contact" aria-labelledby="contact-title">
   <div class="wrap prompt">
     <div>
       <h2 id="contact-title">Have a design in mind?</h2>
@@ -20,23 +21,23 @@ import { MEDIA } from '../data/media';
       </div>
     </div>
     <div class="pieces" aria-hidden="true">
-      <img src={MEDIA.products.enamelPins} width="580" height="420" alt="" loading="lazy"/>
-      <img src={MEDIA.projects.coinFront} width="310" height="310" alt="" loading="lazy"/>
+      <Image src={enamelPin} format="webp" quality={82} alt="" loading="lazy"/>
     </div>
   </div>
 </section>
 <style>
-  .invitation { padding-bottom:var(--flow); }
-  .prompt { display:grid; grid-template-columns:56fr 40fr; align-items:center; gap:4%; }
-  .pieces { position:relative; aspect-ratio:1.46; }
-  .pieces img {
-    position:absolute; object-fit:cover; border:clamp(5px,.6vw,10px) solid var(--color-plate);
-    box-shadow:0 1px 2px var(--color-hairline-strong),0 16px 32px -10px var(--color-hairline-strong);
+  :global(#home) .invitation {
+    padding-block:var(--flow);
+    background:radial-gradient(ellipse 45% 56% at 74% 48%,var(--color-paper),transparent),
+      linear-gradient(var(--color-paper),var(--color-plate) 50%,var(--color-band));
   }
-  .pieces img:first-child { top:5%; right:3%; width:75%; height:80%; transform:rotate(4deg); }
-  .pieces img:last-child { bottom:3%; left:4%; width:40%; height:auto; aspect-ratio:1; transform:rotate(-7deg); }
-  .pieces:not(:has(img:not([hidden]))) { display:none; }
-  .pieces:has(img[hidden]) img:not([hidden]) { inset:5%; width:90%; height:90%; transform:none; }
+  .prompt {
+    min-height:52svh; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+    gap:5%; align-items:center;
+  }
+  .prompt h2 { max-width:13ch; font-size:var(--type-object); letter-spacing:-.04em; }
+  .pieces img { width:100%; height:clamp(270px,48svh,520px); object-fit:contain; mix-blend-mode:multiply; }
+  .pieces:has(img[hidden]) { display:none; }
   .prompt p { margin:18px 0 28px; font-size:var(--type-lead); }
   .channels { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:12px; max-width:548px; }
   .channels a {
@@ -49,16 +50,26 @@ import { MEDIA } from '../data/media';
   .channels a:hover { background:var(--color-band); border-color:var(--color-ink); }
   .channels .ask { background:var(--color-ink); color:var(--color-plate); border-color:var(--color-ink); }
   .channels .ask:hover { background:var(--color-shale); }
-  @media(max-width:940px) {
+  @media(max-width:1040px) {
     .channels { grid-template-columns:1fr 1fr; gap:10px; max-width:440px; }
     .ask { grid-column:1/-1; }
   }
   @media(max-width:760px) {
-    .prompt { grid-template-columns:1fr; gap:26px; }
+    .prompt { grid-template-columns:minmax(0,1fr); gap:26px; }
     .pieces { grid-row:1; width:min(90%,380px); justify-self:center; }
+    .pieces img { height:clamp(170px,29svh,320px); }
     .channels { width:100%; }
   }
   @media(max-width:360px) {
     .channels a { font-size:var(--type-caption); padding-inline:6px; gap:6px; }
+  }
+  :global(.home-tour[data-live]) .invitation {
+    display:grid; grid-template-columns:minmax(0,1fr); align-items:center;
+    min-height:100dvh; padding:0;
+  }
+  :global(.home-tour[data-live]) .prompt { min-height:100svh; padding-block:104px 68px; }
+  :global(.home-tour[data-live]) .pieces { display:none; }
+  @media(max-width:760px) {
+    :global(.home-tour[data-live]) .prompt { padding-block:43svh 12svh; }
   }
 </style>

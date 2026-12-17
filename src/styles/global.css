@@ -1891,26 +1891,26 @@ body.surface-pewter .overlay-scrollbar-thumb:active {
 .thread:is(:hover,:focus-visible)::after { transform: translateX(5px); }
 .thread:hover { text-decoration: underline; text-underline-offset: 5px; }
 @media (max-width:640px) {
-  #home .footer-main { grid-template-columns: minmax(0,1fr); }
-  #home .footer-col-products .footer-products { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
-  #home .footer-products a { white-space: normal; }
-  #home .footer-company-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #home + .footer .footer-main { grid-template-columns: minmax(0,1fr); }
+  #home + .footer .footer-col-products .footer-products { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 14px; }
+  #home + .footer .footer-products a { white-space: normal; }
+  #home + .footer .footer-company-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 
 /* Keep floating actions clear of the text column on narrow screens. */
 @media (max-width: 760px) {
-  :is(#home,.inner-pages) .fab-stack {
+  :is(body:has(> #home),.inner-pages) .fab-stack {
     top: 12px; right: 60px; bottom: auto; z-index: 51;
     flex-direction: row; gap: 0;
   }
-  :is(#home,.inner-pages) .fab {
+  :is(body:has(> #home),.inner-pages) .fab {
     border: none; width: 44px; height: 44px; box-shadow: none;
     background: transparent; backdrop-filter: none; color: var(--color-pine);
   }
-  :is(#home,.inner-pages):not(:has(.header.is-scrolled)) .fab-stack,
-  :is(#home,.inner-pages):has(.header.is-menu-open) .fab-stack { display: none; }
+  :is(body:has(> #home),.inner-pages):not(:has(.header.is-scrolled)) .fab-stack,
+  :is(body:has(> #home),.inner-pages):has(.header.is-menu-open) .fab-stack { display: none; }
 }
 @media (max-width: 350px) {
-  :is(#home,.inner-pages) .fab-stack { right: 52px; }
-  :is(#home,.inner-pages) .fab { width: 38px; }
+  :is(body:has(> #home),.inner-pages) .fab-stack { right: 52px; }
+  :is(body:has(> #home),.inner-pages) .fab { width: 38px; }
 }
