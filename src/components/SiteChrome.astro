@@ -28,7 +28,7 @@ const currentPath = Astro.url.pathname === basePrefix.slice(0,-1) ? '/' : Astro.
   ? Astro.url.pathname.slice(basePrefix.length - 1) || '/'
   : Astro.url.pathname;
 
-const showCollections = ['/', '/products', '/products/'].includes(currentPath);
+const showCollections = true;
 
 const navItems = [
   { label: 'Home', href: withBase('/') },
@@ -65,28 +65,18 @@ const isCurrent = (rawHref: string) => {
           <div class="flyout" id={`menu-${item.label}`} hidden>
             <div class="flyout-inner">
               {item.label === 'Products' ? (
-                <>
-                  <div class="flyout-products-grid">
-                    {productCatalog.map((product) => (
-                      <a class="flyout-card" href={withBase(`/products/${product.slug}/`)}>
-                        <span class="flyout-thumb">
-                          <img src={product.image} alt="" loading="lazy" width="72" height="54" />
-                        </span>
-                        <span class="flyout-card-body">
-                          <strong>{product.title}</strong>
-                          <span class="flyout-card-desc">{product.mobileDesc}</span>
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                  <div class="flyout-foot">
-                    <span class="flyout-note">All 8 custom metal lines · Direct factory tooling</span>
-                    <div class="flyout-actions">
-                      <a class="flyout-action" href={withBase('/products/')}>Explore all products <span aria-hidden="true">→</span></a>
-                      <a class="flyout-action" href={withBase('/products/#customization')}>Processes &amp; finishes <span aria-hidden="true">→</span></a>
-                    </div>
-                  </div>
-                </>
+                <div class="flyout-products-grid">
+                  {productCatalog.map((product) => (
+                    <a class="flyout-card" href={withBase(`/products/${product.slug}/`)}>
+                      <span class="flyout-thumb">
+                        <img src={product.image} alt="" loading="lazy" width="60" height="44" />
+                      </span>
+                      <span class="flyout-card-body">
+                        <strong>{product.title}</strong>
+                      </span>
+                    </a>
+                  ))}
+                </div>
               ) : (
                 <div class="flyout-resources-grid">
                   <div class="flyout-col flyout-col-guides">
@@ -286,8 +276,13 @@ const isCurrent = (rawHref: string) => {
       if(innerWidth <= 760) header?.classList.remove('is-flyout-open');
     }, { passive: true });
     document.querySelectorAll<HTMLImageElement>('.flyout img').forEach(img=>{
-      img.addEventListener('error',()=>img.hidden=true);
-      if(img.complete&&!img.naturalWidth) img.hidden=true;
+      const hideImg = () => {
+        img.hidden = true;
+        const thumb = img.closest<HTMLElement>('.flyout-thumb');
+        if (thumb) thumb.hidden = true;
+      };
+      img.addEventListener('error', hideImg, { once: true });
+      if(img.complete&&!img.naturalWidth) hideImg();
     });
   }
   const quoteDialog = document.querySelector<HTMLDialogElement>('#quote-dialog');
@@ -415,14 +410,19 @@ const isCurrent = (rawHref: string) => {
     position: absolute;
     inset: 100% 0 auto;
     padding: 0;
-    background: color-mix(in srgb, var(--color-canvas) 95%, transparent);
-    backdrop-filter: blur(20px) saturate(1.15);
-    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    background: color-mix(in srgb, var(--color-band) 94%, transparent);
+    backdrop-filter: blur(18px) saturate(1.15);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
     border: 0;
     border-bottom: 1px solid var(--color-hairline);
     box-shadow: 0 18px 36px color-mix(in srgb, var(--color-foundry) 9%, transparent);
     max-height: calc(100dvh - 82px);
     overflow: auto;
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .header[data-collections] .flyout {
+      background: color-mix(in srgb, var(--color-band) 98%, transparent);
+    }
   }
   .header[data-collections] .flyout:not([hidden]) { display: block; }
   .flyout-inner {
@@ -435,7 +435,7 @@ const isCurrent = (rawHref: string) => {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px 14px;
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a {
     padding: 0;
     white-space: normal;
     letter-spacing: 0;
@@ -443,25 +443,25 @@ const isCurrent = (rawHref: string) => {
     text-decoration: none;
     color: var(--color-ink);
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a::after { display: none; }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-card {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a::after { display: none; }
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-card {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 64px;
-    padding: 7px 10px 7px 7px;
+    min-height: 54px;
+    padding: 6px 10px 6px 6px;
     border-radius: var(--radius-btn);
     border: 1px solid transparent;
     font: 500 var(--type-caption)/1.3 var(--font-body);
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-card:is(:hover,:focus-visible) {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-card:is(:hover,:focus-visible) {
     background: color-mix(in srgb, var(--color-plate) 78%, transparent);
     border-color: var(--color-hairline);
   }
   .flyout-thumb {
     flex: none;
-    width: 72px;
-    height: 54px;
+    width: 60px;
+    height: 44px;
     overflow: hidden;
     border-radius: var(--radius-xs);
     border: 1px solid var(--color-hairline);
@@ -475,7 +475,6 @@ const isCurrent = (rawHref: string) => {
   }
   .flyout-card-body {
     display: grid;
-    gap: 3px;
     min-width: 0;
   }
   .flyout-card-body strong {
@@ -483,36 +482,7 @@ const isCurrent = (rawHref: string) => {
     letter-spacing: -.015em;
     color: var(--color-ink);
   }
-  .flyout-card-desc {
-    font: 400 var(--type-meta)/1.35 var(--font-body);
-    color: var(--color-ink-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .flyout-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--color-hairline);
-  }
-  .flyout-note {
-    font: 400 var(--type-meta)/1.2 var(--font-mono);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--color-ink-meta);
-  }
-  .flyout-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-  }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-action {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-action {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -520,7 +490,7 @@ const isCurrent = (rawHref: string) => {
     font: 500 var(--type-caption)/1.3 var(--font-body);
     color: var(--color-ink);
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-action:is(:hover,:focus-visible) {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-action:is(:hover,:focus-visible) {
     color: var(--color-ink-muted);
   }
   .flyout-resources-grid {
@@ -547,14 +517,14 @@ const isCurrent = (rawHref: string) => {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px 12px;
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link {
     display: grid;
     gap: 3px;
     padding: 8px 10px;
     border: 1px solid transparent;
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link:is(:hover,:focus-visible),
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link:is(:hover,:focus-visible) {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link:is(:hover,:focus-visible),
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link:is(:hover,:focus-visible) {
     background: color-mix(in srgb, var(--color-plate) 78%, transparent);
     border-color: var(--color-hairline);
   }
@@ -579,7 +549,7 @@ const isCurrent = (rawHref: string) => {
     display: grid;
     gap: 4px;
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link {
+  :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -645,19 +615,16 @@ const isCurrent = (rawHref: string) => {
     }
     .flyout-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
     .flyout-thumb,
-    .flyout-card-desc,
-    .flyout-note,
     .flyout-guide-desc { display: none; }
-    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-card {
+    :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-card {
       min-height: 44px;
       padding: 6px 4px;
       border: 0;
     }
-    .flyout-foot { margin-top: 10px; padding-top: 10px; }
     .flyout-resources-grid { grid-template-columns: 1fr; gap: 14px; }
     .flyout-guide-list { grid-template-columns: 1fr; gap: 2px; }
-    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link,
-    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link {
+    :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link,
+    :is(.surface-pewter,.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link {
       padding: 6px 4px;
       border: 0;
     }

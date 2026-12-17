@@ -7,7 +7,7 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 | 阶段 | 状态 |
 | --- | --- |
 | ① 首页设计与风格定调 | 2026-12-17 首页第三版全链路定调收尾：完成冷雾毛玻璃顶栏与双栏下拉、`#products` 橱窗、`#ideas` 渐进式毛玻璃标本托盘三步展台、`#work` 毛玻璃装裱画框与底部暗磨砂工艺条、`#about` 回归全屏沉浸车间实景配右侧极简毛玻璃浮板、`#process` 五步竖排滚动时间轴、`#testimonials` 极简毛玻璃三卡层叠、`#contact` 毛玻璃打样标本卡与极简毛玻璃询盘弹窗；确立全局固定间距 `--section-gap: 192px / 96px`、工业微倒角 `--radius-xs/sm/md: 2px / 4px / 6px` 与全站按钮统一圆角 `--radius-btn: 4px`，补齐 `@supports not (backdrop-filter)` 回退、44px 触控热区与 `:focus-visible` 焦点环。已通过 `npm run check`（0 错误）与 `npm run build`（生成 29 页）；实图与真机视觉待验收 |
-| ② 五个一级内页设计统一 | 2026-12-17 Products 第二版恢复 About Us 式连续雾白背景，滚动叠化，不推拉或悬停放大。车间新增独立导航，工艺、效果与背景同步。待实际素材和真机验收 |
+| ② 五个一级内页设计统一 | 2026-12-17 完成全站冷雾毛玻璃顶栏与下拉同步，并完成 `/products/` 无边界极简沉浸重构（保留第 1 幕全出血产品剧场，彻底去掉黑白补丁、杂志感编号与图片卡片框）：下文收归纯净冷瓷白/浅锡灰光场，工艺图（`#customization`）、电镀色卡（`#finishes`）、5 种特效（`#effects`）与 7 款包装（`#packaging`）全部去框融底自然悬浮于光影与留白中，毛玻璃精准留给顶部导航、工艺切换控制条、全局询盘弹窗及底部 `#brief` 实样卡。其余 4 个一级内页待推进 |
 | ③ 内容扩建与上线准备 | 进行中，29 页结构、商业文案、跨页链接、询盘前端、隐私与 404 已落地 |
 
 2026-12-17 首页第三版。首页和 About Us 共用 [ImmersionBackdrop.astro](src/components/ImmersionBackdrop.astro)。两页均由 `SiteChrome.astro` 包住主内容，保留首页下拉菜单与窄屏浮动入口。`global.css` 中首页页脚与浮动入口的选择器已同步。About Us 保留原镜头行为。首页使用固定构图，滚动与点选切换照片、产品和聚光位置，评价及询价区降低背景强度，页尾淡入页脚。
@@ -100,7 +100,7 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 区域 | 实现与维护位置 |
 | --- | --- |
-| 导航、Hero | `SiteChrome.astro` 的 `home-immersive` 仅在首页启用。`home-navigation.css` 采用冷雾毛玻璃通透栏（方案 A）：最顶端 100% 透明白字，去掉 2px 粗黑底边改为 1px 细线，过渡态平滑插值至 `--color-band` 毛玻璃，滚动态稳态 78%（菜单展开 94%、下拉展开 92%）配合 18px 模糊、微高光与 `.brand::before` 隐藏，右侧 `.header-cta` 改为细边精工钮。下拉面板 `.flyout` 使用共享 `openTimer` / `closeTimer` 防止横滑闪烁，消除顶栏与下拉间的悬停垂直死区与双重水平线，内部 `.flyout-inner` 对齐 `--layout-max`；Products 为 4×2 标本卡片 + 底部收口条，Resources 导入真实 `src/data/resources.ts`（左 6 篇制造指南、右 3 份 PDF 与快捷入口）。全屏 Hero 与工坊背景交叉渐隐 |
+| 导航、Hero | `global.css` + `SiteChrome.astro` 已实现全站统一的冷雾毛玻璃顶栏（`--color-band` 78% + `blur(18px) saturate(1.15)` + `1px` 细线 + `4px` 细边精工 `.header-cta` + 隐藏 `.brand::before` + 移动端毛玻璃抽屉 + `@supports not` 回退），并向全站所有页面开放精简毛玻璃下拉面板（Products 为纯 4×2 极简卡片：仅 `60×44` 缩略图 + 产品名；Resources 为左 6 篇制造指南 + 右 3 份 PDF）。首页专属 `home-navigation.css` 保留顶部 100% 透明白字 → 滚动平滑溶解进冷雾毛玻璃的过渡与全屏 Hero 交叉渐隐 |
 | 首页与 About Us 背景 | `ImmersionBackdrop.astro` 共用两层照片和径向雾白聚光。首页传入 `still` 关闭镜头位移和缩放。`index.astro` 的 `.tour-canvas` 根据 `data-view` 确定聚光中心，`--home-spot-x`、`--home-spot-y` 控制焦点，`--backdrop-strength` 调整工坊底图强度。全景在聚光下方，产品与线稿在上方，手机聚光位于上方中央 |
 | `#products` | `ProductGrid.astro` 精修：外层增加 `6px` 毛玻璃展柜托盘 `.accordion-stage`（`blur(22px)` + 顶边高光与深投影），5 张卡片统一 `4px` 工业微倒角与内金属高光描边（`::before`）；静息态 `.rest-label` 升级为底部暗色磨砂铭牌（含标题与 `↗` 图标），展开某卡时其余卡片柔和压暗聚焦、展开态 `.detail` 升级为统一 `4px` 磨砂钮，第 5 卡 `.catalog-index` 改为微倒角徽标；保留 3 项制造基准底栏，100% 保留手风琴 `<script>`、伸缩公式、`.caption` 防重排宽度公式、移动端横滑与两次点按 |
 | `#ideas` | `index.astro → themes` 三组行业切换（`Sports & events` / `Organizations & recognition` / `Brands & merchandise`），纯图单行三步展台（`0.82fr : 0.95fr : 1.28fr` 递增权重）：3 张卡片采用从轻薄到厚实的渐进式毛玻璃标本托盘（`--radius-md: 6px`、`blur(20px) saturate(1.45)` + 阶梯投影与内高光），保留无边界柔和追光（`--beam-x`）烘托；成品图 `object-fit: cover` 严丝合缝铺满画框，整框可点跳详情页，配两段弧形 SVG 描绘箭头，首次滚入与切组自动按序播放（`prefers-reduced-motion` 下静态显示）；底部附主题简述与 `Send your artwork` 询盘弹窗入口 |
@@ -113,11 +113,12 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 区域 | 实现与维护位置 |
 | --- | --- |
-| 页头、`#products` | `products/index.astro` 内 `.pd-canvas` 吸顶，两个 `.pd-frame` 通过透明度叠化。`syncScene()` 依据视口 53% 处的 `data-scene` 选取场景，`expose()` 同步选图和导航。珐琅徽章开场，八品类左右交替，保留 slug 锚点和详情链接。`.pd-rail` 七章导航在宽度 ≤1120px 或高度 ≤540px 时隐藏 |
-| `#customization`、`#effects` | `studies` 将 `crafts.ts` 的五种工艺和五种效果分别配对 `techniques`、`addons`。桌面左侧选项与说明，右侧背景展示当前样品。支持方向键、Home、End，禁用脚本时按顺序展示所有样品。保留软硬珐琅展开对照 |
-| `#finishes` | 左侧原比例展示整张电镀对照图，右侧四组电镀名称和指南，加载失败显示索样入口 |
-| `#packaging`、`#about` | 包装区背景转为柔光，`packagingSamples` 上三下四，手机双列、末项横排。车间 `data-scene="floor"` 铺满视口，文案位于右侧雾白区，手机位于底部，链接到 `/about/`。与首页 `Workshop.astro` 各自独立 |
-| `#how-to-order`、`#brief` | 六项采购问答与询价并排，手机改为上下排列。保留全局询价弹窗。页内提供邮件与 WhatsApp，仅在配置接收地址且脚本就绪时显示询价表单 |
+| 第 1 幕 `#products` | `products/index.astro` 启用 `SiteChrome chromeMode="auto"`，全出血 `100vw×100svh` 暗场产品光影剧场（`.hero.pd-theater`，桌面 `400svh` sticky 轨道 + 8 个 `#slug` 锚点）：8 张 `productImages` 满幅交叉淡化 + 轻微缩放呼吸，左下非对称暗角融字，右侧无框垂直 8 品类索引轨，底部 `2px` 进度丝线；滚出后自然过渡到浅冷锡灰光场与全站冷雾毛玻璃顶栏 |
+| 连续光场 `.pd-below` | 纯净柔和的冷瓷白/浅锡灰光场（`var(--color-paper)` + 径向 `var(--color-plate)` 柔光，顶部承接 Hero 柔光渐亮、底部平滑溶入 `--color-band` 页脚），零杂志编号与零图片硬框 |
+| `#customization` | 标题 `Craft & surface` + 毛玻璃悬浮 5 项切换控制条（`.pd-tabs`）；主图彻底去框融底（`multiply` + 4% 轻羽化直融纯亮光场），下方仅留一句精炼短句与 `Craft guide ↗` |
+| `#finishes` | 标题 `Plating finishes` + `Plating guide ↗`；电镀色卡去框无裁切直接融底呈现（不加羽化保标注字迹清晰，含 `.pd-chart-fallback`），下方仅一行 4 列无编号电镀名称 |
+| `#effects`、`#packaging` | 图片全面去框融底、仅留名称：`#effects` 为 5 列横向无框悬浮标本（移动端横向滑轨）；`#packaging` 为 12 列上 3 礼盒 + 下 4 日常无框悬浮标本（零卡片、零边框、零阴影） |
+| `#how-to-order`、`#brief` | `#how-to-order` 为极简无编号 2×3 细线 FAQ；`#brief` 复刻首页 `ContactSection.astro` 轻盈毛玻璃收尾（左标题 + 简述 + `Get a free quote ↗` 唤起全局毛玻璃弹窗 / `Email us` / `WhatsApp` + 可选 `PUBLIC_QUOTE_ENDPOINT` 表单，右 `6px` 毛玻璃实样卡配 `Free revision / ~7 working days / No MOQ`） |
 
 Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接收地址。接收端接受包含 `email`、`message` 和蜜罐字段 `website` 的 JSON POST，持久化确认后返回 2xx 与 `{"ok":true}`。跨域时需要为站点开放 JSON POST 的 CORS。校验、限流、收信凭据和转发留在接收端。未配置地址时，页面提供邮件与 WhatsApp 联系方式。
 

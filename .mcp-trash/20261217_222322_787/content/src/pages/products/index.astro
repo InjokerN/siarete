@@ -1,0 +1,1629 @@
+---
+import { getImage } from 'astro:assets';
+import medalImg from '../../assets/Products/medal.jpg';
+import challengeCoinImg from '../../assets/Products/challenge-coin.jpg';
+import enamelPinImg from '../../assets/Products/enamel-pin.jpg';
+import keychainImg from '../../assets/Products/keychain.jpg';
+import cufflinkImg from '../../assets/Products/cufflink.jpg';
+import bottleOpenerImg from '../../assets/Products/bottle-opener.jpg';
+import fridgeMagnetImg from '../../assets/Products/fridge-magnet.jpg';
+import buttonBadgeImg from '../../assets/Products/button-badge.jpg';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteChrome from '../../components/SiteChrome.astro';
+import ImmersionBackdrop from '../../components/ImmersionBackdrop.astro';
+import { productCatalog } from '../../data/products';
+import { craftTechniques, craftAddons, packageGroups, platingSwatches } from '../../data/crafts';
+import { siteMeta, withBase, workshopImage } from '../../data/site';
+
+const productImages = await Promise.all([
+  getImage({ src: medalImg, format: 'webp', quality: 86 }),
+  getImage({ src: challengeCoinImg, format: 'webp', quality: 86 }),
+  getImage({ src: enamelPinImg, format: 'webp', quality: 86 }),
+  getImage({ src: keychainImg, format: 'webp', quality: 86 }),
+  getImage({ src: cufflinkImg, format: 'webp', quality: 86 }),
+  getImage({ src: bottleOpenerImg, format: 'webp', quality: 86 }),
+  getImage({ src: fridgeMagnetImg, format: 'webp', quality: 86 }),
+  getImage({ src: buttonBadgeImg, format: 'webp', quality: 86 }),
+]);
+
+const totalProducts = String(productCatalog.length).padStart(2, '0');
+
+// Existing reference photos from the live SIARETE catalog. Replace with local assets before publishing.
+const liveAssets = 'https://siarete.com/_astro/';
+const techniques = [
+  'soft-enamel.Bp4usAip_Z24j1dr.webp', 'hard-enamel.BqYURyo0_19xk5I.webp',
+  'die-struck.Bojvgmxa_ZWo3xk.webp', 'offset-printing.B1dS3oGC_1uMkQT.webp',
+  'uv-printing.Dlm5SK0W_OsmTA.webp',
+];
+const addons = [
+  'glitter.L6l9EnQJ_suXxB.webp', 'glow-in-the-dark.DqIs_gGS_1GPH54.webp',
+  'rhinestone.BTLBrkhv_Z2jjEjo.webp', 'exposy.gaz0tp_6_Z157V7F.webp',
+  'interactive-pin.BIO1Bnxu_2glKqC.webp',
+];
+const packaging = [
+  'opp-bag.Bsc6yyqe_94TiT.webp', 'coin-capsule.Btk_FLKN_Z2rmdxE.webp',
+  'back-card.BGhmUWI-_Z1uqiao.webp', 'wooden-frame.D3uNTfYt_1fzVqc.webp',
+  'velvet-box.C7psyCBG_xRInU.webp', 'paper-box.Dit2oRUx_1uQLAG.webp',
+  'wooden-box.DOl49bS__Z1SaQtF.webp',
+];
+const packs = packageGroups.flatMap<{ name: string; note: string }>(group => group.items)
+  .map((piece, i) => ({ ...piece, image: liveAssets + packaging[i] }));
+// Place the three gift boxes first, keeping each photo paired with its description.
+const packagingSamples = [...packs.slice(4), ...packs.slice(0, 4)];
+const chart = liveAssets + 'plating-color.BmiLzmi1_2oS8BH.webp';
+
+const studies = [
+  {
+    id: 'customization',
+    title: 'How it’s made',
+    intro: 'Five surface and forming methods — each available on the same custom metal body.',
+    items: craftTechniques,
+    photos: techniques,
+  },
+  {
+    id: 'effects',
+    title: 'Special effects',
+    intro: 'Optional surface details that add depth, shimmer or motion to any technique.',
+    items: craftAddons,
+    photos: addons,
+  },
+];
+
+const endpoint = import.meta.env.PUBLIC_QUOTE_ENDPOINT?.trim();
+const whatsapp = 'https://wa.me/' + siteMeta.whatsapp + '?text=' + encodeURIComponent(siteMeta.whatsappText);
+
+const chapters = [
+  { key: 'products', label: 'Products' },
+  { key: 'customization', label: 'Techniques' },
+  { key: 'finishes', label: 'Plating' },
+  { key: 'effects', label: 'Effects' },
+  { key: 'packaging', label: 'Packaging' },
+  { key: 'about', label: 'Workshop' },
+  { key: 'brief', label: 'Inquiry' },
+];
+
+const faq = [
+  ['Is there a minimum order?', 'There’s no minimum. Send your estimated quantity so we can separate the tooling fee from the unit price.'],
+  ['How is the mold fee calculated?', 'We review the shape, dimensions, relief and number of faces. Your quote lists tooling separately.'],
+  ['Can I approve a physical sample first?', 'Yes. We prepare a digital proof for approval before cutting the die. A physical sample typically takes about seven working days.'],
+  ['How long does a production run take?', 'Timing varies by quantity, finish and packing. Send your delivery location and event date so we can confirm production and shipping separately.'],
+  ['Can I mix designs in one order?', 'Share the quantities for each design. We’ll check which variants can share tooling and quote separate molds where needed.'],
+  ['What artwork should I send?', 'Vector files such as AI, EPS or SVG are helpful. You can start with a sketch, a photograph or a short description.'],
+];
+---
+
+<BaseLayout
+  surface="pewter"
+  title="Custom Metal Products Catalog — SIARETE | CM Crafts & Gifts"
+  description="Explore custom medals, challenge coins, enamel pins, keychains and more. Compare metal finishes, techniques, add-ons and packaging."
+>
+  <SiteChrome chromeMode="light">
+    <main class="pd-immersion" id="pd-immersion">
+      <div class="pd-ambient" data-view="products" aria-hidden="true">
+        <div class="pd-exposures">
+          <ImmersionBackdrop still />
+        </div>
+      </div>
+
+      <header class="pd-hero" data-scene="products" data-chapter="products">
+        <div class="wrap pd-hero-inner">
+          <div class="pd-hero-top">
+            <h1 id="catalogue-title">Custom metal products</h1>
+            <div class="pd-hero-aside">
+              <p>Eight custom metal craft lines — stamped, die-cast and finished in-house since 2015.</p>
+              <p class="pd-hero-meta">No MOQ · Free digital proof · Direct factory</p>
+            </div>
+          </div>
+          <nav class="pd-chapters" aria-label="Catalog sections">
+            {chapters.map((chapter, i) => (
+              <a href={'#' + chapter.key} aria-current={i === 0 ? 'location' : undefined}>
+                {chapter.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <section id="products" class="pd-showcase" data-scene="products" data-chapter="products" aria-labelledby="catalogue-title">
+        <div class="pd-runway" id="pd-runway">
+          {productCatalog.map((item, i) => (
+            <span
+              id={item.slug}
+              class="pd-slug-anchor"
+              style={`top:${(i / productCatalog.length) * 100}%`}
+              aria-hidden="true"
+            ></span>
+          ))}
+
+          <div class="pd-sticky">
+            <div class="wrap pd-stage">
+              <aside class="pd-dock" aria-label="Product lines">
+                <div class="pd-dock-head">
+                  <span class="pd-dock-label">Collection</span>
+                  <span class="pd-dock-count" id="pd-dock-count" aria-live="polite">01 / {totalProducts}</span>
+                </div>
+                <div class="pd-dock-progress" aria-hidden="true">
+                  <span class="pd-dock-fill" id="pd-dock-fill"></span>
+                </div>
+                <div class="pd-dock-list" role="tablist" aria-label="Select product line" aria-orientation="vertical">
+                  {productCatalog.map((item, i) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      class="pd-dock-btn"
+                      data-index={i}
+                      data-slug={item.slug}
+                      id={'pd-tab-' + item.slug}
+                      aria-controls={'pd-slide-' + item.slug}
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      tabindex={i === 0 ? 0 : -1}
+                    >
+                      <span>{item.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </aside>
+
+              <div class="pd-viewer">
+                <div class="pd-viewport">
+                  {productCatalog.map((item, i) => (
+                    <figure
+                      class="pd-slide"
+                      id={'pd-slide-' + item.slug}
+                      role="tabpanel"
+                      aria-labelledby={'pd-tab-' + item.slug}
+                      data-active={i === 0 ? '' : undefined}
+                      inert={i !== 0}
+                    >
+                      <img
+                        src={productImages[i].src}
+                        alt={item.title}
+                        width={productImages[i].attributes.width}
+                        height={productImages[i].attributes.height}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={i === 0 ? 'high' : undefined}
+                        decoding="async"
+                      />
+                    </figure>
+                  ))}
+
+                  <div class="pd-plate" aria-live="polite">
+                    {productCatalog.map((item, i) => (
+                      <div class="pd-plate-item" data-active={i === 0 ? '' : undefined} inert={i !== 0}>
+                        <div class="pd-plate-copy">
+                          <h2>{item.title}</h2>
+                          <p>{item.craftLine}</p>
+                        </div>
+                        <a class="pd-plate-cta" href={withBase('/products/' + item.slug + '/')}>
+                          View product
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {studies.map((study) => (
+        <>
+          <section
+            class="pd-section pd-study"
+            id={study.id}
+            data-scene={study.id}
+            data-chapter={study.id}
+            aria-labelledby={study.id + '-title'}
+          >
+            <div class="wrap pd-workbench">
+              <header class="pd-sec-head">
+                <div class="pd-sec-title">
+                  <h2 id={study.id + '-title'}>{study.title}</h2>
+                  <p>{study.intro}</p>
+                </div>
+                <div class="pd-tabs" role="tablist" aria-label={study.title}>
+                  {study.items.map((item, i) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      id={study.id + '-tab-' + item.no}
+                      aria-controls={study.id + '-panel-' + item.no}
+                      aria-selected={i === 0 ? 'true' : 'false'}
+                      tabindex={i === 0 ? 0 : -1}
+                    >
+                      {item.name}
+                    </button>
+                  ))}
+                </div>
+              </header>
+
+              <div class="pd-study-stage">
+                {study.items.map((item, i) => (
+                  <article
+                    class="pd-study-panel"
+                    id={study.id + '-panel-' + item.no}
+                    role="tabpanel"
+                    aria-labelledby={study.id + '-tab-' + item.no}
+                    inert={i !== 0}
+                  >
+                    <div class="pd-specimen-frame">
+                      <div class="pd-specimen-viewport">
+                        <img src={liveAssets + study.photos[i]} alt={item.name} loading="lazy" decoding="async" />
+                      </div>
+                    </div>
+                    <div class="pd-specimen-copy">
+                      <h3>{item.name}</h3>
+                      <p>{item.desc}</p>
+                      <div class="pd-specimen-actions">
+                        {'guideHref' in item && item.guideHref && (
+                          <a class="pd-btn-secondary" href={withBase(item.guideHref)}>
+                            {item.guideLabel}
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
+                          </a>
+                        )}
+                        {study.id === 'customization' && i < 2 && (
+                          <a class="pd-btn-ghost" href={withBase('/resources/metal-craft-guide/soft-vs-hard-enamel/')}>
+                            Compare soft &amp; hard enamel
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {study.id === 'customization' && (
+            <section
+              class="pd-section pd-finishes"
+              id="finishes"
+              data-scene="finishes"
+              data-chapter="finishes"
+              aria-labelledby="finishes-title"
+            >
+              <div class="wrap pd-finishes-grid">
+                <div class="pd-chart-frame">
+                  <div class="pd-chart-viewport">
+                    <img src={chart} alt="Metal plating colors and finishes chart" loading="lazy" decoding="async" />
+                    <div class="pd-chart-fallback" hidden>
+                      <p>The plating chart is temporarily unavailable.</p>
+                      <a class="pd-btn-secondary" href={withBase('/contact/')} data-open-quote data-quote-topic="Metal finish sample request">
+                        Ask for a finish sample
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <div class="pd-finishes-copy">
+                  <h2 id="finishes-title">Metal finishes</h2>
+                  <p>Compare color and sheen across real plating tones, then confirm on a physical sample before mass production.</p>
+                  <ul class="pd-finishes-list">
+                    {platingSwatches.map((swatch) => (
+                      <li>{swatch.name.split(' / ')[1]}</li>
+                    ))}
+                  </ul>
+                  <a class="pd-btn-secondary" href={withBase('/resources/metal-craft-guide/plating-durability/')}>
+                    Plating &amp; durability guide
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
+                  </a>
+                </div>
+              </div>
+            </section>
+          )}
+        </>
+      ))}
+
+      <section
+        class="pd-section pd-packaging"
+        id="packaging"
+        data-scene="packaging"
+        data-chapter="packaging"
+        aria-labelledby="pack-title"
+      >
+        <div class="wrap">
+          <header class="pd-sec-head pd-sec-head-simple">
+            <h2 id="pack-title">Packaging options</h2>
+            <p>Three fitted gift boxes above, four everyday options below — matched to your product dimensions.</p>
+          </header>
+          <div class="pd-packing">
+            {packagingSamples.map((item) => (
+              <figure class="pd-pack-card">
+                <div class="pd-pack-viewport">
+                  <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+                </div>
+                <figcaption>{item.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div class="pd-about-band">
+        <div class="pd-factory-light" aria-hidden="true">
+          <img src={workshopImage} alt="" width="1440" height="960" loading="lazy" />
+        </div>
+        <section
+          class="wrap pd-workshop"
+          id="about"
+          data-scene="workshop"
+          data-chapter="about"
+          aria-labelledby="about-title"
+        >
+          <div class="pd-workshop-card">
+            <h2 id="about-title">Inside our<br />Zhongshan workshop</h2>
+            <p>Our team has been making custom metalwork here since 2015. We engrave the dies, form the metal and check every piece before it ships.</p>
+            <a class="pd-btn-secondary" href={withBase('/about/')}>
+              Meet the factory
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <div class="pd-closing" data-scene="brief" data-chapter="brief">
+        <div class="wrap pd-closing-grid">
+          <section id="how-to-order" aria-labelledby="order-title">
+            <h2 id="order-title">Before you order</h2>
+            <p class="pd-closing-sub">Clear answers on minimums, tooling fees, samples and lead times.</p>
+            <div class="pd-faq">
+              {faq.map(([question, answer]) => (
+                <details>
+                  <summary>{question}</summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section id="brief" tabindex="-1" aria-labelledby="project-title">
+            <div class="pd-brief-card">
+              <h2 id="project-title">Have a design in mind?</h2>
+              <p class="pd-closing-sub">Share a sketch, reference image or quantity — we prepare an itemized quote and artwork proof before tooling.</p>
+
+              <div class="pd-contact-options">
+                <a class="pd-btn-primary" href={withBase('/contact/')} data-open-quote data-quote-topic="Custom metalwork catalog inquiry">
+                  Get a free quote
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14" /></svg>
+                </a>
+                <a class="pd-btn-secondary" href={'mailto:' + siteMeta.email + '?subject=Custom%20metalwork%20quote'}>
+                  Email us
+                </a>
+                <a class="pd-btn-secondary" href={whatsapp}>
+                  WhatsApp
+                </a>
+              </div>
+
+              {endpoint && (
+                <form class="pd-inquiry" method="post" data-endpoint={endpoint} hidden>
+                  <label for="inquiry-email">Email</label>
+                  <input id="inquiry-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254" required />
+                  <label for="inquiry-message">Project details</label>
+                  <textarea id="inquiry-message" name="message" rows="4" maxlength="4000" required></textarea>
+                  <div class="pd-inquiry-trap" hidden>
+                    <label>Leave this blank <input name="website" tabindex="-1" autocomplete="off" /></label>
+                  </div>
+                  <div class="pd-inquiry-actions">
+                    <button type="submit" class="pd-primary" disabled>Request a quote</button>
+                    <a href={withBase('/privacy/')}>Privacy policy</a>
+                  </div>
+                  <p class="pd-inquiry-status" role="status" aria-live="polite"></p>
+                </form>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </SiteChrome>
+</BaseLayout>
+
+<style>
+  @property --pd-spot-x { syntax: "<percentage>"; inherits: true; initial-value: 64%; }
+  @property --pd-spot-y { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+
+  .pd-immersion {
+    position: relative;
+    isolation: isolate;
+    color: var(--color-ink);
+    background: var(--color-plate);
+    overflow-wrap: anywhere;
+  }
+  .pd-immersion::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(72px, 10vw, 150px);
+    background: linear-gradient(transparent, var(--color-band));
+    pointer-events: none;
+    z-index: 1;
+  }
+  :global(.pd-immersion + .footer) {
+    border-top-color: transparent;
+    background: var(--color-band);
+  }
+  .pd-immersion [hidden] { display: none; }
+  .pd-immersion [id] { scroll-margin-top: 90px; }
+  .pd-immersion :is(h1, h2, h3, p, figure, ul) { margin: 0; }
+  .pd-immersion ul { list-style: none; padding: 0; }
+  .pd-immersion h1 {
+    font: 600 var(--type-object)/1.05 var(--font-display);
+    letter-spacing: -.038em;
+    color: var(--color-ink);
+  }
+  .pd-immersion h2 {
+    font: 600 var(--type-section-title)/1.08 var(--font-display);
+    letter-spacing: -.028em;
+    color: var(--color-ink);
+  }
+  .pd-immersion h3 {
+    font: 500 var(--type-reading)/1.18 var(--font-display);
+    letter-spacing: -.022em;
+    color: var(--color-ink);
+  }
+  .pd-immersion :is(a, button, input, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-foundry);
+    outline-offset: 2px;
+  }
+
+  /* Ambient workshop backdrop */
+  .pd-ambient {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    margin-bottom: -100dvh;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+    background: var(--color-plate);
+  }
+  .pd-exposures {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    --spot-x: var(--pd-spot-x);
+    --spot-y: var(--pd-spot-y);
+    --spot-radius: min(560px, 46vw);
+    --alt-opacity: 1;
+    --backdrop-strength: .32;
+    transition: --pd-spot-x .9s ease, --pd-spot-y .9s ease;
+  }
+  .pd-ambient[data-view=products] .pd-exposures { --pd-spot-x: 64%; --pd-spot-y: 50%; --alt-opacity: 1; --backdrop-strength: .34; }
+  .pd-ambient[data-view=customization] .pd-exposures { --pd-spot-x: 34%; --pd-spot-y: 50%; --alt-opacity: 1; --backdrop-strength: .32; }
+  .pd-ambient[data-view=finishes] .pd-exposures { --pd-spot-x: 32%; --pd-spot-y: 50%; --alt-opacity: 1; --backdrop-strength: .32; }
+  .pd-ambient[data-view=effects] .pd-exposures { --pd-spot-x: 36%; --pd-spot-y: 50%; --alt-opacity: 1; --backdrop-strength: .32; }
+  .pd-ambient[data-view=packaging] .pd-exposures { --pd-spot-x: 50%; --pd-spot-y: 48%; --alt-opacity: 1; --backdrop-strength: .28; }
+  .pd-ambient[data-view=workshop] .pd-exposures { --pd-spot-x: 26%; --pd-spot-y: 50%; --alt-opacity: 0; --backdrop-strength: .82; }
+  .pd-ambient[data-view=brief] .pd-exposures { --pd-spot-x: 50%; --pd-spot-y: 50%; --alt-opacity: 1; --backdrop-strength: .18; }
+
+  .pd-hero,
+  .pd-showcase,
+  .pd-section,
+  .pd-about-band,
+  .pd-closing {
+    position: relative;
+    z-index: 2;
+  }
+  @media (min-width: 761px) {
+    .pd-immersion .wrap { padding-inline: clamp(28px, 4vw, 48px); }
+  }
+
+  /* Unified buttons */
+  .pd-btn-primary,
+  .pd-btn-secondary,
+  .pd-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-btn);
+    font: 500 var(--type-caption)/1 var(--font-body);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pd-btn-primary svg,
+  .pd-btn-secondary svg,
+  .pd-btn-ghost svg,
+  .pd-plate-cta svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: square;
+  }
+  .pd-btn-primary {
+    background: var(--color-foundry);
+    border: 1px solid var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+  .pd-btn-primary:is(:hover, :focus-visible) {
+    background: var(--color-patina);
+    border-color: var(--color-patina);
+  }
+  .pd-btn-secondary {
+    background: color-mix(in srgb, var(--color-plate) 62%, transparent);
+    border: 1px solid var(--color-hairline-strong);
+    color: var(--color-ink);
+  }
+  .pd-btn-secondary:is(:hover, :focus-visible) {
+    background: var(--color-foundry);
+    border-color: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+  .pd-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--color-hairline);
+    color: var(--color-ink-muted);
+  }
+  .pd-btn-ghost:is(:hover, :focus-visible) {
+    border-color: var(--color-hairline-strong);
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-plate) 74%, transparent);
+  }
+
+  /* Minimalist Hero */
+  .pd-hero {
+    padding-block: clamp(120px, 15svh, 158px) clamp(24px, 3.6svh, 38px);
+  }
+  .pd-hero-inner {
+    display: grid;
+    gap: clamp(20px, 2.8svh, 28px);
+  }
+  .pd-hero-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 36px;
+  }
+  .pd-hero-aside {
+    display: grid;
+    gap: 6px;
+    max-width: 44ch;
+    text-align: right;
+  }
+  .pd-hero-aside p {
+    font: 400 var(--type-caption)/1.5 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .pd-hero-meta {
+    font: 400 var(--type-meta)/1.2 var(--font-mono) !important;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta) !important;
+  }
+  .pd-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: clamp(16px, 2svh, 22px);
+    border-top: 1px solid var(--color-hairline);
+  }
+  .pd-chapters a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--color-hairline);
+    background: color-mix(in srgb, var(--color-plate) 52%, transparent);
+    font: 500 var(--type-caption)/1 var(--font-body);
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .pd-chapters a:hover {
+    border-color: var(--color-hairline-strong);
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-plate) 86%, transparent);
+  }
+  .pd-chapters a[aria-current="location"] {
+    background: var(--color-foundry);
+    border-color: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+
+  /* Plan 1: Sticky Single-Screen Immersive Showcase + Frosted Index Dock */
+  .pd-showcase {
+    padding-bottom: var(--section-gap-half);
+  }
+  .pd-runway {
+    position: relative;
+    height: 380svh;
+  }
+  .pd-slug-anchor {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+  .pd-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(84px, 10svh, 106px) clamp(20px, 3svh, 34px);
+  }
+  .pd-stage {
+    display: grid;
+    grid-template-columns: minmax(228px, 272px) minmax(0, 1fr);
+    gap: clamp(18px, 2.4vw, 32px);
+    align-items: stretch;
+    width: 100%;
+  }
+  .pd-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-plate) 54%, transparent);
+    backdrop-filter: blur(26px) saturate(1.5);
+    -webkit-backdrop-filter: blur(26px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 90%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-foundry) 10%, transparent),
+      0 24px 54px color-mix(in srgb, var(--color-foundry) 16%, transparent),
+      0 6px 18px color-mix(in srgb, var(--color-foundry) 9%, transparent);
+  }
+  .pd-dock-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 2px 6px 0;
+  }
+  .pd-dock-label,
+  .pd-dock-count {
+    font: 400 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+  .pd-dock-count {
+    color: var(--color-ink);
+  }
+  .pd-dock-progress {
+    height: 2px;
+    margin-inline: 6px;
+    background: var(--color-hairline);
+    overflow: hidden;
+  }
+  .pd-dock-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--color-foundry);
+    transform-origin: left center;
+    transform: scaleX(var(--pd-progress, .125));
+  }
+  .pd-dock-list {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    align-content: center;
+  }
+  .pd-dock-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-btn);
+    background: transparent;
+    color: var(--color-ink-muted);
+    font: 500 var(--type-caption)/1.25 var(--font-display);
+    letter-spacing: -.01em;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pd-dock-btn:hover {
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-plate) 64%, transparent);
+    border-color: var(--color-hairline);
+  }
+  .pd-dock-btn[aria-selected="true"] {
+    background: var(--color-foundry);
+    border-color: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+
+  .pd-viewer {
+    min-width: 0;
+    padding: clamp(9px, 1vw, 12px);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-plate) 54%, transparent);
+    backdrop-filter: blur(24px) saturate(1.45);
+    -webkit-backdrop-filter: blur(24px) saturate(1.45);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 92%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-foundry) 10%, transparent),
+      0 28px 64px color-mix(in srgb, var(--color-foundry) 18%, transparent),
+      0 8px 22px color-mix(in srgb, var(--color-foundry) 10%, transparent);
+  }
+  .pd-viewport {
+    position: relative;
+    width: 100%;
+    height: clamp(430px, 68svh, 620px);
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    background: var(--color-band);
+  }
+  .pd-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pd-slide[data-active] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pd-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.035);
+  }
+  .pd-slide[data-active] img {
+    transform: scale(1);
+  }
+
+  .pd-plate {
+    position: absolute;
+    inset: auto 12px 12px 12px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--color-foundry) 58%, transparent);
+    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 24%, transparent),
+      0 10px 26px color-mix(in srgb, var(--color-foundry) 30%, transparent);
+  }
+  .pd-plate-item {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pd-plate-item[data-active] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pd-plate-copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .pd-plate-copy h2 {
+    font: 500 var(--type-reading)/1.12 var(--font-display);
+    letter-spacing: -.025em;
+    color: var(--color-dark-ink);
+  }
+  .pd-plate-copy p {
+    font: 400 var(--type-meta)/1.35 var(--font-mono);
+    letter-spacing: .05em;
+    color: var(--color-dark-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pd-plate-cta {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-btn);
+    border: 1px solid color-mix(in srgb, var(--color-plate) 34%, transparent);
+    background: color-mix(in srgb, var(--color-plate) 16%, transparent);
+    color: var(--color-dark-ink);
+    font: 500 var(--type-caption)/1 var(--font-body);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .pd-plate-cta:is(:hover, :focus-visible) {
+    background: var(--color-plate);
+    border-color: var(--color-plate);
+    color: var(--color-ink);
+  }
+  .pd-plate-cta:focus-visible {
+    outline: 2px solid var(--color-plate);
+    outline-offset: 2px;
+  }
+
+  /* Shared sections */
+  .pd-section {
+    padding-block: var(--section-gap-half);
+  }
+  .pd-workbench {
+    display: grid;
+    gap: clamp(20px, 2.8svh, 28px);
+  }
+  .pd-sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 28px;
+    padding-bottom: clamp(14px, 2svh, 20px);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+  .pd-sec-head-simple {
+    margin-bottom: clamp(24px, 3.2svh, 34px);
+  }
+  .pd-sec-title {
+    display: grid;
+    gap: 8px;
+  }
+  .pd-sec-head p {
+    max-width: 52ch;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .pd-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pd-tabs button {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--color-hairline);
+    background: color-mix(in srgb, var(--color-plate) 56%, transparent);
+    color: var(--color-ink-muted);
+    font: 500 var(--type-caption)/1.2 var(--font-body);
+    cursor: pointer;
+  }
+  .pd-tabs button:hover {
+    border-color: var(--color-hairline-strong);
+    color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-plate) 88%, transparent);
+  }
+  .pd-tabs button[aria-selected="true"] {
+    background: var(--color-foundry);
+    border-color: var(--color-foundry);
+    color: var(--color-dark-ink);
+  }
+
+  /* Single-screen frosted specimen workbench (#customization & #effects) */
+  .pd-study-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-study-panel {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr);
+    gap: clamp(24px, 3.8vw, 56px);
+    align-items: center;
+  }
+  .pd-study-panel[inert] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pd-specimen-frame,
+  .pd-chart-frame {
+    padding: 10px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-plate) 54%, transparent);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 92%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-foundry) 10%, transparent),
+      0 24px 54px color-mix(in srgb, var(--color-foundry) 16%, transparent),
+      0 6px 18px color-mix(in srgb, var(--color-foundry) 9%, transparent);
+  }
+  .pd-specimen-viewport {
+    aspect-ratio: 16 / 10;
+    padding: clamp(14px, 2vw, 26px);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-hairline);
+    background: color-mix(in srgb, var(--color-paper) 88%, var(--color-band));
+  }
+  .pd-specimen-viewport img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .pd-specimen-copy {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .pd-specimen-copy p {
+    max-width: 46ch;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .pd-specimen-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  /* Finishes */
+  .pd-finishes-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(28px, 4.4vw, 64px);
+    align-items: center;
+  }
+  .pd-chart-viewport {
+    padding: clamp(10px, 1.4vw, 18px);
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-hairline);
+    background: var(--color-paper);
+  }
+  .pd-chart-viewport img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 68svh;
+    object-fit: contain;
+  }
+  .pd-chart-fallback {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    padding: 28px 20px;
+    color: var(--color-ink-muted);
+    font: 400 var(--type-caption)/1.5 var(--font-body);
+  }
+  .pd-finishes-copy {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    min-width: 0;
+  }
+  .pd-finishes-copy p {
+    max-width: 44ch;
+    font: 400 var(--type-body)/1.58 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .pd-finishes-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 22px;
+    width: 100%;
+    margin: 6px 0 10px;
+    border-top: 1px solid var(--color-hairline-strong);
+  }
+  .pd-finishes-list li {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--color-hairline);
+    font: 400 var(--type-caption)/1.35 var(--font-body);
+    color: var(--color-ink);
+  }
+
+  /* Packaging */
+  .pd-packing {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 22px);
+  }
+  .pd-pack-card {
+    grid-column: span 3;
+    display: grid;
+    gap: 10px;
+    padding: 9px 9px 12px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-plate) 54%, transparent);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 90%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-foundry) 9%, transparent),
+      0 14px 32px color-mix(in srgb, var(--color-foundry) 12%, transparent);
+  }
+  .pd-pack-card:nth-child(-n+3) {
+    grid-column: span 4;
+  }
+  .pd-pack-viewport {
+    aspect-ratio: 4 / 3;
+    padding: 12px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--color-hairline);
+    background: color-mix(in srgb, var(--color-paper) 88%, var(--color-band));
+  }
+  .pd-pack-viewport img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .pd-pack-card figcaption {
+    padding-inline: 4px;
+    font: 500 var(--type-caption)/1.3 var(--font-display);
+    color: var(--color-ink);
+  }
+
+  /* Workshop — Homepage Plan 3B */
+  .pd-about-band {
+    position: relative;
+  }
+  .pd-factory-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .pd-factory-light img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pd-factory-light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 10%, var(--color-haze-veil-soft) 44%, var(--color-haze-veil) 65%);
+  }
+  .pd-immersion[data-live] .pd-factory-light {
+    display: none;
+  }
+  .pd-workshop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 100svh;
+    padding-block: var(--section-gap-half);
+  }
+  .pd-workshop-card {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+    width: min(50%, 560px);
+    padding: clamp(28px, 3.6vw, 44px);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-plate) 52%, transparent);
+    backdrop-filter: blur(30px) saturate(1.55);
+    -webkit-backdrop-filter: blur(30px) saturate(1.55);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 90%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-foundry) 10%, transparent),
+      0 28px 64px color-mix(in srgb, var(--color-foundry) 20%, transparent),
+      0 8px 22px color-mix(in srgb, var(--color-foundry) 11%, transparent);
+  }
+  .pd-workshop-card p {
+    max-width: 44ch;
+    font: 400 var(--type-body)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+
+  /* Closing FAQ & Inquiry */
+  .pd-closing {
+    padding-block: var(--section-gap-half);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-plate) 78%, transparent) 16%, var(--color-band));
+  }
+  .pd-closing-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .pd-closing-sub {
+    margin-top: 12px !important;
+    max-width: 46ch;
+    font: 400 var(--type-caption)/1.58 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .pd-faq {
+    margin-top: 24px;
+    border-top: 1px solid var(--color-hairline-strong);
+  }
+  .pd-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-hairline);
+    color: var(--color-ink);
+    font: 500 var(--type-body)/1.4 var(--font-display);
+    list-style: none;
+    cursor: pointer;
+  }
+  .pd-faq summary::-webkit-details-marker { display: none; }
+  .pd-faq summary::after {
+    content: '+';
+    color: var(--color-ink-muted);
+    font: 400 var(--type-subtitle)/1 var(--font-mono);
+  }
+  .pd-faq details[open] > summary::after { content: '−'; color: var(--color-ink); }
+  .pd-faq summary:hover { color: var(--color-patina); }
+  .pd-faq p {
+    padding-block: 12px 18px;
+    font: 400 var(--type-caption)/1.6 var(--font-body);
+    color: var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .pd-brief-card {
+    padding: clamp(26px, 3.2vw, 38px);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-plate) 56%, transparent);
+    backdrop-filter: blur(28px) saturate(1.5);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-plate) 90%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-foundry) 10%, transparent),
+      0 24px 54px color-mix(in srgb, var(--color-foundry) 16%, transparent),
+      0 6px 18px color-mix(in srgb, var(--color-foundry) 9%, transparent);
+  }
+  .pd-contact-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .pd-inquiry {
+    display: grid;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .pd-inquiry label {
+    margin-top: 4px;
+    font: 500 var(--type-meta)/1.3 var(--font-body);
+    color: var(--color-ink-muted);
+  }
+  .pd-inquiry :is(input, textarea) {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-foundry) 14%, transparent);
+    border-radius: var(--radius-btn);
+    background: color-mix(in srgb, var(--color-plate) 64%, transparent);
+    color: var(--color-ink);
+    font: 400 var(--type-body)/1.5 var(--font-body);
+  }
+  .pd-inquiry textarea { resize: vertical; }
+  .pd-inquiry :is(input, textarea):focus-visible {
+    outline: 2px solid transparent;
+    border-color: var(--color-foundry);
+    background: color-mix(in srgb, var(--color-plate) 92%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-foundry) 12%, transparent);
+  }
+  .pd-inquiry-actions {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .pd-inquiry-actions a {
+    font: 400 var(--type-meta)/1.4 var(--font-body);
+    color: var(--color-ink-meta);
+    text-decoration: none;
+  }
+  .pd-inquiry-actions a:hover { color: var(--color-ink); }
+  .pd-primary {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    background: var(--color-foundry);
+    color: var(--color-dark-ink);
+    border: 0;
+    border-radius: var(--radius-btn);
+    font: 500 var(--type-caption)/1 var(--font-body);
+    cursor: pointer;
+  }
+  .pd-primary:is(:hover, :focus-visible) { background: var(--color-patina); }
+  .pd-primary:disabled { opacity: .6; cursor: default; }
+  .pd-inquiry-status:empty { display: none; }
+  .pd-inquiry-status {
+    margin-top: 6px !important;
+    font: 500 var(--type-caption)/1.45 var(--font-body);
+    color: var(--color-ink);
+  }
+  .pd-inquiry-status[data-state=error] { color: var(--color-umber); }
+
+  .pd-unavailable {
+    display: grid;
+    place-items: center;
+    min-height: 180px;
+    background: var(--color-band);
+    color: var(--color-ink-muted);
+    font: 400 var(--type-caption)/1.4 var(--font-body);
+  }
+  .pd-unavailable::after { content: 'Photo unavailable'; }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .pd-dock,
+    .pd-viewer,
+    .pd-specimen-frame,
+    .pd-chart-frame,
+    .pd-pack-card,
+    .pd-workshop-card,
+    .pd-brief-card {
+      background: color-mix(in srgb, var(--color-plate) 95%, transparent);
+    }
+    .pd-plate {
+      background: color-mix(in srgb, var(--color-foundry) 90%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pd-btn-primary,
+    .pd-btn-secondary,
+    .pd-btn-ghost,
+    .pd-chapters a,
+    .pd-dock-btn,
+    .pd-plate-cta,
+    .pd-tabs button,
+    .pd-primary {
+      transition: background-color .22s ease, border-color .22s ease, color .22s ease;
+    }
+    .pd-slide,
+    .pd-plate-item,
+    .pd-study-panel {
+      transition: opacity .38s ease;
+    }
+    .pd-slide img {
+      transition: transform .65s cubic-bezier(.22, 1, .36, 1);
+    }
+    .pd-dock-fill {
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd-runway { height: auto; }
+    .pd-sticky { position: static; height: auto; padding-block: 0; }
+    .pd-slide img { transform: none; }
+    .pd-ambient { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .pd-hero-aside { text-align: left; }
+    .pd-runway { height: auto; }
+    .pd-sticky { position: static; height: auto; padding-block: 0; }
+    .pd-stage { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .pd-dock { padding: 10px; gap: 8px; }
+    .pd-dock-progress { display: none; }
+    .pd-dock-list {
+      display: flex;
+      overflow-x: auto;
+      gap: 6px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pd-dock-list::-webkit-scrollbar { display: none; }
+    .pd-dock-btn {
+      flex: none;
+      width: auto;
+      white-space: nowrap;
+      padding: 0 14px;
+    }
+    .pd-viewport {
+      height: auto;
+      aspect-ratio: 4 / 3;
+      min-height: 310px;
+    }
+    .pd-study-panel,
+    .pd-finishes-grid,
+    .pd-closing-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .pd-workshop { min-height: auto; justify-content: stretch; }
+    .pd-workshop-card { width: 100%; }
+  }
+
+  @media (max-width: 760px) {
+    .pd-hero { padding-block: 108px 20px; }
+    .pd-chapters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .pd-chapters::-webkit-scrollbar { display: none; }
+    .pd-plate { inset: auto 8px 8px 8px; padding: 12px; }
+    .pd-plate-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .pd-plate-copy p { white-space: normal; }
+    .pd-plate-cta { width: 100%; justify-content: center; }
+    .pd-packing { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .pd-pack-card,
+    .pd-pack-card:nth-child(-n+3) { grid-column: auto; }
+    .pd-pack-card:last-child { grid-column: span 2; }
+    .pd-workshop-card,
+    .pd-brief-card { padding: 24px 20px; }
+    .pd-finishes-list { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+
+<script>
+  const root = document.getElementById('pd-immersion')!;
+  const ambient = root.querySelector<HTMLElement>('.pd-ambient')!;
+  const chapterLinks = [...root.querySelectorAll<HTMLAnchorElement>('.pd-chapters a')];
+  const scenes = [...root.querySelectorAll<HTMLElement>('[data-scene]')];
+  const runway = document.getElementById('pd-runway')!;
+  const dockButtons = [...root.querySelectorAll<HTMLButtonElement>('.pd-dock-btn')];
+  const slides = [...root.querySelectorAll<HTMLElement>('.pd-slide')];
+  const plateItems = [...root.querySelectorAll<HTMLElement>('.pd-plate-item')];
+  const dockCount = document.getElementById('pd-dock-count');
+  const dockFill = document.getElementById('pd-dock-fill');
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const desktop = window.matchMedia('(min-width: 901px)');
+
+  const total = dockButtons.length;
+  const totalStr = String(total).padStart(2, '0');
+  let activeIndex = 0;
+  let scrollLockUntil = 0;
+
+  function setProduct(index: number) {
+    const next = Math.max(0, Math.min(total - 1, index));
+    if (next === activeIndex && slides[next]?.hasAttribute('data-active')) return;
+    activeIndex = next;
+
+    dockButtons.forEach((btn, i) => {
+      const active = i === next;
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+      if (active && !desktop.matches) {
+        btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      }
+    });
+    slides.forEach((slide, i) => {
+      const active = i === next;
+      slide.toggleAttribute('data-active', active);
+      slide.inert = !active;
+      if (active) {
+        const img = slide.querySelector<HTMLImageElement>('img');
+        if (img && img.loading === 'lazy') img.loading = 'eager';
+      }
+    });
+    plateItems.forEach((plate, i) => {
+      const active = i === next;
+      plate.toggleAttribute('data-active', active);
+      plate.inert = !active;
+    });
+    if (dockCount) {
+      dockCount.textContent = `${String(next + 1).padStart(2, '0')} / ${totalStr}`;
+    }
+    if (dockFill) {
+      dockFill.style.setProperty('--pd-progress', String((next + 1) / total));
+    }
+  }
+
+  function jumpToProduct(index: number) {
+    setProduct(index);
+    if (desktop.matches && motion.matches) {
+      const rect = runway.getBoundingClientRect();
+      const runwayTop = window.scrollY + rect.top;
+      const travel = Math.max(1, runway.offsetHeight - window.innerHeight);
+      const targetProgress = total > 1 ? (index + 0.15) / total : 0;
+      const targetY = runwayTop + travel * Math.min(0.99, Math.max(0, targetProgress));
+      scrollLockUntil = performance.now() + 550;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+  }
+
+  dockButtons.forEach((btn, i) => {
+    btn.addEventListener('click', () => jumpToProduct(i));
+    btn.addEventListener('keydown', (event) => {
+      let next: number | undefined;
+      switch (event.key) {
+        case 'ArrowUp':
+        case 'ArrowLeft':
+          next = (i + total - 1) % total;
+          break;
+        case 'ArrowDown':
+        case 'ArrowRight':
+          next = (i + 1) % total;
+          break;
+        case 'Home':
+          next = 0;
+          break;
+        case 'End':
+          next = total - 1;
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+      dockButtons[next].focus();
+      jumpToProduct(next);
+    });
+  });
+
+  function syncFromHash() {
+    const slug = window.location.hash.replace(/^#/, '');
+    if (!slug) return;
+    const idx = dockButtons.findIndex((btn) => btn.dataset.slug === slug);
+    if (idx >= 0) setProduct(idx);
+  }
+  window.addEventListener('hashchange', syncFromHash);
+
+  let rafId = 0;
+  function syncScroll() {
+    rafId = 0;
+    const live = motion.matches;
+    root.toggleAttribute('data-live', live);
+
+    if (live && desktop.matches && performance.now() > scrollLockUntil) {
+      const rect = runway.getBoundingClientRect();
+      const travel = Math.max(1, runway.offsetHeight - window.innerHeight);
+      if (rect.top <= 0 && rect.bottom >= window.innerHeight * 0.4) {
+        const progress = Math.min(0.9999, Math.max(0, -rect.top / travel));
+        const idx = Math.min(total - 1, Math.floor(progress * total));
+        setProduct(idx);
+      } else if (rect.top > 0 && activeIndex !== 0) {
+        setProduct(0);
+      }
+    }
+
+    const middle = window.innerHeight * 0.48;
+    let currentScene = scenes[0];
+    for (const scene of scenes) {
+      if (scene.getBoundingClientRect().top <= middle) currentScene = scene;
+    }
+    const view = currentScene?.dataset.scene ?? 'products';
+    if (ambient.dataset.view !== view) ambient.dataset.view = view;
+
+    const chapter = currentScene?.dataset.chapter ?? 'products';
+    chapterLinks.forEach((link) => {
+      if (link.hash === '#' + chapter) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  function scheduleSync() {
+    if (!rafId) rafId = requestAnimationFrame(syncScroll);
+  }
+
+  window.addEventListener('scroll', scheduleSync, { passive: true });
+  window.addEventListener('resize', scheduleSync, { passive: true });
+  window.addEventListener('pageshow', scheduleSync);
+  motion.addEventListener('change', scheduleSync);
+  desktop.addEventListener('change', scheduleSync);
+  syncFromHash();
+  syncScroll();
+
+  /* Techniques & Special Effects tabs */
+  root.querySelectorAll<HTMLElement>('.pd-study').forEach((study) => {
+    const tabs = [...study.querySelectorAll<HTMLButtonElement>('.pd-tabs [role="tab"]')];
+    const panels = [...study.querySelectorAll<HTMLElement>('.pd-study-panel')];
+
+    function select(index: number) {
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].inert = !active;
+      });
+    }
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        let next: number | undefined;
+        switch (event.key) {
+          case 'ArrowLeft':
+          case 'ArrowUp':
+            next = (i + tabs.length - 1) % tabs.length;
+            break;
+          case 'ArrowRight':
+          case 'ArrowDown':
+            next = (i + 1) % tabs.length;
+            break;
+          case 'Home':
+            next = 0;
+            break;
+          case 'End':
+            next = tabs.length - 1;
+            break;
+          default:
+            return;
+        }
+        event.preventDefault();
+        tabs[next].focus();
+        select(next);
+      });
+    });
+  });
+
+  /* Graceful image error fallback */
+  root.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+    function unavailable() {
+      img.hidden = true;
+      const container = img.parentElement;
+      if (!container) return;
+      if (container.matches('.pd-chart-viewport')) {
+        const fallback = container.querySelector<HTMLElement>('.pd-chart-fallback');
+        if (fallback) fallback.hidden = false;
+      } else if (!container.matches('.pd-factory-light')) {
+        container.classList.add('pd-unavailable');
+      }
+    }
+    img.addEventListener('error', unavailable, { once: true });
+    if (img.complete && !img.naturalWidth) unavailable();
+  });
+
+  /* Optional inline inquiry form when PUBLIC_QUOTE_ENDPOINT is configured */
+  const form = root.querySelector<HTMLFormElement>('.pd-inquiry');
+  if (form && form.dataset.endpoint) {
+    const url = form.dataset.endpoint;
+    form.hidden = false;
+    const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const message = form.querySelector<HTMLTextAreaElement>('textarea')!;
+    const status = form.querySelector<HTMLElement>('.pd-inquiry-status')!;
+    submit.disabled = false;
+    message.addEventListener('input', () => message.setCustomValidity(''));
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      if (!message.value.trim()) {
+        message.setCustomValidity('Tell us a little about what you want to make.');
+        message.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      submit.disabled = true;
+      form.setAttribute('aria-busy', 'true');
+      submit.textContent = 'Sending…';
+      status.dataset.state = 'pending';
+      status.textContent = '';
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            email: String(data.get('email')).trim(),
+            message: message.value.trim(),
+            website: String(data.get('website')),
+          }),
+          credentials: 'omit',
+          redirect: 'error',
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!response.ok || (await response.json()).ok !== true) throw new Error('Inquiry not confirmed');
+        form.reset();
+        status.dataset.state = 'success';
+        status.textContent = 'Inquiry received. We’ll reply to your email.';
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'We couldn’t confirm delivery. Try again or contact us by email.';
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Request a quote';
+        form.removeAttribute('aria-busy');
+      }
+    });
+  }
+</script>

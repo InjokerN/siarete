@@ -1061,12 +1061,13 @@ svg {
 /* 滚动态：抬升标本板（浅铝面 + 顶边高光 + 古铜游标 + 古铜底边 + 克制投影），
    以明度差与实体感替代原先与画布同色的半透明叠加 */
 .surface-pewter .header.is-scrolled,
+.surface-pewter .header.is-flyout-open,
 .surface-pewter .header.is-menu-open {
-  background: var(--color-plate);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-bottom: 2px solid var(--color-accent);
-  box-shadow: inset 0 1px 0 var(--palette-a-ffffff-18), 0 6px 18px var(--palette-a-141619-14);
+  background: color-mix(in srgb, var(--color-band) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border-bottom: 1px solid var(--color-hairline);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-plate) 45%, transparent), 0 4px 18px color-mix(in srgb, var(--color-foundry) 5%, transparent);
 }
 
 /* 品牌左侧古铜游标：卡尺零位般的签名细节，仅在滚动态出现 */
@@ -1078,7 +1079,7 @@ svg {
 .surface-pewter .header.is-menu-open .brand::before {
   content: "";
   position: absolute;
-  left: -13px;
+  display: none;
   top: 50%;
   transform: translateY(-50%);
   width: 3px;
@@ -1166,9 +1167,9 @@ svg {
 
 :is(#home, .inner-pages) .header:is(.is-scrolled, .is-menu-open) {
   height: 68px;
-  background: var(--color-nav-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--color-band) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
   border-bottom: 1px solid var(--color-hairline);
   box-shadow: none;
 }
@@ -1899,7 +1900,16 @@ body.surface-pewter .overlay-scrollbar-thumb:active {
   --color-satin: var(--palette-satin);
   --color-umber: var(--palette-umber);
 }
-:is(#home,.inner-pages) :is(.quiet,main,.header.is-scrolled) {
+:is(#home,.inner-pages) .header:is(.is-scrolled,.is-menu-open,.is-flyout-open) {
+  --color-ink: var(--color-pine);
+  --color-ink-muted: var(--color-shale);
+  --color-ink-meta: var(--color-pebble);
+  --color-accent: var(--color-patina);
+  --color-band: var(--color-stone);
+  --color-canvas: var(--color-paper);
+  color: var(--color-ink);
+}
+:is(#home,.inner-pages) :is(.quiet,main) {
   --color-ink: var(--color-pine);
   --color-ink-muted: var(--color-shale);
   --color-ink-meta: var(--color-pebble);
@@ -1917,7 +1927,54 @@ body.surface-pewter .overlay-scrollbar-thumb:active {
 }
 :is(#home,.inner-pages) .header.is-scrolled .brand { box-shadow: none; background: none; }
 :is(#home,.inner-pages) .header.is-scrolled .brand::before { display: none; }
-:is(#home,.inner-pages) .header.is-scrolled .header-cta { border-radius: 2px; }
+/* 全站统一冷雾毛玻璃顶栏状态同步（含 .inner-pages 与移动端抽屉，首页由 home-navigation.css 独立接管溶解态） */
+.surface-pewter .header.is-flyout-open,
+:is(#home,.inner-pages) .header.is-flyout-open {
+  background: color-mix(in srgb, var(--color-band) 92%, transparent);
+}
+.surface-pewter .header.is-menu-open,
+:is(#home,.inner-pages) .header.is-menu-open {
+  background: color-mix(in srgb, var(--color-band) 94%, transparent);
+}
+:is(#home,.inner-pages) .header:is(.is-scrolled,.is-menu-open,.is-flyout-open) {
+  box-shadow:
+    inset 0 -1px 0 color-mix(in srgb, var(--color-plate) 45%, transparent),
+    0 4px 18px color-mix(in srgb, var(--color-foundry) 5%, transparent);
+}
+.surface-pewter .header.is-flyout-open :is(.brand-mark,.brand-word,.brand-word small,.menu-toggle,.nav > a,.branch > a,.branch button) {
+  color: var(--color-ink);
+}
+.surface-pewter .header:is(.is-scrolled,.is-flyout-open) .header-cta,
+:is(#home,.inner-pages) .header:is(.is-scrolled,.is-flyout-open) .header-cta {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-plate) 56%, transparent);
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-btn);
+}
+.surface-pewter .header:is(.is-scrolled,.is-flyout-open) .header-cta:is(:hover,:focus-visible),
+:is(#home,.inner-pages) .header:is(.is-scrolled,.is-flyout-open) .header-cta:is(:hover,:focus-visible) {
+  color: var(--color-dark-ink);
+  background: var(--color-foundry);
+  border-color: var(--color-foundry);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .surface-pewter .header:is(.is-scrolled,.is-menu-open,.is-flyout-open),
+  :is(#home,.inner-pages) .header:is(.is-scrolled,.is-menu-open,.is-flyout-open) {
+    background: color-mix(in srgb, var(--color-band) 96%, transparent);
+  }
+}
+@media (max-width: 760px) {
+  .surface-pewter .header .nav {
+    background: color-mix(in srgb, var(--color-band) 92%, transparent);
+    backdrop-filter: blur(18px) saturate(1.15);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .surface-pewter .header .nav {
+      background: color-mix(in srgb, var(--color-band) 96%, transparent);
+    }
+  }
+}
 #home .header :is(.nav a,.header-cta) { transition: none; }
 :is(#home,.inner-pages) :is(.quiet,main) :is([id],input,select,textarea,button) { scroll-margin-top: 90px; }
 :is(#home,.inner-pages) :is(.quiet,main) [hidden] { display: none !important; }
