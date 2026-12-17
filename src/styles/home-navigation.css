@@ -13,24 +13,76 @@
 /* After the film, SiteChrome's light state takes over without any home overrides. */
 .header[data-chrome-mode="home-immersive"] {
   transition: none;
-  border-bottom-width: 2px;
+  border-bottom-width: 1px;
 }
 
-.header[data-chrome-mode="home-immersive"][data-dissolving]:not(.is-menu-open) {
-  background: color-mix(in srgb, var(--color-plate) calc(var(--home-dissolve) * 100%), transparent);
-  border-bottom-color: color-mix(in srgb, var(--color-accent) calc(var(--home-dissolve) * 100%), transparent);
+.header[data-chrome-mode="home-immersive"][data-dissolving]:not(.is-menu-open,.is-flyout-open) {
+  background: color-mix(in srgb, var(--color-band) calc(var(--home-dissolve) * 78%), transparent);
+  backdrop-filter: blur(calc(var(--home-dissolve) * 18px)) saturate(calc(1 + var(--home-dissolve) * .15));
+  -webkit-backdrop-filter: blur(calc(var(--home-dissolve) * 18px)) saturate(calc(1 + var(--home-dissolve) * .15));
+  border-bottom-color: color-mix(in srgb, var(--color-hairline) calc(var(--home-dissolve) * 100%), transparent);
   box-shadow: none;
+}
+
+.header[data-chrome-mode="home-immersive"].is-scrolled:not([data-dissolving]),
+.header[data-chrome-mode="home-immersive"].is-flyout-open,
+.header[data-chrome-mode="home-immersive"].is-menu-open {
+  background: color-mix(in srgb, var(--color-band) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border-bottom: 1px solid var(--color-hairline);
+  box-shadow:
+    inset 0 -1px 0 color-mix(in srgb, var(--color-plate) 45%, transparent),
+    0 4px 18px color-mix(in srgb, var(--color-foundry) 5%, transparent);
+}
+
+.header[data-chrome-mode="home-immersive"].is-menu-open {
+  background: color-mix(in srgb, var(--color-band) 94%, transparent);
+}
+
+.header[data-chrome-mode="home-immersive"].is-flyout-open {
+  background: color-mix(in srgb, var(--color-band) 92%, transparent);
+}
+
+.header[data-chrome-mode="home-immersive"].is-flyout-open :is(.brand-mark,.brand-word,.brand-word small,.nav > a,.branch > a,.branch button) {
+  color: var(--color-ink);
+}
+
+.header[data-chrome-mode="home-immersive"]:is(.is-scrolled,.is-flyout-open) .brand::before {
+  display: none;
+}
+
+.header[data-chrome-mode="home-immersive"]:is(.is-scrolled,.is-flyout-open) .header-cta {
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-plate) 56%, transparent);
+  border: 1px solid var(--color-hairline-strong);
+}
+
+.header[data-chrome-mode="home-immersive"]:is(.is-scrolled,.is-flyout-open) .header-cta:is(:hover,:focus-visible) {
+  color: var(--color-dark-ink);
+  background: var(--color-foundry);
+  border-color: var(--color-foundry);
+}
+
+@media (min-width: 761px) {
+  .header[data-chrome-mode="home-immersive"] .flyout {
+    background: color-mix(in srgb, var(--color-band) 94%, transparent);
+    backdrop-filter: blur(18px) saturate(1.15);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    border: 0;
+    border-bottom: 1px solid var(--color-hairline);
+  }
 }
 
 .header[data-chrome-mode="home-immersive"] :is(.brand-mark,.brand-word,.brand-word small,.menu-toggle,.branch button,.nav > a,.branch > a) {
   transition: color .12s ease-out;
 }
 
-.header[data-chrome-mode="home-immersive"]:not(.is-scrolled,.is-menu-open) :is(.brand-mark,.brand-word,.brand-word small,.menu-toggle) {
+.header[data-chrome-mode="home-immersive"]:not(.is-scrolled,.is-menu-open,.is-flyout-open) :is(.brand-mark,.brand-word,.brand-word small,.menu-toggle) {
   color: var(--color-dark-ink);
 }
 
-.header[data-chrome-mode="home-immersive"]:not(.is-scrolled,.is-menu-open) :is(.brand,.menu-toggle,.nav > a,.branch > a,.branch button,.header-cta):focus-visible {
+.header[data-chrome-mode="home-immersive"]:not(.is-scrolled,.is-menu-open,.is-flyout-open) :is(.brand,.menu-toggle,.nav > a,.branch > a,.branch button,.header-cta):focus-visible {
   outline-color: var(--color-dark-ink);
 }
 

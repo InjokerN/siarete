@@ -255,7 +255,7 @@ const faq=[
 <style>
   .pd-immersion {
     isolation:isolate;
-    --space:clamp(72px,8vw,124px);
+    --space:var(--section-gap-half);
     --gap:clamp(42px,7vw,116px);
     color:var(--color-ink);
     background:var(--color-plate);
@@ -468,8 +468,8 @@ const faq=[
       min-height:100svh;
       align-content:center;
     }
-    .pd-immersion[data-live] .pd-study { padding-block:clamp(94px,14svh,160px); }
-    .pd-immersion[data-live] :is(.pd-family,.pd-workshop,.pd-finishes) { padding-block:16svh; }
+    .pd-immersion[data-live] .pd-study { padding-block:var(--section-gap-half); }
+    .pd-immersion[data-live] :is(.pd-family,.pd-workshop,.pd-finishes) { padding-block:var(--section-gap-half); }
     .pd-immersion[data-live] .pd-opening { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .pd-immersion[data-live] .pd-photo::before { display:none; }
     .pd-immersion[data-live] :is(.pd-photo,.pd-chart,.pd-samples .pd-sample):not(.pd-unavailable) img:not([hidden]) {
@@ -554,7 +554,7 @@ const faq=[
     .pd-rail { display:none; }
   }
   @media (max-width:760px) {
-    .pd-immersion { --space:58px; --gap:28px; }
+    .pd-immersion { --gap:28px; }
     .pd-immersion .pd-pair { grid-template-columns:minmax(0,1fr); }
     .pd-opening { min-height:0; padding-block:116px 48px; }
     .pd-opening .pd-lead { font-size:var(--type-body); }

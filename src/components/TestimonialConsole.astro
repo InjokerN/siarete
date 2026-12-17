@@ -1,98 +1,237 @@
 ---
-import { Image } from 'astro:assets';
-import medal from '../assets/Products/medal.jpg';
-import coin from '../assets/Products/challenge-coin.jpg';
-import keychain from '../assets/Products/keychain.jpg';
 import { testimonials, withBase } from '../data/site';
 import { productCatalog } from '../data/products';
-const photos = [medal,coin,keychain];
-const related = [productCatalog[0],productCatalog[1],productCatalog[3]];
+
+const related = [productCatalog[0], productCatalog[1], productCatalog[3]];
+const shortQuotes = [
+  'Tight turnaround on our race medals — their QC caught a ribbon Pantone mismatch and fixed it before shipping.',
+  'Noticeably deeper 3D relief than our previous supplier, with clean edge detailing and solid weight in the hand.',
+  'Surprisingly solid metal feel and crisp printed backing cards — ready for retail display right out of the box.',
+];
 ---
 
 <section class="quiet reviews" id="testimonials" data-scene="reviews" aria-labelledby="reviews-title">
   <div class="wrap voices">
-    <h2 id="reviews-title">Customer reviews</h2>
-    <div class="responses" aria-live="polite">
-      {testimonials.map((entry,i)=>(
-        <figure inert={i!==0}>
-          <a href={withBase(`/products/${related[i].slug}/`)}>
-            <Image src={photos[i]} format="webp" quality={82} alt="" loading="lazy"/>
-            <span>Category reference · {related[i].title} ↗</span>
-          </a>
-          <figcaption class="reply">
-            <span class="quote-mark" aria-hidden="true">“</span>
-            <blockquote>{entry.quote.replace(/^“|”$/g,'')}</blockquote>
-            <div class="author"><b>{entry.name}</b>{entry.role}, {entry.org}</div>
-          </figcaption>
-        </figure>
+    <header class="reviews-head">
+      <h2 id="reviews-title">Customer reviews</h2>
+    </header>
+
+    <div class="review-deck">
+      {testimonials.map((entry, i) => (
+        <div class="review-slot" style={`--card-index: ${i};`}>
+          <article class={`review-card tone-${i}`}>
+            <blockquote>“{shortQuotes[i]}”</blockquote>
+
+            <footer class="card-foot">
+              <div class="card-author">
+                <strong>{entry.name}</strong>
+                <span>{entry.role} · {entry.org}</span>
+              </div>
+              <a class="card-cat" href={withBase(`/products/${related[i].slug}/`)}>
+                {related[i].title}
+                <span aria-hidden="true">↗</span>
+              </a>
+            </footer>
+          </article>
+        </div>
       ))}
-    </div>
-    <div class="turn">
-      <button type="button" aria-label="Previous review">←</button>
-      <span>1 / {testimonials.length}</span>
-      <button type="button" aria-label="Next review">→</button>
+      <div class="deck-hold" aria-hidden="true"></div>
     </div>
   </div>
 </section>
 
 <style>
-  :global(#home) .reviews { padding-block:var(--flow); background:var(--color-paper); }
+  :global(#home) .reviews {
+    padding-block:var(--section-gap-half);
+  }
   .voices { position:relative; }
-  .responses { display:grid; margin-top:clamp(30px,6vw,78px); }
-  figure {
-    grid-area:1/1; display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr);
-    gap:clamp(44px,8vw,130px); align-items:center;
-  }
-  figure[inert] { opacity:0; pointer-events:none; }
-  figure a { display:block; }
-  figure img { object-fit:contain; width:100%; height:clamp(240px,34svh,420px); mix-blend-mode:multiply; }
-  figure a span {
-    display:block; margin-top:16px; color:var(--color-ink-muted);
-    font-size:var(--type-caption); text-align:center;
-  }
-  figure a:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:4px; }
-  .quote-mark { display:block; height:46px; font:500 var(--type-object)/1 var(--font-display); color:var(--color-patina); }
-  .reply blockquote { font:400 var(--type-reading)/1.38 var(--font-body); letter-spacing:-.025em; text-wrap:pretty; }
-  .author { margin-top:24px; color:var(--color-ink-muted); }
-  .author b { display:block; color:var(--color-ink); }
-  .turn { display:flex; align-items:center; gap:12px; position:absolute; top:0; right:0; font:400 var(--type-caption)/1.4 var(--font-mono); }
-  .turn button { width:44px; height:44px; font-size:var(--type-subtitle); }
-  .turn button:hover { color:var(--color-patina); }
-  @media(prefers-reduced-motion:no-preference) {
-    figure { transition:opacity .34s ease; }
-  }
-  @media(max-width:760px) {
-    figure { grid-template-columns:minmax(0,1fr); align-content:start; gap:24px; }
-    figure img { height:clamp(156px,26svh,270px); }
-    .reply blockquote { font-size:var(--type-lead); }
-    .turn { position:static; margin-top:18px; }
-    .quote-mark { height:30px; }
-    .author { margin-top:16px; font-size:var(--type-caption); }
+  .reviews-head {
+    max-width:740px;
+    margin-inline:auto;
+    margin-bottom:clamp(20px,3svh,32px);
   }
 
-  :global(.home-tour[data-live]) .reviews {
-    min-height:100svh; display:grid; align-items:center; padding-block:104px 64px;
+  .review-deck {
+    --stack-top:clamp(108px,16svh,164px);
+    --stack-step:16px;
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:clamp(84px,13svh,126px);
+    max-width:740px;
+    margin-inline:auto;
   }
-  :global(.home-tour[data-live]) .voices { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1fr); }
-  :global(.home-tour[data-live]) .voices > * { grid-column:2; }
-  :global(.home-tour[data-live]) .responses { margin-top:clamp(32px,6svh,66px); }
-  :global(.home-tour[data-live]) figure { display:flex; flex-direction:column-reverse; gap:18px; align-items:flex-start; justify-content:flex-end; }
-  :global(.home-tour[data-live]) figure a span { text-align:left; margin:0; }
-  :global(.home-tour[data-live]) figure img { display:none; }
-  :global(.home-tour[data-live]) .turn { position:static; margin-top:20px; }
-  @media(max-width:760px) {
-    :global(.home-tour[data-live]) .reviews { padding-block:36svh 8svh; }
-    :global(.home-tour[data-live]) .voices { display:block; }
-    :global(.home-tour[data-live]) .responses { margin-top:20px; }
+  .review-slot {
+    position:sticky;
+    top:calc(var(--stack-top) + var(--card-index,0) * var(--stack-step));
+    z-index:calc(1 + var(--card-index,0));
+    margin:0;
+  }
+  .deck-hold {
+    height:24px;
+    pointer-events:none;
+  }
+
+  .review-card {
+    position:relative;
+    display:grid;
+    align-content:space-between;
+    min-height:208px;
+    gap:20px;
+    padding:clamp(26px,2.8vw,34px) clamp(26px,3.2vw,38px);
+    border:0;
+    border-radius:12px;
+    backdrop-filter:blur(32px) saturate(1.65);
+    -webkit-backdrop-filter:blur(32px) saturate(1.65);
+    transform-origin:center top;
+    will-change:transform,filter;
+  }
+  .review-card.tone-0 {
+    background:color-mix(in srgb,var(--color-plate) 38%,transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 94%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 9%,transparent),
+      0 22px 52px color-mix(in srgb,var(--color-foundry) 18%,transparent),
+      0 6px 18px color-mix(in srgb,var(--color-foundry) 12%,transparent);
+  }
+  .review-card.tone-1 {
+    background:color-mix(in srgb,var(--color-band) 46%,transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 86%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 11%,transparent),
+      0 26px 58px color-mix(in srgb,var(--color-foundry) 21%,transparent),
+      0 8px 22px color-mix(in srgb,var(--color-foundry) 14%,transparent);
+  }
+  .review-card.tone-2 {
+    background:color-mix(in srgb,var(--color-stone) 54%,transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 78%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 13%,transparent),
+      0 30px 66px color-mix(in srgb,var(--color-foundry) 24%,transparent),
+      0 10px 24px color-mix(in srgb,var(--color-foundry) 16%,transparent);
+  }
+
+  .review-card blockquote {
+    margin:0;
+    font:400 var(--type-lead)/1.52 var(--font-body);
+    letter-spacing:-.015em;
+    color:var(--color-ink);
+    text-wrap:pretty;
+  }
+
+  .card-foot {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px 20px;
+  }
+  .card-author {
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:4px 10px;
+  }
+  .card-author strong {
+    font:500 var(--type-body)/1.3 var(--font-display);
+    color:var(--color-ink);
+  }
+  .card-author span {
+    font:400 var(--type-caption)/1.3 var(--font-body);
+    color:var(--color-ink-muted);
+  }
+  .card-cat {
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    font:500 var(--type-caption)/1.2 var(--font-body);
+    color:var(--color-ink-muted);
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .card-cat:is(:hover,:focus-visible) {
+    color:var(--color-ink);
+  }
+  .card-cat:focus-visible {
+    outline:2px solid var(--color-ink);
+    outline-offset:3px;
+  }
+
+  @media (prefers-reduced-motion:no-preference) {
+    .card-cat { transition:color .2s ease; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .review-deck { gap:16px; }
+    .review-slot { position:static; }
+    .deck-hold { display:none; }
+    .review-card { transform:none !important; filter:none !important; }
+  }
+  @media (max-width:760px) {
+    :global(#home) .reviews { padding-block:var(--section-gap-half); }
+    .review-deck {
+      --stack-top:86px;
+      --stack-step:12px;
+      gap:clamp(64px,12svh,104px);
+    }
+    .review-card { min-height:176px; padding:22px 20px; gap:14px; border-radius:10px; }
+    .review-card blockquote { font-size:var(--type-body); line-height:1.5; }
   }
 </style>
 
 <script>
-  const reviews=document.querySelectorAll<HTMLElement>('.responses figure');
-  let position=0;
-  document.querySelectorAll('.turn button').forEach((button,i)=>button.addEventListener('click',()=>{
-    position=(position+(i?1:-1)+reviews.length)%reviews.length;
-    reviews.forEach((review,j)=>review.inert=j!==position);
-    document.querySelector('.turn span')!.textContent=(position+1)+' / '+reviews.length;
-  }));
+  const deck = document.querySelector<HTMLElement>('#home #testimonials .review-deck');
+  const slots = [...document.querySelectorAll<HTMLElement>('#home #testimonials .review-slot')];
+  const cards = slots.map((slot) => slot.querySelector<HTMLElement>('.review-card')!);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (deck && slots.length && cards.length) {
+    let raf = 0;
+
+    const resetCards = () => {
+      cards.forEach((card) => {
+        card.style.removeProperty('transform');
+        card.style.removeProperty('filter');
+      });
+    };
+
+    const updateStack = () => {
+      raf = 0;
+      if (reduce.matches) {
+        resetCards();
+        return;
+      }
+
+      const rects = slots.map((slot) => slot.getBoundingClientRect());
+      const stepGap = window.innerWidth <= 760 ? 12 : 16;
+      const covers = slots.map((_, i) => {
+        if (i >= slots.length - 1) return 0;
+        const curr = rects[i];
+        const next = rects[i + 1];
+        const startDist = curr.height + 40;
+        const raw = (curr.top + startDist - next.top) / Math.max(1, startDist - stepGap);
+        return Math.min(1, Math.max(0, raw));
+      });
+
+      cards.forEach((card, i) => {
+        let depth = 0;
+        for (let k = i; k < covers.length; k++) {
+          depth += covers[k] * (k === i ? 1 : 0.65);
+        }
+        const scale = Math.max(0.89, 1 - depth * 0.048);
+        const shiftY = -depth * 6;
+        const bright = Math.max(0.87, 1 - depth * 0.06);
+        card.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        card.style.filter = `brightness(${bright.toFixed(3)})`;
+      });
+    };
+
+    const scheduleStack = () => {
+      if (!raf) raf = requestAnimationFrame(updateStack);
+    };
+
+    window.addEventListener('scroll', scheduleStack, { passive: true });
+    window.addEventListener('resize', scheduleStack, { passive: true });
+    reduce.addEventListener('change', scheduleStack);
+    updateStack();
+  }
 </script>

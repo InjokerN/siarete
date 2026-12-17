@@ -8,38 +8,32 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
 
 <div class="qd-wrap" data-quote-modal-root>
   <form class="qd-form" id="global-quote-form" method="post" novalidate>
-    <p class="qd-lead">
-      Free design &amp; artwork proof · No MOQ · Reply within 1 business hour.
-    </p>
-
     <div class="qd-grid">
       <div class="qd-field">
-        <label for="qd-name">Your Name *</label>
+        <label for="qd-name">Name *</label>
         <input
           id="qd-name"
           name="name"
           type="text"
           autocomplete="name"
-          placeholder="Your name or company…"
           required
         />
       </div>
 
       <div class="qd-field">
-        <label for="qd-email">Email Address *</label>
+        <label for="qd-email">Email *</label>
         <input
           id="qd-email"
           name="email"
           type="email"
           autocomplete="email"
           spellcheck="false"
-          placeholder="you@company.com…"
           required
         />
       </div>
 
       <div class="qd-field">
-        <label for="qd-product">Product Type <span class="qd-opt">(Optional)</span></label>
+        <label for="qd-product">Product</label>
         <select id="qd-product" name="product">
           {inquiryProductOptions.map((opt) => (
             <option value={opt}>{opt}</option>
@@ -48,12 +42,11 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
       </div>
 
       <div class="qd-field">
-        <label for="qd-qty">Estimated Quantity <span class="qd-opt">(Optional)</span></label>
+        <label for="qd-qty">Quantity</label>
         <input
           id="qd-qty"
           name="quantity"
           type="text"
-          placeholder="e.g. 500 pcs — a rough range is fine…"
         />
       </div>
 
@@ -63,7 +56,6 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
           id="qd-details"
           name="details"
           rows="4"
-          placeholder="Tell us about your project — product type, quantity, size, material, finish, colors, deadline, packaging, or paste a reference link…"
           required
         ></textarea>
       </div>
@@ -72,7 +64,7 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     <p class="qd-error" id="qd-error" role="alert" hidden></p>
 
     <div class="qd-actions">
-      <a class="qd-privacy" href={withBase('/privacy/')}>See how we handle your data.</a>
+      <a class="qd-privacy" href={withBase('/privacy/')}>Privacy</a>
       <button type="submit" class="qd-submit" id="qd-submit">
         <span data-qd-btn-label>Review draft</span>
       </button>
@@ -80,11 +72,11 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
   </form>
 
   <div class="qd-success" id="qd-success" tabindex="-1" role="status" aria-live="polite" hidden>
-    <p>Nothing has been sent yet. Send your draft in your email app or copy the text to {siteMeta.email}.</p>
+    <p>Draft ready for {siteMeta.email}.</p>
     <pre></pre>
     <div class="qd-actions">
       <a data-email>Open email app</a>
-      <button type="button" class="qd-back" id="qd-reset-btn">Edit details</button>
+      <button type="button" class="qd-back" id="qd-reset-btn">Edit</button>
     </div>
   </div>
 </div>
@@ -92,12 +84,6 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
 <style>
   .qd-wrap {
     color: var(--color-ink);
-  }
-
-  .qd-lead {
-    margin: 0 0 18px;
-    font: 400 var(--type-caption)/1.55 var(--font-body);
-    color: var(--color-ink-muted);
   }
 
   .qd-grid {
@@ -118,55 +104,46 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
   }
 
   .qd-field label {
-    font: 500 var(--type-caption)/1.4 var(--font-body);
-    color: var(--color-ink);
-  }
-
-  .qd-opt {
-    color: var(--color-ink-meta);
-    font-weight: 400;
+    font: 500 var(--type-meta)/1.3 var(--font-body);
+    color: var(--color-ink-muted);
   }
 
   .qd-field input,
   .qd-field select,
   .qd-field textarea {
     width: 100%;
-    padding: 11px 13px;
-    border: 1px solid var(--color-hairline-strong);
-    border-radius: 0;
-    background: var(--color-canvas);
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-foundry) 12%, transparent);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-plate) 56%, transparent);
     color: var(--color-ink);
     font: 400 var(--type-body)/1.5 var(--font-body);
-    transition: border-color .2s ease, background-color .2s ease;
   }
 
-  .qd-field input::placeholder,
-  .qd-field textarea::placeholder {
-    color: var(--color-ink-meta);
+  .qd-field textarea {
+    resize: vertical;
   }
 
   .qd-field input:focus-visible,
   .qd-field select:focus-visible,
   .qd-field textarea:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 0;
-    border-color: var(--color-accent);
-    background: var(--color-plate);
+    outline: none;
+    border-color: var(--color-foundry);
+    background: color-mix(in srgb, var(--color-plate) 88%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-foundry) 10%, transparent);
   }
 
   .qd-error {
     margin: 14px 0 0;
-    padding: 10px 12px;
-    border-left: 2px solid var(--color-accent);
-    background: var(--color-band);
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-foundry) 8%, transparent);
     color: var(--color-ink);
-    font: 500 var(--type-caption)/1.5 var(--font-body);
+    font: 500 var(--type-caption)/1.45 var(--font-body);
   }
 
   .qd-actions {
     margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--color-hairline);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -176,33 +153,28 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
   .qd-privacy {
     font: 400 var(--type-meta)/1.4 var(--font-body);
     color: var(--color-ink-meta);
-    border-bottom: 1px solid var(--color-hairline-strong);
-    padding-bottom: 2px;
-    transition: color .2s ease, border-color .2s ease;
+    text-decoration: none;
   }
 
-  .qd-privacy:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+  .qd-privacy:is(:hover, :focus-visible) {
+    color: var(--color-ink);
   }
 
   .qd-submit,
   .qd-back {
-    min-height: 46px;
+    min-height: 44px;
     padding: 0 22px;
-    border: 1px solid var(--color-ink);
-    border-radius: 2px;
-    background: var(--color-ink);
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-foundry);
     color: var(--color-dark-ink);
     font: 500 var(--type-caption)/1.4 var(--font-body);
     cursor: pointer;
-    transition: background-color .2s ease, border-color .2s ease;
   }
 
-  .qd-submit:hover,
-  .qd-back:hover {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+  .qd-submit:is(:hover, :focus-visible),
+  .qd-back:is(:hover, :focus-visible) {
+    background: var(--color-patina);
   }
 
   .qd-submit[disabled] {
@@ -211,19 +183,48 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
   }
 
   .qd-success {
-    padding: 12px 0 6px;
+    padding: 4px 0;
   }
 
-  .qd-success pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin-bottom: 28px; }
+  .qd-success pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 400 var(--type-caption)/1.55 var(--font-body);
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--color-plate) 52%, transparent);
+    color: var(--color-ink);
+    margin: 0 0 18px;
+  }
+
   .qd-success p {
-    margin: 0 0 22px;
-    font: 400 var(--type-body)/1.65 var(--font-body);
+    margin: 0 0 14px;
+    font: 400 var(--type-caption)/1.5 var(--font-body);
     color: var(--color-ink-muted);
   }
 
   .qd-success a {
-    color: var(--color-accent);
-    border-bottom: 1px solid var(--color-accent);
+    font: 500 var(--type-caption)/1.4 var(--font-body);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .qd-success a:is(:hover, :focus-visible) {
+    color: var(--color-ink-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .qd-field input,
+    .qd-field select,
+    .qd-field textarea {
+      transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+    }
+    .qd-privacy,
+    .qd-submit,
+    .qd-back,
+    .qd-success a {
+      transition: color .2s ease, background-color .2s ease;
+    }
   }
 
   @media (max-width: 640px) {
@@ -231,11 +232,11 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
       grid-template-columns: 1fr;
     }
     .qd-actions {
-      flex-direction: column;
+      flex-direction: column-reverse;
       align-items: stretch;
     }
     .qd-privacy {
-      align-self: flex-start;
+      align-self: center;
     }
     .qd-submit {
       width: 100%;
@@ -261,19 +262,19 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     const detailsInput = form.querySelector<HTMLTextAreaElement>('#qd-details');
 
     if (!nameInput?.value.trim()) {
-      errorEl.textContent = 'Please enter your name or company.';
+      errorEl.textContent = 'Please enter your name.';
       errorEl.hidden = false;
       nameInput?.focus();
       return;
     }
     if (!emailInput?.value.trim() || !emailInput.validity.valid) {
-      errorEl.textContent = 'Please enter a valid email address so we can send your quote.';
+      errorEl.textContent = 'Please enter a valid email address.';
       errorEl.hidden = false;
       emailInput?.focus();
       return;
     }
     if (!detailsInput?.value.trim()) {
-      errorEl.textContent = 'Please share a short note about what you want to make.';
+      errorEl.textContent = 'Please enter your project details.';
       errorEl.hidden = false;
       detailsInput?.focus();
       return;
@@ -282,7 +283,7 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     errorEl.hidden = true;
     form.hidden = true;
     if (dialogTitle) dialogTitle.textContent = 'Review your email';
-    prepareInquiry(form,successEl);
+    prepareInquiry(form, successEl);
   });
 
   function editDraft() {
@@ -295,5 +296,5 @@ import { inquiryProductOptions, siteMeta, withBase } from '../data/site';
     editDraft();
     document.getElementById('qd-details')?.focus();
   });
-  form?.closest('dialog')?.addEventListener('close',editDraft);
+  form?.closest('dialog')?.addEventListener('close', editDraft);
 </script>

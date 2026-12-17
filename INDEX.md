@@ -6,7 +6,7 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 阶段 | 状态 |
 | --- | --- |
-| ① 首页设计与风格定调 | 2026-12-17 首页第三版。全屏 Hero 随页面滚出，视频与工坊背景在交界处直接交叉渐隐。首页橱窗改成五张等宽手风琴卡片，前四张展开显示产品信息，第五张直达产品总览。产品橱窗起使用 About Us 同款工坊背景、雾白聚光及浅色导航。七个章节保留各自交互，首页禁用镜头推拉。待完整实图与真机验收 |
+| ① 首页设计与风格定调 | 2026-12-17 首页第三版及全站板块间距统一：完成冷雾毛玻璃顶栏与双栏下拉面板、`#products` 橱窗、`#ideas` 无灰框纯图三步展台、`#work` 单屏左图右档画册、`#process` 五步竖排滚动时间轴、`#testimonials` 极简毛玻璃三卡完整层叠及 `#contact` 毛玻璃打样标本卡；同时在 `global.css :root` 确立全局固定板块间距 `--section-gap: 192px`（移动端 `96px`、`--section-gap-half: 96px / 48px`），除 Hero → `#products` 衔接外，首页与全部 5 个一级页面均已统一套用。已通过 `npm run check`（0 错误）与 `npm run build`（生成 29 页）；实图与真机视觉待验收 |
 | ② 五个一级内页设计统一 | 2026-12-17 Products 第二版恢复 About Us 式连续雾白背景，滚动叠化，不推拉或悬停放大。车间新增独立导航，工艺、效果与背景同步。待实际素材和真机验收 |
 | ③ 内容扩建与上线准备 | 进行中，29 页结构、商业文案、跨页链接、询盘前端、隐私与 404 已落地 |
 
@@ -100,14 +100,14 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 区域 | 实现与维护位置 |
 | --- | --- |
-| 导航、Hero | `SiteChrome.astro` 的 `home-immersive` 仅在首页启用。全屏 Hero 随页面滚出。工坊背景提前 5svh 开始，`.hero-film` 向下延伸约 15svh，以一条非线性透明度蒙版直接露出工坊背景。标题、控制点与产品内容独立于蒙版，保留原位。`renderNavigation()` 在 Hero 下沿接近顶栏时切入 About Us 的浅色导航，桌面 82px、手机 68px。减少动态时直接换色 |
+| 导航、Hero | `SiteChrome.astro` 的 `home-immersive` 仅在首页启用。`home-navigation.css` 采用冷雾毛玻璃通透栏（方案 A）：最顶端 100% 透明白字，去掉 2px 粗黑底边改为 1px 细线，过渡态平滑插值至 `--color-band` 毛玻璃，滚动态稳态 78%（菜单展开 94%、下拉展开 92%）配合 18px 模糊、微高光与 `.brand::before` 隐藏，右侧 `.header-cta` 改为细边精工钮。下拉面板 `.flyout` 使用共享 `openTimer` / `closeTimer` 防止横滑闪烁，消除顶栏与下拉间的悬停垂直死区与双重水平线，内部 `.flyout-inner` 对齐 `--layout-max`；Products 为 4×2 标本卡片 + 底部收口条，Resources 导入真实 `src/data/resources.ts`（左 6 篇制造指南、右 3 份 PDF 与快捷入口）。全屏 Hero 与工坊背景交叉渐隐 |
 | 首页与 About Us 背景 | `ImmersionBackdrop.astro` 共用两层照片和径向雾白聚光。首页传入 `still` 关闭镜头位移和缩放。`index.astro` 的 `.tour-canvas` 根据 `data-view` 确定聚光中心，`--home-spot-x`、`--home-spot-y` 控制焦点，`--backdrop-strength` 调整工坊底图强度。全景在聚光下方，产品与线稿在上方，手机聚光位于上方中央 |
-| `#products` | `ProductGrid.astro` 五张初始等宽的手风琴卡片。前四张悬停或键盘聚焦后加宽，显示品类、说明和详情入口。第五张保持固定宽度，通过 `withBase` 链接产品总览。手机端横滑、首次点按展开、再次点按进入。`index.astro` 的 `renderCollection()` 保留滚动上移 |
-| `#ideas` | `index.astro → themes` 三个主题。概念线稿、工艺特写、成品照和带链接的系列按阶段展示。宽度 ≥761px、高度 ≥680px 且内容可容纳时，在 218svh 区间内吸顶并随滚动切换。可直接点选，减少动态与小屏下改为手动 |
-| `#work` | `index.astro → cases` 三项目交替使用全景主图和细节照，奖牌文案在右、纪念币在左、书签在右下。保留手动翻页、细节切换和项目链接 |
-| `#about`、`#process` | `Workshop.astro` 提供车间及流程图片与当前步骤，统一由首页背景合成。保留四项数据与工厂入口，点选或方向键切换四步流程。减少动态时分段显示静态背景 |
-| `#testimonials` | `TestimonialConsole.astro` 手动翻页。左侧背景用较小的品类参考图，右侧显示评价原文与品类链接 |
-| `#contact`、页脚 | `ContactSection.astro` 珐琅徽章融入全屏背景，询价弹窗、邮件、WhatsApp 入口保留。到达首页末端时背景随页脚滚出 |
+| `#products` | `ProductGrid.astro` 精修：去掉 `01 / PRODUCT LINES` 与图片序号，展开态 `.craft-meta` 仅保留工艺行，保留 `.rest-label` 底部静息标题；第 5 卡 `.catalog` 增加本地背景图（`cufflink.jpg` 占位）与深铸铁渐变遮罩；底部栏去掉右侧链接与品类列举，改为 3 项精工制造基准（`In-house tooling` / `Surface & enamel` / `Factory direct`），移动端单列堆叠。完整保留全部 `<script>` 逻辑、伸缩公式、`.caption` 防重排宽度公式、移动端横滑与两次点按 |
+| `#ideas` | `index.astro → themes` 三组行业切换（`Sports & events` / `Organizations & recognition` / `Brands & merchandise`），去框纯图单行三步展台（`0.82fr : 0.95fr : 1.28fr` 递增权重）：移除底部灰色容器框与暗角，仅保留无边界柔和追光（`--beam-x`）烘托；成品图 `object-fit: cover` 严丝合缝铺满画框，整框可点跳详情页，配两段弧形 SVG 描绘箭头，首次滚入与切组自动按序播放（`prefers-reduced-motion` 下静态显示）；底部附主题简述与 `Send your artwork` 询盘弹窗入口 |
+| `#work` | `index.astro → cases` 重构为「单屏稳固・左图右档」画册展陈：解绑 `.tour-canvas` 全屏背景铺图（`case 'projects': break;`），改用柔和工坊雾白聚光；顶部 `.case-tabs` 分段切换 3 个项目（`Medals · 3,000 pcs` / `Coins · 500 pcs` / `Bookmarks · 5,000 pcs`）；左列 `.case-frame` 叠放主图与 `closeup` 细节图并配左下角 `.case-thumbs` 缩略图切换（细节图失败自动回退并隐藏）；右列 `.case-dossier` 展示真实 `tag`、`title`、`detail` 文案、3 条 `specs` 规格与 `View case study` / `Request similar` 按钮 |
+| `#about`、`#process` | `Workshop.astro` 保留 `#about` 工坊介绍、四项数据与工厂入口；`#process` 改造为左吸顶导语 + 右 5 步竖排滚动时间轴（完整展示 `site.ts` 全部 5 步 `steps` 与 `processOutcomes` 标签，随滚动点亮节点与填色进度轴，无需点击切换，解绑左侧背景投影），附 `Start your order` 询盘弹窗入口 |
+| `#testimonials` | `TestimonialConsole.astro` 极简整块高通透毛玻璃层叠评价卡（`min-height: 208px`、`border-radius: 12px`、`blur(32px) saturate(1.65)` + 浅灰三阶半透明与深层次边缘阴影 + `--type-lead` 引言字号，零分割线/零按钮框/零角标点，提高工坊背景透光度至 `.58`）。改用容器 `grid gap` 取代吸顶项 `margin-bottom`（彻底消除第 2 卡提前退让导致的第 3 卡无法覆盖与底部大留白问题），收紧上下板块间距 |
+| `#contact`、页脚 | `ContactSection.astro` 解除 `.tour-canvas` 背景投影与 `100svh` 拉伸，图文并排同进同退；右侧升级为毛玻璃打样标本画框（`.proof-card`：`16:10` `cover` 实图 + 左上悬浮 `From sketch to metal sample` 标签 + 底部 `Artwork proof / ~7 working days / No MOQ` 三项交付承诺），与左侧“发图询盘”文案强关联，页脚保持不变 |
 
 ### 产品总览
 
@@ -126,6 +126,7 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 - `components/InnerPage.astro` 负责产品、资源、新闻、联系页的导航、标题、间距、图像适配与按钮。`components/CollectionFilter.astro` 负责新闻与文档分类及 `?category=` 地址状态。
 
 - `layouts/BaseLayout.astro` 负责 HTML 外壳、Canonical、OpenGraph、noindex、字体预加载和悬浮滚动条。
+- `components/QuoteDialogForm.astro` 负责全站统一极简毛玻璃询盘弹窗（配合 `global.css` `.quote-dialog` `14px` 圆角 + `blur(32px) saturate(1.6)` 与虚化背板，去掉顶部导语、全部输入框 `placeholder` 与自动预填说明，保留校验与邮件草稿）。
 - `components/ProductDetailLayout.astro` 负责产品档案、目录、案例回链及询盘。`components/GuideDetailLayout.astro` 负责专题目录与上下篇导航。
 - `components/HeroScale.astro` 为备用装饰刻度组件，当前新闻与资源页未引用。
 
@@ -142,7 +143,7 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 | `src/assets/Products/` | 八张本地品类图，`products/index.astro → productImages` 按 `productCatalog` 顺序通过 `getImage` 转 WebP。首页通过 `Image` 复用前四个品类 |
 | `src/assets/fonts/` | 自托管 Space Grotesk、Inter、DM Mono，共 4 个 woff2 文件 |
 
-[global.css](src/styles/global.css) 的 `:root` 是样式变量定义入口。页面和组件只引用语义层，字号走 `--fs-* → --type-*`，颜色走 `--palette-* → --color-*`。浅色一级页面采用 `--color-paper`、`--color-stone`、`--color-pine`、`--color-patina` 和 `--color-brass`，标题 `--type-object` / `--type-name` / `--type-reading`，段距 `--breath`。Products 使用 `.pd-immersion` 下的 `--space` 与 `--gap` 控制段距和栏距，颜色和字号沿用全局语义变量。
+[global.css](src/styles/global.css) 的 `:root` 是样式变量定义入口。页面和组件只引用语义层，字号走 `--fs-* → --type-*`，颜色走 `--palette-* → --color-*`，全站一级页面相邻板块间距统一走全局固定值 `--section-gap`（桌面 `192px` / 移动端 `96px`）与半间距 `--section-gap-half`（`96px / 48px`，同步映射至 `--section-space` 与 `--breath`）。浅色一级页面采用 `--color-paper`、`--color-stone`、`--color-pine`、`--color-patina` 和 `--color-brass`，标题 `--type-object` / `--type-name` / `--type-reading`。Products 使用 `.pd-immersion` 下的 `--space`（已收敛至 `--section-gap-half`）与 `--gap` 控制段距和栏距，颜色和字号沿用全局语义变量。
 
 ## 六、拍摄与换图建议
 

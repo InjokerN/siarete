@@ -1,0 +1,53 @@
+/* Shade the film itself so the right-hand controls stay readable on bright frames. */
+#home .hero-video-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(150px, 29vh, 240px);
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--color-foundry) 56%, transparent) 56px,
+    transparent);
+  mask-image: linear-gradient(to right, transparent, var(--color-ink) 72%);
+}
+
+/* After the film, SiteChrome's light state takes over without any home overrides. */
+.header[data-chrome-mode="home-immersive"] {
+  transition: none;
+  border-bottom-width: 2px;
+}
+
+.header[data-chrome-mode="home-immersive"][data-dissolving]:not(.is-menu-open) {
+  background: color-mix(in srgb, var(--color-plate) calc(var(--home-dissolve) * 100%), transparent);
+  border-bottom-color: color-mix(in srgb, var(--color-accent) calc(var(--home-dissolve) * 100%), transparent);
+  box-shadow: none;
+}
+
+.header[data-chrome-mode="home-immersive"] :is(.brand-mark,.brand-word,.brand-word small,.menu-toggle,.branch button,.nav > a,.branch > a) {
+  transition: color .12s ease-out;
+}
+
+.header[data-chrome-mode="home-immersive"]:not(.is-scrolled,.is-menu-open) :is(.brand-mark,.brand-word,.brand-word small,.menu-toggle) {
+  color: var(--color-dark-ink);
+}
+
+.header[data-chrome-mode="home-immersive"]:not(.is-scrolled,.is-menu-open) :is(.brand,.menu-toggle,.nav > a,.branch > a,.branch button,.header-cta):focus-visible {
+  outline-color: var(--color-dark-ink);
+}
+
+.header[data-chrome-mode="home-immersive"] .header-cta {
+  white-space: nowrap;
+}
+
+@media (min-width: 761px) and (max-width: 976px) {
+  .header[data-chrome-mode="home-immersive"] .nav a { font-size: var(--type-caption); }
+}
+
+@media (min-width: 761px) and (max-width: 820px) {
+  .header[data-chrome-mode="home-immersive"][data-collections] .nav { gap: 9px; }
+  .header[data-chrome-mode="home-immersive"] .brand { gap: 6px; }
+}
+
+@media (max-width: 760px) {
+  .header[data-chrome-mode="home-immersive"] .menu-toggle { width: 44px; height: 44px; margin-right: -12px; }
+  .header[data-chrome-mode="home-immersive"] .nav-open { max-height: calc(100dvh - 68px); overflow-y: auto; }
+}

@@ -4,6 +4,7 @@
  */
 import { siteMeta, withBase } from '../data/site';
 import { productCatalog } from '../data/products';
+import { craftGuides, downloadResources, guideOverviewMeta } from '../data/resources';
 import QuoteDialogForm from './QuoteDialogForm.astro';
 
 interface Props {
@@ -28,11 +29,6 @@ const currentPath = Astro.url.pathname === basePrefix.slice(0,-1) ? '/' : Astro.
   : Astro.url.pathname;
 
 const showCollections = ['/', '/products', '/products/'].includes(currentPath);
-const resources = [
-  ['Craft guides', '/resources/#technical'],
-  ['Catalogs & PDFs', '/resources/#downloads'],
-  ['Ordering questions', '/products/#how-to-order'],
-];
 
 const navItems = [
   { label: 'Home', href: withBase('/') },
@@ -67,12 +63,66 @@ const isCurrent = (rawHref: string) => {
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
           </button>
           <div class="flyout" id={`menu-${item.label}`} hidden>
-            {item.label==='Products' ? productCatalog.map(product=>(
-              <a href={withBase(`/products/${product.slug}/`)}>
-                <img src={product.image} alt="" loading="lazy" width="90" height="68" />
-                {product.title}
-              </a>
-            )) : resources.map(([name,url])=><a href={withBase(url)}>{name} <span aria-hidden="true">↗</span></a>)}
+            <div class="flyout-inner">
+              {item.label === 'Products' ? (
+                <>
+                  <div class="flyout-products-grid">
+                    {productCatalog.map((product) => (
+                      <a class="flyout-card" href={withBase(`/products/${product.slug}/`)}>
+                        <span class="flyout-thumb">
+                          <img src={product.image} alt="" loading="lazy" width="72" height="54" />
+                        </span>
+                        <span class="flyout-card-body">
+                          <strong>{product.title}</strong>
+                          <span class="flyout-card-desc">{product.mobileDesc}</span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                  <div class="flyout-foot">
+                    <span class="flyout-note">All 8 custom metal lines · Direct factory tooling</span>
+                    <div class="flyout-actions">
+                      <a class="flyout-action" href={withBase('/products/')}>Explore all products <span aria-hidden="true">→</span></a>
+                      <a class="flyout-action" href={withBase('/products/#customization')}>Processes &amp; finishes <span aria-hidden="true">→</span></a>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div class="flyout-resources-grid">
+                  <div class="flyout-col flyout-col-guides">
+                    <div class="flyout-col-head">
+                      <span class="flyout-col-title">Manufacturing Guides</span>
+                      <a class="flyout-action" href={withBase(guideOverviewMeta.href)}>All guides <span aria-hidden="true">→</span></a>
+                    </div>
+                    <div class="flyout-guide-list">
+                      {craftGuides.map((guide) => (
+                        <a class="flyout-guide-link" href={withBase(guide.href)}>
+                          <strong>{guide.navTitle}</strong>
+                          <span class="flyout-guide-desc">{guide.mobileDesc}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                  <div class="flyout-col flyout-col-support">
+                    <div class="flyout-col-head">
+                      <span class="flyout-col-title">Catalogs &amp; PDFs</span>
+                    </div>
+                    <div class="flyout-doc-list">
+                      {downloadResources.map((doc) => (
+                        <a class="flyout-doc-link" href={withBase('/resources/#downloads')}>
+                          <strong>{doc.title}</strong>
+                          <span class="flyout-doc-meta">{doc.format}</span>
+                        </a>
+                      ))}
+                    </div>
+                    <div class="flyout-support-links">
+                      <a class="flyout-action" href={withBase('/products/#how-to-order')}>Ordering FAQ <span aria-hidden="true">→</span></a>
+                      <a class="flyout-action" href={withBase('/resources/')}>Resources hub <span aria-hidden="true">→</span></a>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       ) : (
@@ -176,33 +226,44 @@ const isCurrent = (rawHref: string) => {
 <noscript><style>.fab-wa{opacity:1;transform:none;visibility:visible}</style></noscript>
 
 <script>
+  const header = document.querySelector<HTMLElement>('.header');
   const branches = [...document.querySelectorAll<HTMLElement>('[data-collections] .branch')];
+  let openTimer: number | undefined;
+  let closeTimer: number | undefined;
+
+  function clearBranchTimers() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+  }
+
   function revealBranch(active?: HTMLElement) {
     branches.forEach(branch=>{
       branch.querySelector('button')!.setAttribute('aria-expanded',String(branch===active));
       branch.querySelector<HTMLElement>('.flyout')!.hidden = active!==branch;
     });
+    header?.classList.toggle('is-flyout-open', Boolean(active) && innerWidth > 760);
   }
+
   branches.forEach(branch=>{
     const toggle=branch.querySelector('button')!;
-    let hideTimer:number;
     toggle.addEventListener('click',()=>{
-      clearTimeout(hideTimer);
+      clearBranchTimers();
       revealBranch(toggle.getAttribute('aria-expanded')==='false'?branch:undefined);
     });
     branch.addEventListener('pointerenter',event=>{
-      clearTimeout(hideTimer);
+      clearBranchTimers();
       if(event.pointerType==='mouse' && innerWidth>760 && !document.querySelector('.flyout:focus-within')) {
-        hideTimer=window.setTimeout(()=>revealBranch(branch),120);
+        const anyOpen = header?.classList.contains('is-flyout-open');
+        openTimer=window.setTimeout(()=>revealBranch(branch), anyOpen ? 40 : 100);
       }
     });
     branch.addEventListener('pointerleave',()=>{
-      clearTimeout(hideTimer);
-      hideTimer=window.setTimeout(()=>{
+      clearBranchTimers();
+      closeTimer=window.setTimeout(()=>{
         if(!branch.matches(':focus-within') && toggle.getAttribute('aria-expanded')==='true') revealBranch();
-      },160);
+      },150);
     });
-    branch.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>clearTimeout(hideTimer)));
+    branch.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>clearBranchTimers()));
     branch.addEventListener('focusout',event=>{
       if(!branch.contains(event.relatedTarget as Node)) revealBranch();
     });
@@ -210,14 +271,20 @@ const isCurrent = (rawHref: string) => {
   if(branches.length) {
     document.addEventListener('click',event=>{
       const target=event.target as Element;
-      if(!target.closest('.branch') || target.closest('a')) revealBranch();
+      if(!target.closest('.branch') || target.closest('a')) {
+        clearBranchTimers();
+        revealBranch();
+      }
     });
     document.addEventListener('keydown',event=>{
       if(event.key!=='Escape') return;
       const open=document.querySelector<HTMLButtonElement>('.branch button[aria-expanded=true]');
-      if(open) { revealBranch(); open.focus(); }
+      if(open) { clearBranchTimers(); revealBranch(); open.focus(); }
       else document.querySelector<HTMLButtonElement>('.header.is-menu-open .menu-toggle')?.click();
     });
+    window.addEventListener('resize',()=>{
+      if(innerWidth <= 760) header?.classList.remove('is-flyout-open');
+    }, { passive: true });
     document.querySelectorAll<HTMLImageElement>('.flyout img').forEach(img=>{
       img.addEventListener('error',()=>img.hidden=true);
       if(img.complete&&!img.naturalWidth) img.hidden=true;
@@ -230,9 +297,7 @@ const isCurrent = (rawHref: string) => {
       event.preventDefault();
 
       const productHint = trigger.getAttribute('data-quote-product');
-      const topicHint = trigger.getAttribute('data-quote-topic');
       const productSelect = quoteDialog.querySelector<HTMLSelectElement>('#qd-product');
-      const detailsArea = quoteDialog.querySelector<HTMLTextAreaElement>('#qd-details');
 
       if (productHint && productSelect) {
         const match = Array.from(productSelect.options).find(
@@ -241,9 +306,6 @@ const isCurrent = (rawHref: string) => {
         if (match) {
           productSelect.value = match.value;
         }
-      }
-      if (topicHint && detailsArea && !detailsArea.value.trim()) {
-        detailsArea.value = `${topicHint} — please share the file and quotation notes.`;
       }
 
       quoteDialog.showModal();
@@ -255,7 +317,6 @@ const isCurrent = (rawHref: string) => {
     if (event.target === quoteDialog) quoteDialog.close();
   });
 
-  const header = document.querySelector<HTMLElement>('.header');
   const hero = document.querySelector<HTMLElement>('.hero');
   const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const nav = document.querySelector('.nav');
@@ -345,33 +406,260 @@ const isCurrent = (rawHref: string) => {
   .branch button { display: grid; place-items: center; padding: 0; width: 23px; height: 44px; border: 0; background: transparent; color: var(--color-dark-ink); cursor: pointer; }
   .branch button svg { width: 12px; height: 12px; }
   .branch button[aria-expanded=true] svg { transform: rotate(180deg); }
-  .header:is(.is-scrolled,.is-menu-open) .branch button { color: var(--color-ink); }
+  .header:is(.is-scrolled,.is-menu-open,.is-flyout-open) .branch button { color: var(--color-ink); }
+  @media(min-width:761px) {
+    .header[data-collections] .nav { align-self: stretch; height: 100%; }
+    .header[data-collections] .branch { height: 100%; }
+  }
   .header[data-collections] .flyout {
-    position: absolute; inset: 100% 0 auto; background: var(--color-plate); border-top: 1px solid var(--color-hairline);
-    padding: 24px max(5vw, (100vw - 1340px)/2) 32px; box-shadow: 0 12px 16px var(--color-blueprint-line);
-    max-height: calc(100dvh - 82px); overflow: auto;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 0;
+    background: color-mix(in srgb, var(--color-canvas) 95%, transparent);
+    backdrop-filter: blur(20px) saturate(1.15);
+    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    border: 0;
+    border-bottom: 1px solid var(--color-hairline);
+    box-shadow: 0 18px 36px color-mix(in srgb, var(--color-foundry) 9%, transparent);
+    max-height: calc(100dvh - 82px);
+    overflow: auto;
   }
-  .header[data-collections] .flyout:not([hidden]) { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px 20px; }
-  .header[data-collections] #menu-Resources { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .header[data-collections] .flyout:not([hidden]) { display: block; }
+  .flyout-inner {
+    max-width: var(--layout-max);
+    margin-inline: auto;
+    padding: 22px var(--layout-edge) 24px;
+  }
+  .flyout-products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 14px;
+  }
   :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a {
-    display: flex; align-items: center; gap: 14px; min-height: 44px; padding: 0;
-    font: 500 var(--type-body)/1.4 var(--font-body); color: var(--color-foundry); white-space: normal; letter-spacing: 0;
+    padding: 0;
+    white-space: normal;
+    letter-spacing: 0;
+    text-transform: none;
+    text-decoration: none;
+    color: var(--color-ink);
   }
-  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a::after { display:none; }
-  .flyout a:hover { text-decoration: underline; text-underline-offset: 5px; }
-  .flyout img { width: 32%; height: auto; object-fit: contain; background: var(--color-dark-ink); aspect-ratio: 1.25; }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a::after { display: none; }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 7px 10px 7px 7px;
+    border: 1px solid transparent;
+    font: 500 var(--type-caption)/1.3 var(--font-body);
+  }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-card:is(:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--color-plate) 78%, transparent);
+    border-color: var(--color-hairline);
+  }
+  .flyout-thumb {
+    flex: none;
+    width: 72px;
+    height: 54px;
+    overflow: hidden;
+    border: 1px solid var(--color-hairline);
+    background: var(--color-plate);
+  }
+  .flyout-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .flyout-card-body {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .flyout-card-body strong {
+    font: 500 var(--type-caption)/1.25 var(--font-display);
+    letter-spacing: -.015em;
+    color: var(--color-ink);
+  }
+  .flyout-card-desc {
+    font: 400 var(--type-meta)/1.35 var(--font-body);
+    color: var(--color-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .flyout-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-hairline);
+  }
+  .flyout-note {
+    font: 400 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+  .flyout-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+  }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    font: 500 var(--type-caption)/1.3 var(--font-body);
+    color: var(--color-ink);
+  }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-action:is(:hover,:focus-visible) {
+    color: var(--color-ink-muted);
+  }
+  .flyout-resources-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 44px);
+    align-items: start;
+  }
+  .flyout-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .flyout-col-title {
+    font: 400 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-ink-meta);
+  }
+  .flyout-guide-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link {
+    display: grid;
+    gap: 3px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+  }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link:is(:hover,:focus-visible),
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link:is(:hover,:focus-visible) {
+    background: color-mix(in srgb, var(--color-plate) 78%, transparent);
+    border-color: var(--color-hairline);
+  }
+  .flyout-guide-link strong,
+  .flyout-doc-link strong {
+    font: 500 var(--type-caption)/1.3 var(--font-display);
+    letter-spacing: -.01em;
+    color: var(--color-ink);
+  }
+  .flyout-guide-desc {
+    font: 400 var(--type-meta)/1.35 var(--font-body);
+    color: var(--color-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .flyout-col-support {
+    border-left: 1px solid var(--color-hairline);
+    padding-left: clamp(20px, 2.6vw, 36px);
+  }
+  .flyout-doc-list {
+    display: grid;
+    gap: 4px;
+  }
+  :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+  }
+  .flyout-doc-meta {
+    flex: none;
+    font: 400 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing: .06em;
+    color: var(--color-ink-meta);
+  }
+  .flyout-support-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-hairline);
+  }
+  @keyframes flyout-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .branch button svg { transition: transform .2s ease; }
+    .header[data-collections] .flyout:not([hidden]) { animation: flyout-in .18s ease-out; }
+    .flyout-thumb img { transition: transform .28s ease; }
+    .flyout-card:is(:hover,:focus-visible) .flyout-thumb img { transform: scale(1.04); }
+    .flyout-card,
+    .flyout-guide-link,
+    .flyout-doc-link,
+    .flyout-action { transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+  }
   @media(min-width:761px) and (max-width:1100px) {
     .header[data-collections] .nav { gap: 12px; }
     .header[data-collections] .branch button { width: 18px; }
     .header[data-collections] .header-cta { padding: 0 10px; }
+    .flyout-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flyout-resources-grid { grid-template-columns: 1fr; gap: 18px; }
+    .flyout-col-support { border-left: 0; padding-left: 0; border-top: 1px solid var(--color-hairline); padding-top: 16px; }
   }
   @media(max-width:760px) {
     .header[data-collections] .branch { flex-wrap: wrap; }
     .header[data-collections] .branch > a { flex: 1; }
     .branch button { width: 44px; }
-    .header[data-collections] .flyout { position: static; width: 100%; padding: 12px 0; box-shadow: none; gap: 8px; max-height: none; }
-    .header[data-collections] #menu-Products { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .header[data-collections] #menu-Resources { grid-template-columns: 1fr; }
-    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a { gap: 8px; font-size: var(--type-caption); border: 0; }
+    .header[data-collections] .flyout {
+      position: static;
+      width: 100%;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom: 0;
+      box-shadow: none;
+      max-height: none;
+      animation: none;
+    }
+    .flyout-inner {
+      padding: 8px 0 14px 12px;
+      border-left: 1px solid var(--color-hairline);
+    }
+    .flyout-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+    .flyout-thumb,
+    .flyout-card-desc,
+    .flyout-note,
+    .flyout-guide-desc { display: none; }
+    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-card {
+      min-height: 38px;
+      padding: 6px 4px;
+      border: 0;
+    }
+    .flyout-foot { margin-top: 10px; padding-top: 10px; }
+    .flyout-resources-grid { grid-template-columns: 1fr; gap: 14px; }
+    .flyout-guide-list { grid-template-columns: 1fr; gap: 2px; }
+    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-guide-link,
+    :is(body:has(> #home),.inner-pages) .header[data-collections] .nav .flyout a.flyout-doc-link {
+      padding: 6px 4px;
+      border: 0;
+    }
+    .flyout-col-support { border-left: 0; padding-left: 0; border-top: 1px solid var(--color-hairline); padding-top: 12px; }
+    .flyout-doc-meta { display: none; }
   }
 </style>

@@ -1,0 +1,240 @@
+---
+import { Image } from 'astro:assets';
+import { productCatalog } from '../data/products';
+import { withBase } from '../data/site';
+import medal from '../assets/Products/medal.jpg';
+import coin from '../assets/Products/challenge-coin.jpg';
+import pin from '../assets/Products/enamel-pin.jpg';
+import keychain from '../assets/Products/keychain.jpg';
+
+const samples = [medal, coin, pin, keychain];
+const core = productCatalog.slice(0, samples.length);
+const rest = productCatalog.slice(samples.length);
+---
+
+<section id="products" data-scene="products" class="quiet showcase" aria-labelledby="product-intro" tabindex="-1">
+  <div class="wrap collection">
+    <header class="collection-head">
+      <div class="head-main">
+        <p class="eyebrow">01 / PRODUCT LINES</p>
+        <h2 id="product-intro">What we make</h2>
+      </div>
+      <div class="head-aside">
+        <p class="head-desc">Eight custom metal craft lines — stamped, die-cast, and finished in-house from one workshop.</p>
+        <p class="head-meta">08 CATEGORIES · DIRECT FACTORY</p>
+      </div>
+    </header>
+    <div class="accordion">
+      {core.map((item,i) => (
+        <a class="product" href={withBase('/products/'+item.slug+'/')}
+          aria-label={item.title} aria-describedby={'product-note-'+item.slug}>
+          <Image src={samples[i]} format="webp" quality={86} alt={item.title} loading="lazy" />
+          <span class="caption">
+            <strong>{item.title}</strong>
+            <span id={'product-note-'+item.slug}>{item.mobileDesc}</span>
+            <span class="detail">View product <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span>
+          </span>
+        </a>
+      ))}
+      <a class="catalog" href={withBase('/products/')}>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 42 42 6M6 6h36v36"/></svg>
+        <span>Explore all<br/> products</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .collection {
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-block:max(108px,var(--entry,15svh)) clamp(64px,10svh,120px);
+    transform:translateY(var(--collection-offset,0px));
+  }
+  #product-intro {
+    margin:0 0 clamp(24px,4svh,48px);
+    font:500 var(--type-name)/1.06 var(--font-display);
+    letter-spacing:-.045em;
+  }
+  .accordion {
+    --gap:clamp(6px,.75vw,12px);
+    --growth:2.8;
+    container-type:inline-size;
+    --inset:clamp(16px,2vw,32px);
+    display:flex;
+    position:relative;
+    gap:var(--gap);
+    height:clamp(360px,min(58svh,40vw),620px);
+  }
+  .accordion a {
+    display:flex;
+    align-items:flex-end;
+    position:relative;
+    isolation:isolate;
+    min-width:0;
+    overflow:hidden;
+    color:var(--color-dark-ink);
+    text-decoration:none;
+  }
+  .accordion a:focus-visible {
+    outline:2px solid var(--color-brass);
+    outline-offset:-4px;
+  }
+  /* Only the four photographs share the space that remains after the catalog link. */
+  .product {
+    flex:1 1 0px;
+    background:linear-gradient(145deg,var(--color-paper),var(--color-stone));
+  }
+  .product[data-open] { flex-grow:var(--growth); }
+  .product img {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    mix-blend-mode:multiply;
+  }
+  .product::after {
+    content:'';
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:linear-gradient(transparent 26%,
+      color-mix(in srgb,var(--color-foundry) 78%,transparent) 67%,
+      color-mix(in srgb,var(--color-foundry) 94%,transparent));
+    opacity:0;
+  }
+  .product[data-open]::after { opacity:1; }
+  .caption {
+    position:relative;
+    z-index:1;
+    display:grid;
+    gap:9px;
+    padding:var(--inset);
+    /* Lay out the caption at the expanded width so it never rewraps mid-slide. */
+    flex:none;
+    width:calc((100cqi - 4 * var(--gap)) * .8 * var(--growth) / (3 + var(--growth)));
+    opacity:0;
+    transform:translateY(10px);
+    font:400 var(--type-body)/1.45 var(--font-body);
+  }
+  .caption strong,.catalog span {
+    font:500 var(--type-feature)/1.08 var(--font-display);
+    letter-spacing:-.035em;
+  }
+  .detail {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-top:10px;
+    font:500 var(--type-caption)/1.4 var(--font-body);
+  }
+  .detail svg { width:15px; height:15px; }
+  .product[data-open] .caption { opacity:1; transform:none; }
+  .accordion .catalog {
+    box-sizing:border-box;
+    flex:0 0 calc((100% - 4 * var(--gap)) / 5);
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:space-between;
+    padding:var(--inset);
+    background:var(--color-foundry);
+  }
+  .catalog svg {
+    width:clamp(32px,3.2vw,52px);
+    height:auto;
+    stroke-width:1.4;
+    align-self:flex-end;
+    color:var(--color-satin);
+  }
+  .catalog:is(:hover,:focus-visible) { background:var(--color-patina); }
+  @media(prefers-reduced-motion:no-preference) {
+    .product { transition:flex-grow .62s cubic-bezier(.22,.7,.22,1); }
+    .product::after { transition:opacity .32s ease; }
+    .caption { transition:opacity .14s ease,transform .24s ease; }
+    .product[data-open] .caption { transition:opacity .3s ease .2s,transform .42s ease .16s; }
+    .catalog { transition:background-color .3s ease; }
+    .catalog svg { transition:transform .36s ease; }
+    .catalog:is(:hover,:focus-visible) svg { transform:translate(3px,-3px); }
+  }
+  @media(min-width:761px) and (max-width:1040px) {
+    .catalog span { font-size:var(--type-reading); }
+    .caption { font-size:var(--type-caption); }
+  }
+  @media(max-width:760px) {
+    .collection { min-height:auto; padding-bottom:72px; }
+    .accordion {
+      height:clamp(310px,51svh,460px);
+      overflow-x:auto;
+      scroll-snap-type:x proximity;
+      overscroll-behavior-x:contain;
+    }
+    .accordion .product,.accordion .catalog {
+      flex:0 0 66%;
+      scroll-snap-align:start;
+    }
+    .accordion .product[data-open] { flex-basis:88%; }
+    .caption { width:88cqi; font-size:var(--type-caption); }
+  }
+  @media(max-width:760px) and (prefers-reduced-motion:no-preference) {
+    .product { transition:flex-basis .48s cubic-bezier(.22,.7,.22,1); }
+  }
+</style>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('#products .accordion')!;
+  const products = [...rail.querySelectorAll<HTMLAnchorElement>('.product')];
+  const links = [...rail.querySelectorAll('a')];
+  const narrow = matchMedia('(max-width:760px)');
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+  let selected: HTMLAnchorElement | undefined;
+  let firstTap: HTMLAnchorElement | undefined;
+
+  function expand(link?: HTMLAnchorElement) {
+    if (selected===link) return;
+    selected?.removeAttribute('data-open');
+    selected = link;
+    if (!link) return;
+    link.setAttribute('data-open','');
+    if (narrow.matches) {
+      rail.scrollTo({left:link.offsetLeft,behavior:reduce.matches?'instant':'smooth'});
+    }
+  }
+
+  products.forEach(link=>{
+    link.addEventListener('pointerenter',event=>{
+      if (event.pointerType==='mouse') expand(link);
+    });
+    link.addEventListener('pointerleave',event=>{
+      if (event.pointerType==='mouse' && selected===link && !link.matches(':focus-visible')) expand();
+    });
+    link.addEventListener('focus',()=>{
+      if (link.matches(':focus-visible')) expand(link);
+    });
+    link.addEventListener('blur',()=>{
+      if (selected===link) expand();
+    });
+    link.addEventListener('click',event=>{
+      if (firstTap===link && event.detail>0) {
+        event.preventDefault();
+        firstTap = undefined;
+        expand(link);
+      }
+    });
+  });
+  document.addEventListener('pointerdown',event=>{
+    const target = (event.target as Element).closest<HTMLAnchorElement>('#products .product');
+    firstTap = event.pointerType!=='mouse' && target && target!==selected ? target : undefined;
+    if (!target) expand();
+  });
+  rail.addEventListener('keydown',event=>{
+    if (event.key==='Escape') return expand();
+    const step = event.key==='ArrowRight' ? 1 : event.key==='ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const index = links.indexOf(document.activeElement as HTMLAnchorElement);
+    links[(index+step+links.length)%links.length].focus();
+  });
+</script>

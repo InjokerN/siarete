@@ -12,7 +12,7 @@
 2. **上线与外部操作必须单独显式授权。**
    - `git push`、部署上线、域名/DNS 变更、第三方后台写入、账号绑定或付费操作须获得单独明确指令；本地改代码与本地验证不算上线授权。
 3. **最小读写与目录边界。**
-   - 操作范围限定在工作区 `D:\SIARETE`（跨目录仅限按第 3 节读取专用技能库；其他工作区外读写须先向用户申请）。
+   - 操作范围限定在工作区 `e:\SIARETE`（跨目录仅限按第 3 节读取专用技能库；其他工作区外读写须先向用户申请）。
    - **禁止读写构建/缓存目录**：`.astro/`、`dist/`、`node_modules/`、`.git/`、`.workbuddy/`（经授权改码后，可运行 `npm run check` / `npm run build` 验证）。
    - **禁止读取非代码实际内容**：不得读取 `参考内容/`，不得读取图片/视频等二进制素材实际内容（仅可查看路径与文件名）。
    - 未经用户提及且与当前任务无关的文件或目录，不擅自读取或修改。
@@ -32,7 +32,7 @@
 
 ### 1.2 Git 版本与同步脚本约束
 - **远程仓库**：`origin = https://github.com/InjokerN/siarete.git`。
-- **历史保护**：`master` 分支上的第一版基线提交（`c3f7484`）及既有历史**严禁覆盖**——禁止 `force push`、`amend` 或改写已推送提交。
+- **历史保护**：第一版基线提交（`c3f7484`）及既有历史**严禁覆盖**——禁止 `force push`、`amend` 或改写已推送提交。
 - **分支策略**：唯一长期分支为 `main`，不再使用版本号分支，也不会有 v4/v5 等后续版本分支；推送 `main` 会触发 `.github/workflows/deploy.yml` 自动构建并部署至 GitHub Pages。操作前先执行 `git -c safe.directory=E:/SIARETE branch -a` 与 `git -c safe.directory=E:/SIARETE log --oneline -5` 确认现状即可。
 - **批处理同步脚本**：项目根目录提供 `pull.bat` 与 `push.bat`（无 `.sh` 脚本）。
   - **编码要求**：两者必须保持 **GBK (cp936)** 编码，严禁另存为 UTF-8（否则 `cmd.exe` 解析中文行会报错）。
@@ -46,6 +46,7 @@
    - **字号**：尺度层 `--fs-*` → 语义层 `--type-*`。组件与页面 CSS **只允许引用 `--type-*`**，禁止直接使用 `--fs-*` 或新增裸 `font-size`。
    - **颜色**：调色板 `--palette-*` → 语义层 `--color-*`（首页 `#home` 走浅锡灰覆盖层，二级页走 `-warm` 暖金后缀）。组件与页面 CSS 禁止新增裸色值。
    - **字体**：全站统一自托管 `DM Mono` / `Inter` / `Space Grotesk`（带度量匹配 Fallback 防 FOUT），禁止引入外部字体或使用 `--font-*` 局部覆盖为未加载字体。
+   - **板块间距**：全局固定相邻板块间距由 `--section-gap`（桌面 `192px` / 移动端 `96px`）与半间距 `--section-gap-half`（桌面 `96px` / 移动端 `48px`，同时驱动 `--section-space` 与 `--breath`）统一定义；除首页 Hero 与 `#products` 的交叉渐隐衔接外，全站各一级页面的相邻板块均须引用此全局 Token，禁止各自硬编码零散纵间距。
 2. **组件按复用拆分**：
    - 判断标准为“**其他页面会不会用到**”：跨页复用（外壳、网格、表单、控制台）放入 `src/components/`；仅单页使用的区块直接内联在对应 `.astro` 页面中，避免过度拆分。
    - 脚本按归属就近放在对应组件或页面内。
@@ -82,7 +83,7 @@
 | 技能名 | 来源 | `SKILL.md` 路径（相对 `SKILL_ROOT`） | 核心职责 | 触发时机（何时必读） |
 | --- | --- | --- | --- | --- |
 | `frontend-design` | `anthropics/skills` | `.agents\skills\frontend-design\SKILL.md` | 资深前端审美定调、排版色彩构思、反“AI 模板味” | 新建页面、重定首页/品牌视觉、大幅改版或搭建核心组件前 |
-| `impeccable` | `pbakaus/impeccable` | `.agents\skills\impeccable\SKILL.md` | 设计工程精修与评审（`reference/` 含 `shape`/`critique`/`audit`/`polish`/`typeset`/`layout` 等） | 需沉淀 `DESIGN.md`、优化排版动效微交互、做设计评审与视觉打磨时 |
+| `impeccable` | `pbakaus/impeccable` | `.agents\skills\impeccable\SKILL.md` | 设计工程精修与评审（`reference/` 含 `shape`/`critique`/`audit`/`polish`/`typeset`/`layout` 等） | 优化排版动效微交互、做设计评审与视觉打磨时 |
 | `web-design-guidelines` | `vercel-labs/agent-skills` | `.agents\skills\web-design-guidelines\SKILL.md` | Vercel 100+ 项 UI/UX、交互、表单、性能与无障碍审查 | 页面开发完成、重构验收或上线前质检时 |
 | `cro` | `coreyhaines31/marketingskills` | `.agents\skills\cro\SKILL.md` | 着陆页/定价页/表单转化率优化（含 `references/`） | 优化首屏转化路径、产品展示、询盘表单或排查转化摩擦时 |
 | `copywriting` | `coreyhaines31/marketingskills` | `.agents\skills\copywriting\SKILL.md` | 高转化商业文案与去 AI 腔（含 `references/ai-tells.md` 等） | 撰写/重写标题、价值主张、卖点、CTA 与 FAQ 时 |
@@ -132,4 +133,4 @@ npx.cmd -y skills add <owner/repo> --skill <skill1> <skill2> -y -a '*'
 ---
 
 ## 4. 新对话启动方式
-- 支持 `AGENTS.md` 约定的代理打开 `D:\SIARETE` 会自动加载本文件；其他宿主请在首句明确指示：**“先读取 `D:\SIARETE\AGENTS.md` 与 `D:\SIARETE\INDEX.md` 并严格遵守”**。
+- 支持 `AGENTS.md` 约定的代理打开 `e:\SIARETE` 会自动加载本文件；其他宿主请在首句明确指示：**“先读取 `e:\SIARETE\AGENTS.md` 与 `e:\SIARETE\INDEX.md` 并严格遵守”**。
