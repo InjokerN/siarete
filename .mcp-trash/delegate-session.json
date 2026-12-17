@@ -1,8 +1,8 @@
 {
-  "target_id": "0C5EF46F04F701305389F802E39FADBA",
-  "chat_url": "https://gemini.google.com/app/4a03529546c1b7d1",
-  "mentioned_app": "gemlatch",
+  "target_id": "EC71452373560CE80542ADEDDD4EEE27",
+  "chat_url": "https://gemini.google.com/app/2dbb942e9ac2762c",
+  "mentioned_app": null,
   "ui_mode": null,
-  "web_model": null,
-  "updated_at": "2026-12-17T13:13:25.204Z"
+  "web_model": "Hydrogen",
+  "updated_at": "2026-12-17T13:50:29.951Z"
 }

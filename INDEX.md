@@ -6,7 +6,7 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 
 | 阶段 | 状态 |
 | --- | --- |
-| ① 首页设计与风格定调 | 2026-12-17 首页第三版及全站板块间距统一：完成冷雾毛玻璃顶栏与双栏下拉面板、`#products` 橱窗、`#ideas` 无灰框纯图三步展台、`#work` 单屏左图右档画册、`#process` 五步竖排滚动时间轴、`#testimonials` 极简毛玻璃三卡完整层叠及 `#contact` 毛玻璃打样标本卡；同时在 `global.css :root` 确立全局固定板块间距 `--section-gap: 192px`（移动端 `96px`、`--section-gap-half: 96px / 48px`），除 Hero → `#products` 衔接外，首页与全部 5 个一级页面均已统一套用。已通过 `npm run check`（0 错误）与 `npm run build`（生成 29 页）；实图与真机视觉待验收 |
+| ① 首页设计与风格定调 | 2026-12-17 首页第三版全链路定调收尾：完成冷雾毛玻璃顶栏与双栏下拉、`#products` 橱窗、`#ideas` 渐进式毛玻璃标本托盘三步展台、`#work` 毛玻璃装裱画框与底部暗磨砂工艺条、`#about` 回归全屏沉浸车间实景配右侧极简毛玻璃浮板、`#process` 五步竖排滚动时间轴、`#testimonials` 极简毛玻璃三卡层叠、`#contact` 毛玻璃打样标本卡与极简毛玻璃询盘弹窗；确立全局固定间距 `--section-gap: 192px / 96px`、工业微倒角 `--radius-xs/sm/md: 2px / 4px / 6px` 与全站按钮统一圆角 `--radius-btn: 4px`，补齐 `@supports not (backdrop-filter)` 回退、44px 触控热区与 `:focus-visible` 焦点环。已通过 `npm run check`（0 错误）与 `npm run build`（生成 29 页）；实图与真机视觉待验收 |
 | ② 五个一级内页设计统一 | 2026-12-17 Products 第二版恢复 About Us 式连续雾白背景，滚动叠化，不推拉或悬停放大。车间新增独立导航，工艺、效果与背景同步。待实际素材和真机验收 |
 | ③ 内容扩建与上线准备 | 进行中，29 页结构、商业文案、跨页链接、询盘前端、隐私与 404 已落地 |
 
@@ -102,11 +102,11 @@ SIARETE / CM Crafts & Gifts 定制金属制品独立站。工作规范见 [AGENT
 | --- | --- |
 | 导航、Hero | `SiteChrome.astro` 的 `home-immersive` 仅在首页启用。`home-navigation.css` 采用冷雾毛玻璃通透栏（方案 A）：最顶端 100% 透明白字，去掉 2px 粗黑底边改为 1px 细线，过渡态平滑插值至 `--color-band` 毛玻璃，滚动态稳态 78%（菜单展开 94%、下拉展开 92%）配合 18px 模糊、微高光与 `.brand::before` 隐藏，右侧 `.header-cta` 改为细边精工钮。下拉面板 `.flyout` 使用共享 `openTimer` / `closeTimer` 防止横滑闪烁，消除顶栏与下拉间的悬停垂直死区与双重水平线，内部 `.flyout-inner` 对齐 `--layout-max`；Products 为 4×2 标本卡片 + 底部收口条，Resources 导入真实 `src/data/resources.ts`（左 6 篇制造指南、右 3 份 PDF 与快捷入口）。全屏 Hero 与工坊背景交叉渐隐 |
 | 首页与 About Us 背景 | `ImmersionBackdrop.astro` 共用两层照片和径向雾白聚光。首页传入 `still` 关闭镜头位移和缩放。`index.astro` 的 `.tour-canvas` 根据 `data-view` 确定聚光中心，`--home-spot-x`、`--home-spot-y` 控制焦点，`--backdrop-strength` 调整工坊底图强度。全景在聚光下方，产品与线稿在上方，手机聚光位于上方中央 |
-| `#products` | `ProductGrid.astro` 精修：去掉 `01 / PRODUCT LINES` 与图片序号，展开态 `.craft-meta` 仅保留工艺行，保留 `.rest-label` 底部静息标题；第 5 卡 `.catalog` 增加本地背景图（`cufflink.jpg` 占位）与深铸铁渐变遮罩；底部栏去掉右侧链接与品类列举，改为 3 项精工制造基准（`In-house tooling` / `Surface & enamel` / `Factory direct`），移动端单列堆叠。完整保留全部 `<script>` 逻辑、伸缩公式、`.caption` 防重排宽度公式、移动端横滑与两次点按 |
-| `#ideas` | `index.astro → themes` 三组行业切换（`Sports & events` / `Organizations & recognition` / `Brands & merchandise`），去框纯图单行三步展台（`0.82fr : 0.95fr : 1.28fr` 递增权重）：移除底部灰色容器框与暗角，仅保留无边界柔和追光（`--beam-x`）烘托；成品图 `object-fit: cover` 严丝合缝铺满画框，整框可点跳详情页，配两段弧形 SVG 描绘箭头，首次滚入与切组自动按序播放（`prefers-reduced-motion` 下静态显示）；底部附主题简述与 `Send your artwork` 询盘弹窗入口 |
-| `#work` | `index.astro → cases` 重构为「单屏稳固・左图右档」画册展陈：解绑 `.tour-canvas` 全屏背景铺图（`case 'projects': break;`），改用柔和工坊雾白聚光；顶部 `.case-tabs` 分段切换 3 个项目（`Medals · 3,000 pcs` / `Coins · 500 pcs` / `Bookmarks · 5,000 pcs`）；左列 `.case-frame` 叠放主图与 `closeup` 细节图并配左下角 `.case-thumbs` 缩略图切换（细节图失败自动回退并隐藏）；右列 `.case-dossier` 展示真实 `tag`、`title`、`detail` 文案、3 条 `specs` 规格与 `View case study` / `Request similar` 按钮 |
-| `#about`、`#process` | `Workshop.astro` 保留 `#about` 工坊介绍、四项数据与工厂入口；`#process` 改造为左吸顶导语 + 右 5 步竖排滚动时间轴（完整展示 `site.ts` 全部 5 步 `steps` 与 `processOutcomes` 标签，随滚动点亮节点与填色进度轴，无需点击切换，解绑左侧背景投影），附 `Start your order` 询盘弹窗入口 |
-| `#testimonials` | `TestimonialConsole.astro` 极简整块高通透毛玻璃层叠评价卡（`min-height: 208px`、`border-radius: 12px`、`blur(32px) saturate(1.65)` + 浅灰三阶半透明与深层次边缘阴影 + `--type-lead` 引言字号，零分割线/零按钮框/零角标点，提高工坊背景透光度至 `.58`）。改用容器 `grid gap` 取代吸顶项 `margin-bottom`（彻底消除第 2 卡提前退让导致的第 3 卡无法覆盖与底部大留白问题），收紧上下板块间距 |
+| `#products` | `ProductGrid.astro` 精修：外层增加 `6px` 毛玻璃展柜托盘 `.accordion-stage`（`blur(22px)` + 顶边高光与深投影），5 张卡片统一 `4px` 工业微倒角与内金属高光描边（`::before`）；静息态 `.rest-label` 升级为底部暗色磨砂铭牌（含标题与 `↗` 图标），展开某卡时其余卡片柔和压暗聚焦、展开态 `.detail` 升级为统一 `4px` 磨砂钮，第 5 卡 `.catalog-index` 改为微倒角徽标；保留 3 项制造基准底栏，100% 保留手风琴 `<script>`、伸缩公式、`.caption` 防重排宽度公式、移动端横滑与两次点按 |
+| `#ideas` | `index.astro → themes` 三组行业切换（`Sports & events` / `Organizations & recognition` / `Brands & merchandise`），纯图单行三步展台（`0.82fr : 0.95fr : 1.28fr` 递增权重）：3 张卡片采用从轻薄到厚实的渐进式毛玻璃标本托盘（`--radius-md: 6px`、`blur(20px) saturate(1.45)` + 阶梯投影与内高光），保留无边界柔和追光（`--beam-x`）烘托；成品图 `object-fit: cover` 严丝合缝铺满画框，整框可点跳详情页，配两段弧形 SVG 描绘箭头，首次滚入与切组自动按序播放（`prefers-reduced-motion` 下静态显示）；底部附主题简述与 `Send your artwork` 询盘弹窗入口 |
+| `#work` | `index.astro → cases` 「单屏稳固・毛玻璃装裱画框 + 技术档案」展陈：顶部 `.case-tabs` 分段切换 3 个项目（`Medals · 3,000 pcs` / `Coins · 500 pcs` / `Bookmarks · 5,000 pcs`）；左列 `.case-frame` 升级为毛玻璃外装裱框（`--radius-md: 6px`、`blur(22px)`）包裹 `.case-viewport` 主图/细节图，底部嵌通栏暗色磨砂工艺条 `.case-bar`（左侧 `.case-thumbs` 缩略图切换、右侧实时视角读数 `Full piece 01 / 02` ↔ `Craft detail 02 / 02`，细节图失败自动隐藏）；右列 `.case-dossier` 展示真实 `tag`、`title`、`detail` 文案、3 条 `specs` 规格与 `View case study` / `Request similar` 按钮 |
+| `#about`、`#process` | `Workshop.astro` 的 `#about` 恢复全屏沉浸式车间实景（`min-height: 100svh`，`.tour-canvas[data-view=workshop]` 聚光打亮左侧工坊实景 `--home-spot-x: 26%`、`--backdrop-strength: .82`），右侧 `.floor` 升级为极简微圆角（`6px`）毛玻璃浮板承载标题、简介、2×2 指标与统一微倒角 `Meet the factory` 按钮（消除与 `#work` 连续左图右文的重复）；`#process` 为左吸顶导语 + 右 5 步竖排滚动时间轴（含 `processOutcomes` 与滚动填色轴线，减少动态时实心节点不叠光晕） |
+| `#testimonials` | `TestimonialConsole.astro` 极简整块高通透毛玻璃层叠评价卡（`min-height: 208px`、`border-radius: var(--radius-md)` = `6px`、`blur(32px) saturate(1.65)` + 浅灰三阶半透明与深层次边缘阴影 + `--type-lead` 引言字号，零分割线/零按钮框/零角标点，提高工坊背景透光度至 `.58`）。改用容器 `grid gap` 取代吸顶项 `margin-bottom`，并补充矮屏（`max-height: 700px`）紧凑叠放适配 |
 | `#contact`、页脚 | `ContactSection.astro` 解除 `.tour-canvas` 背景投影与 `100svh` 拉伸，图文并排同进同退；右侧升级为毛玻璃打样标本画框（`.proof-card`：`16:10` `cover` 实图 + 左上悬浮 `From sketch to metal sample` 标签 + 底部 `Artwork proof / ~7 working days / No MOQ` 三项交付承诺），与左侧“发图询盘”文案强关联，页脚保持不变 |
 
 ### 产品总览
@@ -126,7 +126,7 @@ Products 页内提交通过公开环境变量 `PUBLIC_QUOTE_ENDPOINT` 读取接�
 - `components/InnerPage.astro` 负责产品、资源、新闻、联系页的导航、标题、间距、图像适配与按钮。`components/CollectionFilter.astro` 负责新闻与文档分类及 `?category=` 地址状态。
 
 - `layouts/BaseLayout.astro` 负责 HTML 外壳、Canonical、OpenGraph、noindex、字体预加载和悬浮滚动条。
-- `components/QuoteDialogForm.astro` 负责全站统一极简毛玻璃询盘弹窗（配合 `global.css` `.quote-dialog` `14px` 圆角 + `blur(32px) saturate(1.6)` 与虚化背板，去掉顶部导语、全部输入框 `placeholder` 与自动预填说明，保留校验与邮件草稿）。
+- `components/QuoteDialogForm.astro` 负责全站统一极简毛玻璃询盘弹窗（配合 `global.css` `.quote-dialog` `var(--radius-md)` `6px` 圆角 + `blur(32px) saturate(1.6)` 与虚化背板，控件统一 `var(--radius-btn)` `4px`，去掉顶部导语、全部输入框 `placeholder` 与自动预填说明，保留校验与邮件草稿）。
 - `components/ProductDetailLayout.astro` 负责产品档案、目录、案例回链及询盘。`components/GuideDetailLayout.astro` 负责专题目录与上下篇导航。
 - `components/HeroScale.astro` 为备用装饰刻度组件，当前新闻与资源页未引用。
 

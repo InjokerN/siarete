@@ -331,6 +331,12 @@
   --section-gap: 192px;
   --section-gap-half: calc(var(--section-gap) / 2);
   --section-space: var(--section-gap-half);
+  /* 工业微倒角圆角体系（克制小 R 角，贴合精密金属制造定位） */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  /* 全站按钮统一微倒角圆角 */
+  --radius-btn: var(--radius-sm);
 
   color-scheme: dark;
 }
@@ -519,7 +525,7 @@ svg {
   height: 40px;
   padding: 0 18px;
   border: 1px solid var(--palette-a-8ab4cc-50);
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   color: var(--palette-d7dce1);
   display: flex;
   align-items: center;
@@ -661,7 +667,7 @@ svg {
   width: min(540px, calc(100% - 32px));
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-plate) 62%, transparent);
   backdrop-filter: blur(32px) saturate(1.6);
   -webkit-backdrop-filter: blur(32px) saturate(1.6);
@@ -672,6 +678,13 @@ svg {
     0 8px 24px color-mix(in srgb, var(--color-foundry) 14%, transparent);
   color: var(--color-ink);
   overflow: auto;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .quote-dialog,
+  .surface-pewter .quote-dialog {
+    background: color-mix(in srgb, var(--color-plate) 96%, transparent);
+  }
 }
 
 .quote-dialog::backdrop {
@@ -702,7 +715,7 @@ svg {
   height: 36px;
   margin-right: -6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--color-ink-muted);
   font-size: var(--type-subtitle-sm);
@@ -743,7 +756,7 @@ svg {
   height: 46px;
   padding: 0;
   border: 1px solid var(--palette-a-ffffff-14);
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   background: var(--palette-a-12161c-86);
   color: var(--palette-d7dce1);
   backdrop-filter: blur(12px);
@@ -1686,7 +1699,7 @@ body.surface-pewter .overlay-scrollbar-thumb:active {
   width: 100%;
   background: var(--color-plate);
   border: 1px solid var(--color-hairline-strong);
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   color: var(--color-ink);
   padding: 13px 15px;
   outline: 0;
@@ -1719,7 +1732,7 @@ body.surface-pewter .overlay-scrollbar-thumb:active {
   justify-content: center;
   gap: 12px;
   border: 1px solid var(--color-ink);
-  border-radius: 0;
+  border-radius: var(--radius-btn);
   font: 600 var(--type-caption)/1 var(--font-body);
   letter-spacing: .06em;
   cursor: pointer;

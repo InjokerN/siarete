@@ -62,21 +62,22 @@ import enamelPin from '../assets/Products/enamel-pin.jpg';
   .channels { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:12px; max-width:548px; }
   .channels a {
     display:flex; justify-content:center; align-items:center; gap:9px; padding:10px;
-    min-height:50px; border:1px solid var(--color-hairline-strong); border-radius:4px;
+    min-height:50px; border:1px solid var(--color-hairline-strong); border-radius:var(--radius-btn);
     background:color-mix(in srgb,var(--color-plate) 78%,transparent);
     color:var(--color-ink); font-weight:500; white-space:nowrap;
   }
   .channels svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; }
-  .channels a:hover { background:var(--color-band); border-color:var(--color-ink); }
+  .channels a:is(:hover,:focus-visible) { background:var(--color-band); border-color:var(--color-ink); }
+  .channels a:focus-visible { outline:2px solid var(--color-foundry); outline-offset:2px; }
   .channels .ask { background:var(--color-foundry); color:var(--color-dark-ink); border-color:var(--color-foundry); }
-  .channels .ask:hover { background:var(--color-patina); border-color:var(--color-patina); }
+  .channels .ask:is(:hover,:focus-visible) { background:var(--color-patina); border-color:var(--color-patina); }
 
   .pieces { display:flex; justify-content:flex-end; }
   .proof-card {
     position:relative;
     width:min(100%,520px);
     padding:12px;
-    border-radius:12px;
+    border-radius:var(--radius-md);
     background:color-mix(in srgb,var(--color-plate) 58%,transparent);
     backdrop-filter:blur(24px) saturate(1.35);
     -webkit-backdrop-filter:blur(24px) saturate(1.35);
@@ -92,23 +93,27 @@ import enamelPin from '../assets/Products/enamel-pin.jpg';
     left:24px;
     z-index:2;
     padding:6px 11px;
-    border-radius:6px;
+    border-radius:var(--radius-xs);
     font:400 var(--type-meta)/1.2 var(--font-mono);
     letter-spacing:.06em;
     text-transform:uppercase;
     color:var(--color-ink);
-    background:color-mix(in srgb,var(--color-plate) 74%,transparent);
+    background:color-mix(in srgb,var(--color-plate) 86%,transparent);
     backdrop-filter:blur(16px) saturate(1.3);
     -webkit-backdrop-filter:blur(16px) saturate(1.3);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 92%,transparent),
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 94%,transparent),
       0 6px 16px color-mix(in srgb,var(--color-foundry) 12%,transparent);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .proof-card,
+    .proof-chip { background:color-mix(in srgb,var(--color-plate) 95%,transparent); }
   }
   .proof-media {
     position:relative;
     aspect-ratio:16/10;
     overflow:hidden;
-    border-radius:8px;
+    border-radius:var(--radius-sm);
     background:var(--color-band);
   }
   .proof-media img {

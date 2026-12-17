@@ -80,7 +80,7 @@ const shortQuotes = [
     gap:20px;
     padding:clamp(26px,2.8vw,34px) clamp(26px,3.2vw,38px);
     border:0;
-    border-radius:12px;
+    border-radius:var(--radius-md);
     backdrop-filter:blur(32px) saturate(1.65);
     -webkit-backdrop-filter:blur(32px) saturate(1.65);
     transform-origin:center top;
@@ -109,6 +109,11 @@ const shortQuotes = [
       inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 13%,transparent),
       0 30px 66px color-mix(in srgb,var(--color-foundry) 24%,transparent),
       0 10px 24px color-mix(in srgb,var(--color-foundry) 16%,transparent);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .review-card.tone-0 { background:color-mix(in srgb,var(--color-plate) 95%,transparent); }
+    .review-card.tone-1 { background:color-mix(in srgb,var(--color-band) 95%,transparent); }
+    .review-card.tone-2 { background:color-mix(in srgb,var(--color-stone) 95%,transparent); }
   }
 
   .review-card blockquote {
@@ -173,8 +178,16 @@ const shortQuotes = [
       --stack-step:12px;
       gap:clamp(64px,12svh,104px);
     }
-    .review-card { min-height:176px; padding:22px 20px; gap:14px; border-radius:10px; }
+    .review-card { min-height:176px; padding:22px 20px; gap:14px; border-radius:var(--radius-md); }
     .review-card blockquote { font-size:var(--type-body); line-height:1.5; }
+  }
+  @media (max-height:700px) {
+    .review-deck {
+      --stack-top:78px;
+      --stack-step:10px;
+      gap:clamp(56px,10svh,88px);
+    }
+    .review-card { min-height:158px; padding:18px 22px; gap:12px; }
   }
 </style>
 

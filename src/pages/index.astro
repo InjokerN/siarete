@@ -105,10 +105,7 @@ const heroVideoId = 'hero-video';
       <div class="home-tour">
         <div class="tour-canvas">
           <div class="exposures" aria-hidden="true">
-            <ImmersionBackdrop still>
-              <div class="exposure"><div class="subject"></div></div>
-              <div class="exposure"><div class="subject"></div></div>
-            </ImmersionBackdrop>
+            <ImmersionBackdrop still />
           </div>
         </div>
 
@@ -218,15 +215,23 @@ const heroVideoId = 'hero-video';
                 <article class="case-panel" inert={i!==0} data-detail-mode="main">
                   <div class="case-media">
                     <div class="case-frame">
-                      <img class="case-img is-main" src={item.image} width="900" height="720" loading="lazy" alt={item.title}/>
-                      <img class="case-img is-detail" src={item.closeup} width="900" height="720" loading="lazy" alt={item.title+' detail'}/>
-                      <div class="case-thumbs" role="group" aria-label="Photo view">
-                        <button type="button" data-thumb="main" aria-pressed="true" aria-label="Full piece view">
-                          <img src={item.image} alt="" loading="lazy" width="64" height="48"/>
-                        </button>
-                        <button type="button" data-thumb="detail" aria-pressed="false" aria-label="Craft detail view">
-                          <img src={item.closeup} alt="" loading="lazy" width="64" height="48"/>
-                        </button>
+                      <div class="case-viewport">
+                        <img class="case-img is-main" src={item.image} width="900" height="720" loading="lazy" alt={item.title}/>
+                        <img class="case-img is-detail" src={item.closeup} width="900" height="720" loading="lazy" alt={item.title+' detail'}/>
+                        <div class="case-bar">
+                          <div class="case-thumbs" role="group" aria-label="Photo view">
+                            <button type="button" data-thumb="main" aria-pressed="true" aria-label="Full piece view">
+                              <img src={item.image} alt="" loading="lazy" width="64" height="48"/>
+                            </button>
+                            <button type="button" data-thumb="detail" aria-pressed="false" aria-label="Craft detail view">
+                              <img src={item.closeup} alt="" loading="lazy" width="64" height="48"/>
+                            </button>
+                          </div>
+                          <div class="case-bar-meta" aria-live="polite">
+                            <span class="case-view-label">Full piece</span>
+                            <span class="case-view-index">01 / 02</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -326,61 +331,27 @@ const heroVideoId = 'hero-video';
     transition:--home-spot-x .9s ease, --home-spot-y .9s ease;
   }
   .tour-canvas[data-view=products] .exposures {
-    --home-spot-x:50%; --home-spot-y:50%; --backdrop-strength:.26;
+    --home-spot-x:50%; --home-spot-y:50%; --backdrop-strength:.36;
   }
-  .tour-canvas[data-view=studio] .exposures { --home-spot-x:68%; --home-spot-y:50%; --alt-opacity:1; --backdrop-strength:.24; }
-  .tour-canvas[data-view=projects] .exposures { --home-spot-x:34%; --home-spot-y:50%; --alt-opacity:1; --backdrop-strength:.24; }
+  .tour-canvas[data-view=studio] .exposures { --home-spot-x:68%; --home-spot-y:50%; --alt-opacity:1; --backdrop-strength:.38; }
+  .tour-canvas[data-view=projects] .exposures { --home-spot-x:34%; --home-spot-y:50%; --alt-opacity:1; --backdrop-strength:.34; }
 
-  .tour-canvas[data-view=workshop] .exposures { --home-spot-x:26%; }
+  .tour-canvas[data-view=workshop] .exposures { --home-spot-x:26%; --home-spot-y:50%; --backdrop-strength:.82; }
   .tour-canvas[data-view=process] .exposures { --home-spot-x:62%; --home-spot-y:48%; --alt-opacity:1; --backdrop-strength:.22; }
   .tour-canvas[data-view=reviews] .exposures { --home-spot-x:50%; --home-spot-y:50%; --alt-opacity:1; --backdrop-strength:.58; }
   .tour-canvas[data-view=contact] .exposures { --alt-opacity:1; --backdrop-strength:.16; }
-  /* Photographs sit below the spotlight. Cutouts and line art stay sharp above it. */
-  .subject {
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:var(--type-caption); color:var(--color-ink-muted);
-    opacity:0; transition:opacity .9s ease;
-  }
-  .exposure[data-lit] .subject { opacity:1; }
-  .exposure:is([data-object],[data-view=proof]) .subject { z-index:1; }
-  .subject :global(img) { display:block; width:100%; height:100%; object-fit:cover; }
-  .exposure[data-view=piece] .subject,
-  .exposure[data-view=contact] .subject {
-    inset:max(104px,15%) max(5vw,calc(50% - 680px)) 10% auto; width:min(44vw,660px); mix-blend-mode:multiply;
-  }
-  .exposure[data-view=piece] .subject { bottom:20%; }
-  .exposure[data-view=contact] .subject { width:min(40vw,590px); }
-  .exposure[data-object] .subject :global(img) {
-    width:auto; height:auto; max-width:100%; max-height:100%; object-fit:contain;
-    mask-image:linear-gradient(90deg,transparent,currentColor 3% 97%,transparent),linear-gradient(transparent,currentColor 3% 97%,transparent);
-    mask-composite:intersect;
-  }
-  .exposure[data-view=proof] .subject { inset:max(104px,10%) max(2vw,calc(50% - 730px)) 16% auto; width:min(54vw,780px); }
-  .subject :global(svg) { width:100%; height:100%; color:var(--color-patina); }
-  .exposure[data-panorama] .subject :global(img) {
-    object-position:34% center;
-    filter:contrast(1.04) saturate(.9) brightness(1.04);
-  }
-  .exposure:is([data-view=detail],[data-view=coin]) .subject :global(img) { object-position:68% center; }
-  .exposure[data-view=bookmark] .subject :global(img) { object-position:30% 30%; }
 
   #home .home-tour[data-live] :global(.quiet) { position:relative; z-index:2; background:transparent; }
   #home .home-tour[data-live] :global([data-scene]) { scroll-margin-top:0; }
-  #home .home-tour[data-live] :global(.floor)::before { content:none; }
   @media(min-width:761px) {
     .home-tour[data-live] :global(.quiet > .wrap) { padding-inline:clamp(28px,4vw,48px); }
-    .home-tour[data-live] :global(.floor) { width:min(56%,694px); }
   }
   #home .home-tour[data-live] .workbench,
   #home .home-tour[data-live] .case-showcase { min-height:auto; padding-block:var(--section-gap-half); }
   @media(max-width:760px) {
-    .exposure[data-object] .subject,.exposure[data-view=proof] .subject {
-      inset:max(80px,10svh) 7% auto; width:86%; height:min(29svh,39svh - 80px);
-    }
     .home-tour[data-live] .exposures {
       --spot-x:50%; --spot-y:25%; --spot-radius:min(76vw,33svh);
     }
-    .exposure[data-panorama] .subject :global(img) { object-position:center 35%; }
     .home-tour[data-live] .subjects,
     .home-tour[data-live] .case-tabs { margin-block:0; }
   }
@@ -412,9 +383,10 @@ const heroVideoId = 'hero-video';
     font:500 var(--type-caption)/1.4 var(--font-body);
     color:var(--color-ink-muted);
     border:1px solid var(--color-hairline);
+    border-radius:var(--radius-btn);
     background:color-mix(in srgb,var(--color-plate) 56%,transparent);
     padding:8px 14px;
-    min-height:38px;
+    min-height:44px;
     text-align:left;
     cursor:pointer;
   }
@@ -423,6 +395,7 @@ const heroVideoId = 'hero-video';
     color:var(--color-ink);
     background:color-mix(in srgb,var(--color-plate) 88%,transparent);
   }
+  .subjects button:focus-visible { outline:2px solid var(--color-foundry); outline-offset:2px; }
   .subjects button[aria-pressed=true] {
     background:var(--color-foundry);
     border-color:var(--color-foundry);
@@ -467,23 +440,43 @@ const heroVideoId = 'hero-video';
     margin:0;
     min-width:0;
     min-height:0;
-    padding:clamp(7px,.8vw,11px);
-    border:1px solid color-mix(in srgb,var(--color-plate) 78%,var(--color-hairline-strong));
-    background:color-mix(in srgb,var(--color-plate) 86%,transparent);
+    padding:clamp(8px,.9vw,11px);
+    border-radius:var(--radius-md);
+    border:0;
+    background:color-mix(in srgb,var(--color-plate) 56%,transparent);
+    backdrop-filter:blur(20px) saturate(1.45);
+    -webkit-backdrop-filter:blur(20px) saturate(1.45);
     box-shadow:
-      0 10px 26px color-mix(in srgb,var(--color-foundry) 11%,transparent),
-      inset 0 0 0 1px color-mix(in srgb,var(--color-plate) 70%,transparent);
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 88%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 9%,transparent),
+      0 14px 32px color-mix(in srgb,var(--color-foundry) 13%,transparent);
   }
-  .step-design { background:color-mix(in srgb,var(--color-plate) 80%,transparent); }
-  .step-blank { background:color-mix(in srgb,var(--color-plate) 88%,transparent); }
+  .step-design {
+    background:color-mix(in srgb,var(--color-plate) 46%,transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 84%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 8%,transparent),
+      0 12px 28px color-mix(in srgb,var(--color-foundry) 11%,transparent);
+  }
+  .step-blank {
+    background:color-mix(in srgb,var(--color-plate) 58%,transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 90%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 10%,transparent),
+      0 16px 36px color-mix(in srgb,var(--color-foundry) 15%,transparent);
+  }
   .step-finished {
     display:flex;
     text-decoration:none;
-    background:var(--color-plate);
-    border-color:color-mix(in srgb,var(--color-hairline-strong) 85%,var(--color-foundry));
+    background:color-mix(in srgb,var(--color-plate) 70%,transparent);
     box-shadow:
-      0 18px 42px color-mix(in srgb,var(--color-foundry) 18%,transparent),
-      0 0 0 1px color-mix(in srgb,var(--color-plate) 85%,transparent);
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 95%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 13%,transparent),
+      0 22px 50px color-mix(in srgb,var(--color-foundry) 21%,transparent),
+      0 6px 16px color-mix(in srgb,var(--color-foundry) 11%,transparent);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .step-card { background:color-mix(in srgb,var(--color-plate) 94%,transparent); }
   }
   .step-finished:focus-visible { outline:2px solid var(--color-ink); outline-offset:4px; }
   .step-visual {
@@ -493,10 +486,11 @@ const heroVideoId = 'hero-video';
     overflow:hidden;
     display:grid;
     place-items:center;
+    border-radius:var(--radius-xs);
     border:1px solid var(--color-hairline);
   }
   .step-visual img { display:block; width:100%; height:100%; }
-  .step-visual.proof { background:color-mix(in srgb,var(--color-paper) 92%,var(--color-band)); }
+  .step-visual.proof { background:color-mix(in srgb,var(--color-paper) 80%,transparent); }
   .step-visual.proof svg {
     display:block;
     width:100%;
@@ -557,7 +551,9 @@ const heroVideoId = 'hero-video';
     display:inline-flex;
     align-items:center;
     gap:8px;
-    padding:10px 16px;
+    min-height:44px;
+    padding:0 16px;
+    border-radius:var(--radius-btn);
     border:1px solid var(--color-hairline-strong);
     background:color-mix(in srgb,var(--color-plate) 60%,transparent);
     font:500 var(--type-caption)/1 var(--font-body);
@@ -571,6 +567,7 @@ const heroVideoId = 'hero-video';
     border-color:var(--color-foundry);
     color:var(--color-dark-ink);
   }
+  .studio-cta:focus-visible { outline:2px solid var(--color-foundry); outline-offset:2px; }
   .projects { padding-block:0; }
   .case-showcase {
     display:grid;
@@ -591,9 +588,10 @@ const heroVideoId = 'hero-video';
     font:500 var(--type-caption)/1.4 var(--font-body);
     color:var(--color-ink-muted);
     border:1px solid var(--color-hairline);
+    border-radius:var(--radius-btn);
     background:color-mix(in srgb,var(--color-plate) 56%,transparent);
     padding:8px 14px;
-    min-height:38px;
+    min-height:44px;
     text-align:left;
     cursor:pointer;
   }
@@ -603,6 +601,7 @@ const heroVideoId = 'hero-video';
     color:var(--color-ink);
     background:color-mix(in srgb,var(--color-plate) 88%,transparent);
   }
+  .case-tabs button:focus-visible { outline:2px solid var(--color-foundry); outline-offset:2px; }
   .case-tabs button[aria-pressed=true] {
     background:var(--color-foundry);
     border-color:var(--color-foundry);
@@ -619,10 +618,24 @@ const heroVideoId = 'hero-video';
     position:relative;
     width:100%;
     height:clamp(340px,48svh,460px);
+    padding:10px;
+    border-radius:var(--radius-md);
+    background:color-mix(in srgb,var(--color-plate) 54%,transparent);
+    backdrop-filter:blur(22px) saturate(1.45);
+    -webkit-backdrop-filter:blur(22px) saturate(1.45);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 92%,transparent),
+      inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 10%,transparent),
+      0 24px 54px color-mix(in srgb,var(--color-foundry) 18%,transparent),
+      0 6px 18px color-mix(in srgb,var(--color-foundry) 10%,transparent);
+  }
+  .case-viewport {
+    position:relative;
+    width:100%;
+    height:100%;
     overflow:hidden;
-    border:1px solid var(--color-hairline);
+    border-radius:var(--radius-xs);
     background:var(--color-band);
-    box-shadow:0 16px 38px color-mix(in srgb,var(--color-foundry) 9%,transparent);
   }
   .case-img {
     position:absolute;
@@ -634,24 +647,55 @@ const heroVideoId = 'hero-video';
   }
   .case-img.is-detail { opacity:0; }
   .case-panel[data-detail-mode=detail] .case-img.is-detail { opacity:1; }
-  .case-thumbs {
+  .case-bar {
     position:absolute;
-    left:14px;
-    bottom:14px;
+    inset:auto 10px 10px 10px;
     z-index:2;
     display:flex;
-    gap:8px;
-    padding:5px;
-    background:color-mix(in srgb,var(--color-foundry) 52%,transparent);
-    backdrop-filter:blur(10px);
-    -webkit-backdrop-filter:blur(10px);
-    border:1px solid color-mix(in srgb,var(--color-plate) 24%,transparent);
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:6px 14px 6px 6px;
+    border-radius:var(--radius-sm);
+    background:color-mix(in srgb,var(--color-foundry) 56%,transparent);
+    backdrop-filter:blur(16px) saturate(1.3);
+    -webkit-backdrop-filter:blur(16px) saturate(1.3);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb,var(--color-plate) 22%,transparent),
+      0 8px 20px color-mix(in srgb,var(--color-foundry) 26%,transparent);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .case-frame { background:color-mix(in srgb,var(--color-plate) 94%,transparent); }
+    .case-bar { background:color-mix(in srgb,var(--color-foundry) 88%,transparent); }
+  }
+  .case-thumbs {
+    display:flex;
+    gap:7px;
+  }
+  .case-bar-meta {
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    min-width:0;
+    color:var(--color-dark-ink);
+  }
+  .case-view-label {
+    font:500 var(--type-meta)/1.2 var(--font-body);
+    opacity:.92;
+    white-space:nowrap;
+  }
+  .case-view-index {
+    font:400 var(--type-meta)/1.2 var(--font-mono);
+    letter-spacing:.08em;
+    opacity:.72;
+    white-space:nowrap;
   }
   .case-thumbs button {
     width:64px;
     height:48px;
     padding:0;
     overflow:hidden;
+    border-radius:var(--radius-xs);
     border:1px solid color-mix(in srgb,var(--color-plate) 38%,transparent);
     background:var(--color-foundry);
     opacity:.72;
@@ -727,11 +771,15 @@ const heroVideoId = 'hero-video';
     display:inline-flex;
     align-items:center;
     gap:8px;
-    padding:10px 16px;
+    min-height:44px;
+    padding:0 16px;
+    border-radius:var(--radius-btn);
     font:500 var(--type-caption)/1 var(--font-body);
     text-decoration:none;
     white-space:nowrap;
   }
+  .case-btn-primary:focus-visible,
+  .case-btn-secondary:focus-visible { outline:2px solid var(--color-foundry); outline-offset:2px; }
   .case-btn-primary {
     background:var(--color-foundry);
     border:1px solid var(--color-foundry);
@@ -783,7 +831,7 @@ const heroVideoId = 'hero-video';
     .subjects button,.studio-cta,.case-tabs button,.case-btn-primary,.case-btn-secondary { transition:border-color .22s ease,background-color .22s ease,color .22s ease; }
     .case-thumbs button { transition:opacity .2s ease,border-color .2s ease,box-shadow .2s ease; }
     .step-finished { transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease; }
-    .step-finished:hover { transform:translateY(-2px); box-shadow:0 22px 48px color-mix(in srgb,var(--color-foundry) 22%,transparent),0 0 0 1px color-mix(in srgb,var(--color-plate) 92%,transparent); }
+    .step-finished:hover { transform:translateY(-2px); box-shadow:inset 0 1px 0 color-mix(in srgb,var(--color-plate) 96%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--color-foundry) 16%,transparent),0 28px 60px color-mix(in srgb,var(--color-foundry) 25%,transparent),0 8px 20px color-mix(in srgb,var(--color-foundry) 12%,transparent); }
     .home-tour[data-live] #ideas:not([data-entered]) .study:not([inert]) :is(.step-card,.flow-arrow) { opacity:0; }
     .home-tour[data-live] #sample-set.is-sweeping::before { animation:stage-beam 1.75s cubic-bezier(.22,.7,.22,1) both; }
     .home-tour[data-live] .study.is-playing .step-design { animation:frame-enter .46s cubic-bezier(.22,.7,.22,1) 0s both; }
@@ -814,8 +862,10 @@ const heroVideoId = 'hero-video';
     .flow-arrow { padding-block:2px; }
     .flow-arrow svg { width:34px; transform:rotate(90deg); }
     .studio-foot { align-items:flex-start; }
-    .case-thumbs { left:10px; bottom:10px; gap:6px; padding:4px; }
-    .case-thumbs button { width:54px; height:40px; }
+    .case-bar { inset:auto 8px 8px 8px; padding:5px 10px 5px 5px; gap:8px; }
+    .case-thumbs { gap:6px; }
+    .case-thumbs button { width:56px; height:44px; }
+    .case-view-label { display:none; }
     .case-specs > div { grid-template-columns:minmax(0,1fr); gap:3px; padding:8px 0; }
   }
   @media(max-width:340px) {
@@ -1018,6 +1068,10 @@ const heroVideoId = 'hero-video';
     panel.querySelectorAll<HTMLButtonElement>('.case-thumbs button').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.thumb === mode));
     });
+    const label = panel.querySelector<HTMLElement>('.case-view-label');
+    const index = panel.querySelector<HTMLElement>('.case-view-index');
+    if (label) label.textContent = mode === 'detail' ? 'Craft detail' : 'Full piece';
+    if (index) index.textContent = mode === 'detail' ? '02 / 02' : '01 / 02';
   }
 
   caseTabs.forEach((button, index) => button.addEventListener('click', () => {
@@ -1028,7 +1082,7 @@ const heroVideoId = 'hero-video';
   }));
 
   casePanels.forEach((panel) => {
-    const thumbsWrap = panel.querySelector<HTMLElement>('.case-thumbs');
+    const barWrap = panel.querySelector<HTMLElement>('.case-bar');
     const detailImg = panel.querySelector<HTMLImageElement>('.case-img.is-detail');
     panel.querySelectorAll<HTMLButtonElement>('.case-thumbs button').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1037,7 +1091,7 @@ const heroVideoId = 'hero-video';
     });
     const hideDetailToggle = () => {
       setPanelView(panel, 'main');
-      if (thumbsWrap) thumbsWrap.hidden = true;
+      if (barWrap) barWrap.hidden = true;
     };
     detailImg?.addEventListener('error', hideDetailToggle, { once: true });
     if (detailImg && detailImg.complete && !detailImg.naturalWidth) hideDetailToggle();
@@ -1051,7 +1105,7 @@ const heroVideoId = 'hero-video';
       if (parent.closest('.case-frame')) {
         if (parent.querySelector('.case-img:not([hidden])')) return;
       }
-      if (image.alt && !parent.closest('.factory-light') && !parent.querySelector('.image-missing')) {
+      if (image.alt && !parent.querySelector('.image-missing')) {
         const label = document.createElement('span');
         label.className = 'image-missing';
         label.textContent = image.alt + ' · Photo unavailable';
@@ -1066,53 +1120,14 @@ const heroVideoId = 'hero-video';
   const tour = document.querySelector<HTMLElement>('#home .home-tour')!;
   const canvas = tour.querySelector<HTMLElement>('.tour-canvas')!;
   const scenes = [...tour.querySelectorAll<HTMLElement>('[data-scene]')];
-  const frames = [...canvas.querySelectorAll<HTMLElement>('.exposure')];
   const collection = tour.querySelector<HTMLElement>('#products .collection')!;
-  const factoryPhotos = tour.querySelectorAll<HTMLImageElement>('.factory-light img');
-  let front = 0;
-  let previousSource: Element | null = null;
   let previousView = '';
-  let previousError = false;
 
-  // Use the same selection that controls the links, captions and keyboard state.
   function compose(scene: HTMLElement) {
-    let view = scene.dataset.scene!;
-    let source: Element | null = null;
-    switch (view) {
-      // The four interactive products move together above the workshop backdrop.
-      case 'products': break;
-      case 'studio': break;
-      case 'projects': break;
-      case 'workshop': source = factoryPhotos[0]; break;
-      case 'process': break;
-      case 'reviews': break;
-      case 'contact': break;
-    }
-    const failed = source instanceof HTMLImageElement && source.hidden;
-    if (source instanceof HTMLImageElement) {
-      if (source.loading === 'lazy') source.loading = 'eager';
-      if (source.hidden || !source.complete || !source.naturalWidth) source = null;
-    }
-    if (view===previousView && source===previousSource && failed===previousError) return;
-    previousError = failed;
+    const view = scene.dataset.scene!;
+    if (view === previousView) return;
     previousView = view;
-    previousSource = source;
-
-    frames[front].removeAttribute('data-lit');
-    front = 1-front;
-    const incoming = frames[front];
-    const subject = incoming.querySelector<HTMLElement>('.subject')!;
-    const object = ['piece','reviews','contact'].includes(view);
     canvas.dataset.view = view;
-    incoming.dataset.view = view;
-    incoming.toggleAttribute('data-object',object);
-    incoming.toggleAttribute('data-panorama',!!source && !object && view!=='proof');
-    subject.replaceChildren();
-    if (failed && !object && view!=='workshop' && view!=='process') {
-      subject.textContent = 'Photo unavailable';
-    }
-    if (source) subject.append(source.cloneNode(true));
-    incoming.setAttribute('data-lit','');
   }
 
   function smooth(value:number) {
@@ -1174,13 +1189,6 @@ const heroVideoId = 'hero-video';
     resumeHero();
     renderTour();
   }
-  // Load completions always re-evaluate the active scene, including after a rapid reversal.
-  tour.addEventListener('load',event=>{
-    if (event.target instanceof HTMLImageElement && !canvas.contains(event.target)) scheduleTour();
-  },true);
-  new MutationObserver(scheduleTour).observe(tour,{
-    subtree:true, attributes:true, attributeFilter:['inert','data-detail','hidden','aria-pressed']
-  });
   new ResizeObserver(scheduleTour).observe(tour);
   window.addEventListener('scroll',scheduleTour,{passive:true});
   window.addEventListener('resize',scheduleTour);
